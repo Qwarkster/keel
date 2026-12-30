@@ -9,10 +9,15 @@ in phase 1.
 
 ## Status
 
-**M0 bootstrap scaffold (2026-12-30).** The workspace and crate boundaries
-exist as compiling stubs; there is no engine implementation or playable demo
-yet. The full plan is in `docs/PLAN.md` (a verbatim copy of the approved triage
-plan). Wave 1 starts after the registry PR and toolchain gate merge.
+**Wave 1 merged; Wave 2 in progress (2026-12-30).** Wave 1 delivered the M1
+core/renderer/wasm vertical slice, the version 1 content and scripting specs
+(`docs/FORMATS.md`, `docs/SCRIPTING.md`, `docs/TESTING.md`) with example
+fixtures, and the original Redoubt source art/HUD package (`docs/ART.md`,
+`docs/HUD.md`, `assets/source/art/`). Wave 2 adds the architecture decision
+record (`docs/DECISIONS.md`), the original audio bank
+(`assets/source/audio/`) and Redoubt content drafts (`content/redoubt/`).
+The full plan is in `docs/PLAN.md` (a verbatim copy of the approved triage
+plan).
 
 ## Stack
 
@@ -49,11 +54,15 @@ posted in pull requests.
 - `crates/keel-web/` — WebAssembly cdylib and browser host bridge.
 - `crates/keel-cli/` — native `kiln` command-line tooling.
 - `web/` — static browser shell (HTML, CSS, JS glue).
-- `content/examples/` — example content packs (added in Wave 1).
-- `assets/source/` — original source art/audio; `assets/CREDITS.md` records
-  provenance.
+- `content/examples/` — example content pack (version 1 fixtures).
+- `content/redoubt/` — Redoubt demo content drafts (manifest, levels, scripts,
+  mapped source art and audio) with `check.py`.
+- `assets/source/art/` — original art/HUD source package (`docs/ART.md`).
+- `assets/source/audio/` — original procedural sound bank, generator and
+  provenance (`assets/source/audio/README.md`); `assets/CREDITS.md` records
+  provenance for all assets.
 - `tools/` — `verify.sh`, `build_web.sh`, `serve.py`.
-- `docs/PLAN.md` — approved plan.
+- `docs/PLAN.md` — approved plan; `docs/DECISIONS.md` — decision record.
 - `notes/` — `INTAKE.md`, `OVERVIEW.md`.
 
 ## Policy and licence
@@ -61,8 +70,12 @@ posted in pull requests.
 - No `.github/workflows/` files; GitHub Actions is disabled.
 - Code and scripts: **MIT OR Apache-2.0**. Original assets: **CC0-1.0**. See
   `LICENSE`, `NOTICE` and `assets/CREDITS.md`.
-- Original assets only. "Wolfenstein-3D-era" is a descriptive style reference;
-  Keel and Redoubt are not affiliated with id Software.
+- Original assets only. "Wolfenstein-3D-era" is a descriptive style reference.
+- **Independent project, no affiliation.** Keel and Redoubt are original,
+  independent projects. They are not affiliated with, endorsed by or sponsored
+  by id Software or ZeniMax Media, by any existing "Keel Engine" product, or
+  by any holder or applicant of the KEEL trademark. All trademarks belong to
+  their respective owners.
 - See `AGENTS.md` for contributor conventions. Work happens on
   `agent/<agent>/<task>` branches and lands through a pull request; `main` is
   protected.
