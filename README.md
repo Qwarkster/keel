@@ -9,15 +9,16 @@ in phase 1.
 
 ## Status
 
-**Wave 1 merged; Wave 2 in progress (2026-12-30).** Wave 1 delivered the M1
-core/renderer/wasm vertical slice, the version 1 content and scripting specs
-(`docs/FORMATS.md`, `docs/SCRIPTING.md`, `docs/TESTING.md`) with example
-fixtures, and the original Redoubt source art/HUD package (`docs/ART.md`,
-`docs/HUD.md`, `assets/source/art/`). Wave 2 adds the architecture decision
-record (`docs/DECISIONS.md`), the original audio bank
-(`assets/source/audio/`) and Redoubt content drafts (`content/redoubt/`).
-The full plan is in `docs/PLAN.md` (a verbatim copy of the approved triage
-plan).
+**Wave 1 and Wave 2 merged; Wave 3 in progress (2026-12-30).** Wave 1
+delivered the M1 core/renderer/wasm vertical slice, the version 1 content and
+scripting specs (`docs/FORMATS.md`, `docs/SCRIPTING.md`, `docs/TESTING.md`)
+with example fixtures, and the original Redoubt source art/HUD package
+(`docs/ART.md`, `docs/HUD.md`, `assets/source/art/`). Wave 2 added the M2
+content pipeline/VM/CLI/harness, the architecture decision record
+(`docs/DECISIONS.md`), the original audio bank (`assets/source/audio/`) and
+the Redoubt pack (`content/redoubt/`). Wave 3 finalizes the Redoubt levels,
+scripts and audio wiring for the M3 playable loop. The full plan is in
+`docs/PLAN.md` (a verbatim copy of the approved triage plan).
 
 ## Stack
 
@@ -55,8 +56,8 @@ posted in pull requests.
 - `crates/keel-cli/` — native `kiln` command-line tooling.
 - `web/` — static browser shell (HTML, CSS, JS glue).
 - `content/examples/` — example content pack (version 1 fixtures).
-- `content/redoubt/` — Redoubt demo content drafts (manifest, levels, scripts,
-  mapped source art and audio) with `check.py`.
+- `content/redoubt/` — Redoubt demo content (manifest, two levels, scripts,
+  mapped source art and audio) with `check.py` and the content README.
 - `assets/source/art/` — original art/HUD source package (`docs/ART.md`).
 - `assets/source/audio/` — original procedural sound bank, generator and
   provenance (`assets/source/audio/README.md`); `assets/CREDITS.md` records

@@ -1,6 +1,6 @@
 kiln-manifest 1
-; Redoubt pack manifest (Keel Wave 2 draft). Original content, MIT OR Apache-2.0.
-; Mapped to the W1C source art package and the Wave 2 original audio bank.
+; Redoubt pack manifest (Keel Wave 3 final). Original content, MIT OR Apache-2.0.
+; Mapped to the W1C source art package and the original procedural audio bank.
 [manifest]
 title = "Redoubt"
 start_level = landing
@@ -19,6 +19,7 @@ strafe_right = KeyD
 fire = MouseLeft
 use = KeyE
 pause = Escape
+pause_alt = KeyP
 weapon_next = KeyQ
 fire_alt = Space
 menu_up = ArrowUp
