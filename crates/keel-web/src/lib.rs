@@ -11,6 +11,7 @@ struct WebState {
     sim: Option<Sim>,
     error: Vec<u8>,
     allocs: Vec<Vec<u8>>,
+    sound_file: Vec<u8>,
 }
 
 struct StateSlot(UnsafeCell<WebState>);
@@ -23,6 +24,7 @@ static STATE: StateSlot = StateSlot(UnsafeCell::new(WebState {
     sim: None,
     error: Vec::new(),
     allocs: Vec::new(),
+    sound_file: Vec::new(),
 }));
 
 fn with_state<R>(f: impl FnOnce(&mut WebState) -> R) -> R {
@@ -37,6 +39,7 @@ fn set_error(state: &mut WebState, message: String) {
 fn init_from_bytes(state: &mut WebState, pack_bytes: &[u8]) -> i32 {
     state.error.clear();
     state.sim = None;
+    state.sound_file.clear();
     if pack_bytes.len() > 64 * 1024 * 1024 {
         set_error(state, "E_PACK_BOUNDS: pack exceeds 64 MiB".to_string());
         return 2;
@@ -86,6 +89,7 @@ pub extern "C" fn keel_init(pack_ptr: u32, pack_len: u32) -> i32 {
     with_state(|state| {
         state.error.clear();
         state.sim = None;
+        state.sound_file.clear();
         if pack_ptr == 0 || pack_len == 0 {
             set_error(state, "E_PACK_MAGIC: empty pack".to_string());
             return 1;
@@ -193,6 +197,40 @@ pub extern "C" fn keel_error_ptr() -> u32 {
 #[no_mangle]
 pub extern "C" fn keel_error_len() -> u32 {
     with_state(|state| state.error.len() as u32)
+}
+
+/// Copy the WAV bytes for sound bank id `name` into a stable guest buffer and
+/// return its pointer, or 0 when the id is unknown. Valid until the next call.
+#[no_mangle]
+pub extern "C" fn keel_sound_file_ptr(name_ptr: u32, name_len: u32) -> u32 {
+    if name_ptr == 0 || name_len == 0 || name_len > 32 {
+        return 0;
+    }
+    let bytes = unsafe { core::slice::from_raw_parts(name_ptr as *const u8, name_len as usize) };
+    let Ok(name) = core::str::from_utf8(bytes) else {
+        return 0;
+    };
+    with_state(|state| resolve_sound_file(state, name))
+}
+
+fn resolve_sound_file(state: &mut WebState, name: &str) -> u32 {
+    state.sound_file.clear();
+    let data = match state
+        .sim
+        .as_ref()
+        .and_then(|sim| sim.sound_file_bytes(name))
+    {
+        Some(data) if !data.is_empty() => data.to_vec(),
+        _ => return 0,
+    };
+    state.sound_file = data;
+    state.sound_file.as_ptr() as u32
+}
+
+/// Byte length of the buffer returned by `keel_sound_file_ptr`.
+#[no_mangle]
+pub extern "C" fn keel_sound_file_len() -> u32 {
+    with_state(|state| state.sound_file.len() as u32)
 }
 
 #[no_mangle]
@@ -312,6 +350,19 @@ mod tests {
         assert_eq!(keel_step(), 0);
         assert_eq!(keel_tick(), 1);
         assert_eq!(keel_error_len(), 0);
+        // Sound bank WAV bytes are retrievable from the pack by sound id.
+        let ptr = with_state(|state| resolve_sound_file(state, "shot"));
+        let len = with_state(|state| state.sound_file.len());
+        assert_ne!(ptr, 0);
+        assert!(len > 44);
+        let wav = with_state(|state| state.sound_file.clone());
+        assert_eq!(&wav[0..4], b"RIFF");
+        assert_eq!(&wav[8..12], b"WAVE");
+        assert_eq!(
+            with_state(|state| resolve_sound_file(state, "missing_sound")),
+            0
+        );
+        assert_eq!(with_state(|state| state.sound_file.len()), 0);
         // Invalid pack returns nonzero with E_PACK_ code.
         let bad = b"not a pack file";
         let code = with_state(|state| init_from_bytes(state, bad));

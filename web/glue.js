@@ -24,6 +24,7 @@ const SCREEN_TO_SHELL_STATE = {
   pause: "paused",
   title: "title",
   controls: "controls",
+  volume: "volume",
   credits: "credits",
   death: "death",
   win: "win",
@@ -42,6 +43,7 @@ const SUB_SCREENS = new Set(["controls", "volume", "credits"]);
 const DEFAULT_VOLUMES = { master: 70, music: 55, sfx: 80 };
 const volumes = { ...DEFAULT_VOLUMES };
 let muted = false;
+let audioSettingsChanged = null;
 
 function setStatus(text) {
   if (statusEl) {
@@ -102,6 +104,9 @@ function renderVolumeRow(name) {
   if (valueEl) {
     valueEl.textContent = showMute ? "MUTE" : `${value}%`;
   }
+  if (typeof audioSettingsChanged === "function") {
+    audioSettingsChanged();
+  }
 }
 
 function setMuted(next) {
@@ -113,6 +118,9 @@ function setMuted(next) {
     shellEl.dataset.muted = String(muted);
   }
   renderVolumeRow("master");
+  if (typeof audioSettingsChanged === "function") {
+    audioSettingsChanged();
+  }
 }
 
 function toggleMute() {
@@ -332,7 +340,8 @@ async function main() {
     "keel_state_hash", "keel_frame_hash", "keel_framebuffer", "keel_palette",
     "keel_error_ptr", "keel_error_len", "keel_hud_screen_ptr",
     "keel_hud_screen_len", "keel_input_key", "keel_input_mouse",
-    "keel_input_delta", "keel_audio_drain",
+    "keel_input_delta", "keel_audio_drain", "keel_sound_file_ptr",
+    "keel_sound_file_len",
   ];
   for (const name of required) {
     if (!(name in wasm)) {
@@ -362,43 +371,211 @@ async function main() {
   }
   const palette = new Uint8Array(wasm.memory.buffer, palettePtr, 768).slice();
 
-  // Optional WebAudio playback, unlocked on the first user gesture.
+  // WebAudio playback of the pack WAV bank, unlocked on the first user gesture.
   let audioCtx = null;
-  function unlockAudio() {
-    if (audioCtx || typeof AudioContext === "undefined") {
+  let masterGain = null;
+  let musicGain = null;
+  let sfxGain = null;
+  const soundBuffers = new Map();
+  let currentMusic = null;
+  let pendingMusic = null;
+  let musicToken = 0;
+
+  function updateGains() {
+    if (!audioCtx) {
       return;
     }
-    try {
-      audioCtx = new AudioContext();
-    } catch (err) {
-      audioCtx = null;
+    const now = audioCtx.currentTime;
+    if (masterGain) {
+      masterGain.gain.setValueAtTime(muted ? 0 : volumes.master / 100, now);
+    }
+    if (musicGain) {
+      musicGain.gain.setValueAtTime(muted ? 0 : volumes.music / 100, now);
+    }
+    if (sfxGain) {
+      sfxGain.gain.setValueAtTime(muted ? 0 : volumes.sfx / 100, now);
     }
   }
+
+  function ensureAudio() {
+    if (audioCtx) {
+      return audioCtx;
+    }
+    const Ctor = typeof AudioContext !== "undefined"
+      ? AudioContext
+      : (typeof webkitAudioContext !== "undefined" ? webkitAudioContext : null);
+    if (!Ctor) {
+      return null;
+    }
+    try {
+      audioCtx = new Ctor();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : volumes.master / 100;
+      masterGain.connect(audioCtx.destination);
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = muted ? 0 : volumes.music / 100;
+      musicGain.connect(masterGain);
+      sfxGain = audioCtx.createGain();
+      sfxGain.gain.value = muted ? 0 : volumes.sfx / 100;
+      sfxGain.connect(masterGain);
+    } catch (err) {
+      audioCtx = null;
+      masterGain = null;
+      musicGain = null;
+      sfxGain = null;
+      return null;
+    }
+    return audioCtx;
+  }
+
+  function unlockAudio() {
+    const ctx = ensureAudio();
+    if (!ctx) {
+      return;
+    }
+    const finish = () => {
+      updateGains();
+      if (pendingMusic) {
+        const pending = pendingMusic;
+        startMusic(pending.name, pending.gain);
+      }
+    };
+    if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+      const result = ctx.resume();
+      if (result && typeof result.then === "function") {
+        result.then(finish).catch(() => {});
+      } else {
+        finish();
+      }
+    } else {
+      finish();
+    }
+  }
+
+  audioSettingsChanged = updateGains;
+
+  function soundBuffer(name) {
+    const ctx = ensureAudio();
+    if (!ctx || !name) {
+      return Promise.resolve(null);
+    }
+    const cached = soundBuffers.get(name);
+    if (cached) {
+      return cached;
+    }
+    const entry = new Promise((resolve) => {
+      let ptr = 0;
+      let len = 0;
+      try {
+        const bytes = new TextEncoder().encode(name);
+        const n = Math.min(bytes.length, 32);
+        new Uint8Array(wasm.memory.buffer, keyBufPtr, n).set(bytes.subarray(0, n));
+        ptr = wasm.keel_sound_file_ptr(keyBufPtr, n);
+        len = ptr ? wasm.keel_sound_file_len() : 0;
+      } catch (err) {
+        ptr = 0;
+        len = 0;
+      }
+      if (!ptr || !len) {
+        resolve(null);
+        return;
+      }
+      const copy = new Uint8Array(wasm.memory.buffer, ptr, len).slice();
+      if (typeof ctx.decodeAudioData !== "function") {
+        resolve(null);
+        return;
+      }
+      ctx.decodeAudioData(copy.buffer)
+        .then((buffer) => resolve(buffer))
+        .catch((err) => {
+          console.warn("Keel audio decode failed:", name, err);
+          resolve(null);
+        });
+    });
+    soundBuffers.set(name, entry);
+    return entry;
+  }
+
+  function stopMusic() {
+    musicToken += 1;
+    if (currentMusic && currentMusic.source) {
+      try {
+        currentMusic.source.stop();
+      } catch (err) {
+        // Already stopped.
+      }
+    }
+    currentMusic = null;
+  }
+
+  function startMusic(name, gain) {
+    const ctx = ensureAudio();
+    if (!ctx) {
+      return;
+    }
+    if (ctx.state !== "running") {
+      pendingMusic = { name, gain };
+      return;
+    }
+    pendingMusic = null;
+    stopMusic();
+    const token = musicToken;
+    soundBuffer(name).then((buffer) => {
+      if (!buffer || token !== musicToken || !audioCtx || audioCtx.state !== "running") {
+        return;
+      }
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
+      source.connect(gainNode);
+      gainNode.connect(musicGain);
+      source.start();
+      currentMusic = { source, name, gainNode };
+    });
+  }
+
+  function playSfx(name, gain) {
+    const ctx = ensureAudio();
+    if (!ctx || ctx.state !== "running") {
+      return;
+    }
+    soundBuffer(name).then((buffer) => {
+      if (!buffer || audioCtx !== ctx || ctx.state !== "running") {
+        return;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
+      source.connect(gainNode);
+      gainNode.connect(sfxGain);
+      source.start();
+    });
+  }
+
   function playAudioEvent(event) {
-    if (!audioCtx || muted || audioCtx.state !== "running") {
+    if (!audioCtx) {
+      if (event.kind === 2) {
+        pendingMusic = { name: event.name, gain: event.gain };
+      } else if (event.kind === 3) {
+        pendingMusic = null;
+      }
       return;
     }
     if (event.kind === 3) {
+      pendingMusic = null;
+      stopMusic();
       return;
     }
-    const category = event.kind === 2 ? "music" : "sfx";
-    const gainScale = (volumes.master / 100) * (volumes[category] / 100);
-    const level = (event.gain / 100) * 0.05 * gainScale;
-    if (level <= 0) {
+    if (event.kind === 2) {
+      startMusic(event.name, event.gain);
       return;
     }
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const base = event.kind === 2 ? 110 : 330;
-    osc.frequency.value = base;
-    const now = audioCtx.currentTime;
-    gain.gain.setValueAtTime(level, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.13);
+    playSfx(event.name, event.gain);
   }
+
   function drainAudio() {
     for (;;) {
       const count = wasm.keel_audio_drain(drainPtr, 16);
@@ -409,19 +586,22 @@ async function main() {
       const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
       for (let i = 0; i < count; i = i + 1) {
         const off = i * 44;
-        if (view.getUint8(off + 4) !== 3) {
-          let end = off + 8;
-          while (end < off + 40 && buf[end] !== 0) {
-            end = end + 1;
-          }
-          const name = new TextDecoder().decode(buf.subarray(off + 8, end));
-          playAudioEvent({
-            tick: view.getUint32(off, true),
-            kind: view.getUint8(off + 4),
-            gain: view.getUint16(off + 6, true),
-            name,
-          });
+        const kind = view.getUint8(off + 4);
+        if (kind === 3) {
+          playAudioEvent({ tick: view.getUint32(off, true), kind, gain: 0, name: "" });
+          continue;
         }
+        let end = off + 8;
+        while (end < off + 40 && buf[end] !== 0) {
+          end = end + 1;
+        }
+        const name = new TextDecoder().decode(buf.subarray(off + 8, end));
+        playAudioEvent({
+          tick: view.getUint32(off, true),
+          kind,
+          gain: view.getUint16(off + 6, true),
+          name,
+        });
       }
     }
   }
@@ -430,6 +610,8 @@ async function main() {
   }
 
   let pointerLocked = false;
+  let hadPointerLock = false;
+  let lastEscapeKeyAt = -Infinity;
   let mouseDx = 0;
   let mouseDy = 0;
   let displayedFps = 0;
@@ -638,6 +820,9 @@ async function main() {
 
   window.addEventListener("keydown", (event) => {
     unlockAudio();
+    if (event.code === "Escape" && !event.repeat) {
+      lastEscapeKeyAt = performance.now();
+    }
     if (event.code === "Enter" && !event.repeat) {
       enterPressedAt = performance.now();
     }
@@ -694,7 +879,17 @@ async function main() {
     }
   });
   document.addEventListener("pointerlockchange", () => {
+    const wasLocked = pointerLocked;
     pointerLocked = document.pointerLockElement === canvas;
+    if (pointerLocked) {
+      hadPointerLock = true;
+    } else if (wasLocked && hadPointerLock) {
+      // Esc releases pointer lock in most browsers without forwarding keydown;
+      // synthesize one pause press unless the key event already arrived.
+      if (currentShellState() === "playing" && performance.now() - lastEscapeKeyAt > 150) {
+        syntheticKeys.push("Escape");
+      }
+    }
     updateStatus(displayedFps);
   });
   document.addEventListener("pointerlockerror", () => {

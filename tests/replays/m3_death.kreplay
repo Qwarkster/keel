@@ -1,0 +1,43 @@
+kiln-replay 1
+pack_sha256 = 02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0
+seed = 1337
+ticks = 1097
+; Redoubt final lose/retry flow: amber key, cargo door, enemies attack until VIT 0 -> death screen -> retry -> pause -> quit to title.
+at 3 key Enter down
+at 4 key Enter up
+at 5 key KeyW down
+at 17 key KeyW up
+at 18 key KeyW down
+at 31 key KeyW up
+at 32 key KeyW down
+at 44 key KeyW up
+at 45 key KeyW down
+at 58 key KeyW up
+at 59 key KeyW down
+at 71 key KeyW up
+at 72 delta 360 0
+at 73 key KeyW down
+at 85 key KeyW up
+at 86 key KeyW down
+at 99 key KeyW up
+at 100 delta -360 0
+at 101 key KeyE down
+at 102 key KeyE up
+at 103 key KeyW down
+at 116 key KeyW up
+at 117 key KeyW down
+at 129 key KeyW up
+at 130 key KeyW down
+at 160 key KeyW up
+at 1061 key Enter down
+at 1062 key Enter up
+at 1073 key Escape down
+at 1074 key Escape up
+at 1080 key ArrowDown down
+at 1081 key ArrowDown up
+at 1082 key ArrowDown down
+at 1083 key ArrowDown up
+at 1084 key ArrowDown down
+at 1085 key ArrowDown up
+at 1086 key Enter down
+at 1087 key Enter up
