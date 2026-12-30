@@ -1,0 +1,397 @@
+# Redoubt — HUD, crosshair, menu and screen-state specification
+
+Status: Wave 1C presentation specification. Owner: `frontend`.
+Scope: 320x200 HUD, status bar, crosshair, menus, overlays and screen flow for
+**Redoubt**. Source assets live under `assets/source/art/`; art direction and
+palette are in `docs/ART.md`; provenance is in `assets/CREDITS.md`.
+All coordinates below are **source pixels** in the 320x200 logical frame
+(origin top-left, x right, y down). Status-bar local coordinates satisfy
+`screen y = 168 + local y`.
+
+## 1. Screen architecture
+
+| Region | Rectangle (x, y, w, h) | Notes |
+|---|---|---|
+| Logical screen | 0, 0, 320, 200 | 16:10, 256-colour indexed framebuffer, nearest-neighbour scale. |
+| Playfield | 0, 0, 320, 168 | 3D view, billboards, first-person weapon, crosshair, messages, damage overlay. |
+| Status bar | 0, 168, 320, 32 | `hud/status_bar_320x32.png` base plus dynamic values (section 3). |
+| Safe margin | inset 8 px | x 8-311, y 8-191; no essential text or icons closer to an edge. |
+| Crosshair centre | (160, 84) | 16x16 sprite blitted at (152, 76). |
+| Weapon frame | (128, 104, 64, 64) | Bottom-centre at (160, 168), directly above the status bar. |
+| Message line | marker x 4-5, y 8-15; text x 10, y 8 | Single line, 8px font, max 36 characters (section 5). |
+
+**Draw order (back to front):**
+
+1. Playfield walls, floor/ceiling and distance shading.
+2. World billboards (enemies, items, FX), depth-tested.
+3. First-person weapon frame at (128, 104) (section 4 of `docs/ART.md`).
+4. Crosshair sprite at (152, 76), if visible.
+5. Pickup/objective message line and any full-screen damage overlay.
+6. Status bar at (0, 168).
+7. Modal overlays: dim checker + panel (pause, sub-menus), death or win screen.
+
+There is no alpha blending in the 256-colour frame: index 0 is binary
+transparent. Overlays and sprites skip index-0 pixels when blitted.
+
+## 2. Typography and colour
+
+- **Body/UI font:** `fonts/font_ui_8x8.png` — fixed 8x8 cell, 5x7 ink (+ row 7
+  descenders), 8 px advance, 40 columns across 320 px. Ink is white palette
+  index 1; tint via the palette entry. Always draw a 1 px `ink` shadow at
+  (+1, +1) for text over scenery or panels.
+- **HUD big digits:** `fonts/font_hud_16x16.png` — 16x16 cells (2x), ink 10x14
+  at cell offset (2, 0), advance 16 px. Use for health and magazine ammo only.
+- **Small HUD values:** 8x8 UI font (weapon name, reserve, score, labels).
+- **Sizes:** body 8 px, screen headings 16 px (2x), title logo 24 px (3x,
+  mockup lockup). No fractional scaling, no anti-aliasing.
+- **Contrast:** text is always `text_cream` (#f2e8cc), `white`, or `ui_amber`
+  (#ffc440) over `deep`/`slate` panels; secondary labels use `steel` ramp
+  steps 8-9. Selected rows use an amber bar **and** a chevron cursor; disabled
+  rows use steel step 5. Never encode meaning in colour alone.
+- **Semantic colours:** amber = selection/interaction/objective; crimson =
+  harm, damage, alert, low health; signal green = ready/health/use; steel /
+  verdigris = structure and patina. Status-bar emblem states follow the same
+  mapping (idle amber, ready signal green, alert crimson).
+
+## 3. Status bar (320x32 at y = 168)
+
+Base source: `hud/status_bar_320x32.png` (opaque, 320x32) blitted at **(0, 168)**.
+It contains the outer instrument frame, five beveled panels, static labels,
+value wells, key slot wells, the vital heart icon and the idle Beacon Seal
+emblem. The renderer then draws the dynamic slots below on top, in this order:
+VIT value, key icons, weapon name, magazine value, reserve value, score,
+emblem state overlay.
+
+### 3.1 Module panels
+
+| Module | Panel x range (screen) | Contents |
+|---|---|---|
+| VIT | 2-73 | Heart icon, "VIT" label, health well. |
+| KEYS | 76-135 | "KEYS" label, three 16x16 key slots. |
+| WEAPON + AMMO | 138-225 | Dynamic weapon name, magazine well, "RES" label, reserve value. |
+| SCORE | 228-279 | "SCORE" label, six-digit score well. |
+| EMBLEM | 282-317 | 28x28 Beacon Seal medallion (idle baked in base; state overlays). |
+
+All panels span screen y 170-197 (local y 2-29); outer frame occupies screen
+y 168-169 and 198-199, x 0-1 and 318-319. Panels are separated by 2 px grooves.
+
+### 3.2 Dynamic slots (exact coordinates)
+
+| Slot | Source asset / draw call | Position (screen pixels) | Rules / colours |
+|---|---|---|---|
+| Vital icon | `hud/icon_vital_16x16.png` | (6, 176), 16x16 | Static in base; heart with pulse line. |
+| "VIT" label | 8x8 font | (26, 171) | Static in base (`text_cream` + shadow). |
+| Health value well | base inset | x 24-72, y 178-196 | Local x 24-72, local y 10-28. |
+| Health value | 16x16 font digits, right-aligned | right ink edge x = 69, y = 180 | Integer 0-100, no leading zeros (3 digits max: cells x 25/41/57; 2 digits start x 41; 1 digit x 57). `text_cream`; `crimson` step 10 when <= 25. |
+| "KEYS" label | 8x8 font | (80, 171) | Static in base. |
+| Key slot wells | base insets | 16x16 at (78, 180), (98, 180), (118, 180) | Local y 12-27. Draw an icon in every slot each frame. |
+| Key icons | `hud/icon_key_empty_16x16.png`, `icon_key_amber_16x16.png`, `icon_key_verdigris_16x16.png`, `icon_key_crimson_16x16.png` | same origins as slots | Slot order: amber (diamond bow), verdigris (ring bow), crimson (shield bow). Empty slots use the empty silhouette. |
+| Weapon name | 8x8 font (`text_cream` + shadow) | (142, 171) | Up to 10 characters, uppercase, e.g. `TIDECASTER`, `BREACHER`. |
+| Magazine well | base inset | x 140-188, y 178-196 | Local x 140-188, local y 10-28. |
+| Magazine value | 16x16 digits, right-aligned | right ink edge x = 185, y = 180 | Integer 0-999, no leading zeros (3-digit cells at x 141/157/173). `text_cream`; `crimson` step 10 at 0. |
+| "RES" label | 8x8 font (`steel` step 8) | (194, 180) | Static in base. |
+| Reserve value | 8x8 font (`ui_amber`), right-aligned, ink shadow | right ink edge x = 222, y = 188 | Format `+N`, N 0-999 (up to 4 chars, ink x 193-221). |
+| "SCORE" label | 8x8 font | (234, 171) | Static in base. |
+| Score well | base inset | x 231-278, y 181-192 | Local y 13-24. |
+| Score value | 8x8 font (`text_cream`), zero-padded 6 digits, right-aligned | right ink edge x = 276, y = 183 | `000000`-`999999`; ink occupies x 231-275, y 183-189. |
+| Emblem medallion | `hud/emblem_idle_28x28.png` (baked), overlaid with `emblem_ready_28x28.png` or `emblem_alert_28x28.png` | (286, 170), 28x28 | Local (286, 2). Overlay covers the idle emblem at the same origin. |
+
+Example populated bar: `hud/status_bar_320x32.png` is the empty/base state;
+`layouts/status_bar_320x32.svg` and `mockups/gameplay_320x200.png` show
+populated values (`VIT 86`, `TIDECASTER 24 +72`, `SCORE 001250`, amber and
+verdigris keys held, crimson empty, emblem idle).
+
+**Emblem states:**
+
+| State | Overlay | Trigger | Shape cue |
+|---|---|---|---|
+| idle | baked / `emblem_idle_28x28.png` | Normal play; exit not yet powered. | Amber chevrons, four dim amber ticks. |
+| ready | `emblem_ready_28x28.png` | Exit/beacon powered or objective ready. | Signal-green chevrons + halo dots around the ring. |
+| alert | `emblem_alert_28x28.png` | Player is hit or VIT <= 25. | Crimson chevrons + diagonal slashes across the face. |
+
+`emblem_alert` takes precedence for the duration of a hit pulse (8 ticks) or
+while VIT <= 25; otherwise `ready` overrides `idle`.
+
+**Value clamping:** VIT 0-100 (clamp before display), magazine 0-999, reserve
+0-999, score 0-999999 (clamp/wrap policy belongs to scripts; the HUD simply
+formats the provided integer). The HUD never draws text into the outer 2 px
+frame.
+
+## 4. Crosshair
+
+- Source: `hud/crosshair_<state>_16x16.png` (16x16, transparent index 0, 1 px
+  ink drop shadow at +1/+1 for legibility on light walls).
+- Blit origin **(152, 76)**; visual centre **(160, 84)** = playfield centre.
+- Hidden whenever the crosshair is not applicable: paused, controls/volume/
+  credits/credits overlays, death, win, title.
+
+| State | File | Shape cue (in addition to colour) | When shown |
+|---|---|---|---|
+| normal | `hud/crosshair_normal_16x16.png` | 4 cardinal ticks + amber centre dot | Default aiming state. |
+| fire | `hud/crosshair_fire_16x16.png` | Ticks pushed outward, open centre, amber corner dots | While firing: 6 ticks from trigger or until weapon returns to `idle_00`. |
+| hit | `hud/crosshair_hit_16x16.png` | Cardinal ticks + diagonal amber slashes, white centre | 8 ticks after a hitscan hit lands. |
+| use | `hud/crosshair_use_16x16.png` | Cardinal ticks + four amber corner brackets, green centre | While the aim ray is on an interactable (door, switch, exit, pickup in reach). |
+
+**Priority:** `hit` > `use` > `fire` > `normal`. Timers decrement at 60 Hz and
+overlapping triggers restart their own timer. Crosshair colour/shape cues are
+also documented at 6x in `layouts/crosshair_states_16x16.svg`.
+
+## 5. Messages, overlays and feedback
+
+### 5.1 Pickup / objective message line
+
+- Marker bar: 2x8 px amber rectangle at **x 4-5, y 8-15**, top pixel `white`
+  for a highlight.
+- Text: 8x8 UI font, `text_cream`, 1 px ink shadow at (+1, +1), origin
+  **x 10, y 8** (ink rows y 8-14, shadow to y 15).
+- Maximum **36 characters** (ink width <= 285 px, ends at x <= 295). No
+  wrapping; longer strings must be shortened in content/scripts.
+- Duration: 150 ticks (2.5 s at 60 Hz) for pickups; 240 ticks (4 s) for
+  key/objective messages. A new message replaces the current one and restarts
+  the timer. Only one line is shown at a time. Do not show raw logs, secrets
+  or transcripts.
+- Suggested copy (ASCII): `MEDKIT +25 VIT`, `STIM +10 VIT`,
+  `RIVET TIN +16`, `SHELL CRATE +6`, `AMBER KEY - CARGO DOOR`,
+  `VERDIGRIS KEY - ARCHIVE`, `CRIMSON KEY - BEACON`, `TIDE SEAL +500`,
+  `SALVAGE +100`, `TIDECASTER ACQUIRED`, `BREACHER ACQUIRED`,
+  `BEACON CORE SECURED`.
+- The message is hidden on title, controls, volume, credits, death and win; it
+  is hidden during pause and resumes after resume (pause freezes the timer).
+
+### 5.2 Damage and low-health overlays
+
+- Source: `hud/overlay_damage_320x200.png` (320x200, transparent centre,
+  crimson dither vignette toward edges/corners).
+- Hit feedback: blit at (0, 0) over the playfield (not over the status bar)
+  for **8 ticks** after taking damage; repeated hits restart the timer.
+- Low health (VIT <= 25): pulse the same overlay at 2 Hz — 15 ticks on, 15
+  ticks off — while VIT remains <= 25 and the game is in play (not paused).
+- Death: the death screen replaces the playfield/HUD (section 7.5); the
+  overlay may keep pulsing behind the death panel.
+- No alpha blending: the overlay's non-zero pixels replace framebuffer pixels.
+
+### 5.3 Pause / modal dim overlay
+
+- Source: `hud/overlay_dim_320x200.png` (320x200, 1 px checker: ink index 2 on
+  `(x+y) % 2 == 0`, transparent elsewhere; equivalent to a 50% darkening).
+- Blit at (0, 0) over the whole 320x200 frame (playfield + status bar) for
+  pause and modal menu panels. Text panels are drawn after the dim overlay.
+
+### 5.4 Emblem alert and other feedback
+
+- Hit flash / VIT <= 25 also switches the emblem overlay to `alert` (section
+  3.2); when the exit objective is satisfied the emblem switches to `ready`.
+- No screen shake or sub-pixel effects are required in phase 1. Flashing is
+  limited to the 8-tick hit pulse and the 2 Hz low-health pulse (no faster than
+  3 flashes/second pattern).
+
+## 6. Shared menu components
+
+All menu screens use the same components and palette (see
+`mockups/menu_controls_320x200.png`, `menu_volume_320x200.png`,
+`menu_credits_320x200.png`, `title_320x200.png`):
+
+- **Header strip:** screen y 0-31 filled `deep` step 0; rules at y 32 (`ink`)
+  and y 33 (`steel` step 4) with amber ticks every 12 px; emblems (28x28) at
+  (8, 2) and (284, 2); screen title 2x centered at (160, 9) in `text_cream`
+  with ink shadow (+2, +2); chevron divider rule across x 68-252 at y 25.
+- **Footer strip:** screen y 183-199 filled `deep` step 0; rules at y 182 and
+  183; footer copy 8 px centered at (160, 188) in `text_cream` or `steel` step
+  9 with ink shadow; amber ticks every 12 px along y 183.
+- **Content panel:** ink keyline, steel bevel (top/left highlight, bottom/right
+  shadow), `slate` step 2 dither-filled interior, amber corner brackets and
+  four rivets. Panels used: controls x 24-295, y 42-176; volume x 48-271,
+  y 46-148; credits x 16-303, y 40-178; pause x 64-255, y 44-158; death stats
+  x 38-281, y 130-154; win panel x 64-255, y 44-172; title menu x 20-190,
+  y 104-180.
+- **Menu row states:** rows start at text x = bar_x0 + 16. Selected: full-width
+  row bar filled `rust` step 2 with amber top/bottom/left/right border, amber
+  chevron cursor (6x8) at bar_x0 + 6, and `ui_amber` text. Unselected:
+  `text_cream` text with ink shadow. Disabled (not used in phase-1 mockups):
+  `steel` step 5 text, no cursor, non-activatable. Selection is never
+  colour-only: bar + cursor + text colour all change together.
+- **Keycap plate (controls):** rounded beveled steel plate (fill step 3, top/
+  left highlight steps 8/7, bottom/right shadow step 1) x 38 to
+  `38 + ink_width + 14`, y-2 to y+10; key text at x 45; amber chevron
+  separator at x 150-151; action label at x 160 in `bone` step 12.
+- **Meter (volume):** 10 segments at x 132, each 8 px wide with a 2 px gap
+  (pitch 10, total 100 px; x 132-239); filled segments `amber` 10 (selected)
+  or 8, top row highlight 14/11, bottom `rust` 5; empty segments `deep` 1 with
+  steel top/bottom borders. Percentage right-aligned to ink x 257.
+- **Input contract:** Up/Down or W/S moves selection; Left/Right or A/D adjusts
+  volume; Enter/Space activates; Esc backs out. Menu screens are keyboard
+  driven in phase 1 (no mouse UI required). Wrap-around navigation is
+  encouraged; initial selection always matches the highlighted row in the
+  mockup (`START`, `RESUME`, `RETRY`, `CONTINUE`).
+
+## 7. Screen states and layout
+
+Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
+
+### 7.1 Title
+
+- Background: dusk Redoubt beacon-tower vista (`mockups/title_320x200.png`);
+  no HUD, weapon, crosshair or message line.
+- Logo: emblem 28x28 at (16, 18); `REDOUBT` 3x at x 50, y 20 (white, ink
+  shadow +3/+3); amber tick underline y 46-47, x 52-210; subtitle
+  `KEEL ENGINE DEMO` 8 px amber at (52, 52); chevron divider rule y 66,
+  x 52-210.
+- Menu entries (text x 46): `START` y 114 (selected bar x 30-182, y 111-123),
+  `CONTROLS` y 128, `VOLUME` y 142, `CREDITS` y 156.
+- Footer: `ARROWS SELECT    ENTER CONFIRM` centered at y 188 in `text_cream`;
+  version `V0.1` right-aligned to ink x 312 at y 188 in `steel` step 8.
+- Actions: `START` begins a new run; `CONTROLS`/`VOLUME`/`CREDITS` open their
+  screens; Esc from a sub-menu returns to Title and restores the previous
+  selection.
+
+### 7.2 Controls
+
+- Header `CONTROLS`; panel x 24-295, y 42-176; nine rows starting y 50 at
+  13 px pitch; footer `ESC BACK` at y 188.
+- Rows (keycap -> action): `W A S D` -> `MOVE / STRAFE`; `MOUSE` -> `LOOK`;
+  `LMB / SPACE` -> `FIRE`; `E` -> `USE / INTERACT`; `1 / 2` -> `SWITCH WEAPON`;
+  `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`; `ESC` -> `PAUSE`; `ENTER` ->
+  `CONFIRM`.
+- Copy mirrors the plan section 4.1 defaults; bindings are owned by
+  `implementer`. If final bindings differ, update the rows in
+  `mockups.py` (`mockup_controls`) and regenerate.
+- This screen is read-only; Esc (or Enter) returns to the previous screen
+  (Title or Pause).
+
+### 7.3 Volume
+
+- Header `VOLUME`; panel x 48-271, y 46-148; footer
+  `LEFT / RIGHT ADJUST    ESC BACK` at y 188.
+- Rows at y 62, 84, 106 (pitch 22): `MASTER` (70% default in mockup),
+  `MUSIC` (55%), `SFX` (80%). Row layout: optional selected bar x 56-263,
+  y-5 to y+14 with amber border; chevron cursor x 62; label x 74; meter x 132;
+  percent right ink x 257.
+- Selected row uses amber label/bar; unselected rows use `text_cream` with ink
+  shadow. Left/Right adjusts the selected slider in 10-point steps clamped
+  0-100. While muted (M toggles mute on any screen), the Master value shows
+  `MUTE` (amber, right ink x 257) and sliders keep their stored values.
+- Explanatory line centered at (160, 128): `AUDIO STARTS ON YOUR FIRST CLICK`
+  (steel step 8). No settings persistence in phase 1.
+- Esc returns to the previous screen (Title).
+
+### 7.4 Credits
+
+- Header `CREDITS`; panel x 16-303, y 40-178; footer `ESC BACK` at y 188.
+- Static text lines centered at x 160, starting y 48, 11 px pitch, 8 px font
+  with ink shadow:
+  `REDOUBT` (amber), `A KEEL ENGINE DEMO`, blank,
+  `ENGINE & TOOLS - KEEL TEAM`, `ORIGINAL CODE - MIT OR APACHE-2.0`,
+  `ART & DESIGN - FRONTEND`, `ORIGINAL PIXEL ART - CC0-1.0`,
+  `SOUND - GENERALIST`, `ORIGINAL SYNTHESIS - CC0-1.0`,
+  `NO THIRD-PARTY ASSETS OR MARKS` (amber), `THANK YOU FOR PLAYING`
+  (signal green).
+- No scrolling, no external links, no logos beyond the original Beacon Seal;
+  names/roles may be updated by `pm` before release without changing layout.
+
+### 7.5 Pause
+
+- Trigger: Esc during play (also window blur/visibility loss if the host
+  chooses; freeze simulation and message timers).
+- Visual: current 320x200 frame + `overlay_dim_320x200.png` at (0, 0), then
+  panel x 64-255, y 44-158; title `PAUSED` 2x centered at (160, 54) with
+  `text_cream`; chevron rule y 74, x 96-224; rows at text x 92: `RESUME`
+  y 88 (selected bar x 76-244, y 85-97), `RESTART LEVEL` y 104, `CONTROLS`
+  y 120, `QUIT TO TITLE` y 136; footer `ESC RESUME` centered at y 184.
+- Crosshair is hidden while paused (weapon and HUD remain visible under the
+  dim overlay). Esc resumes; Restart Level reloads the current level at its
+  initial state; Controls opens the controls screen on top of pause and
+  returns to pause; Quit to Title returns to Title (no persistence).
+
+### 7.6 Death
+
+- Trigger: VIT reaches 0. Crosshair and status bar are replaced by the death
+  screen; simulation stops.
+- Visual (`mockups/death_320x200.png`): crimson/deep dithered background with
+  ink vignette; `emblem_alert_28x28.png` scaled 3x (84x84) at (118, 8) with
+  broken ring ticks; title `SIGNAL LOST` 2x centered at (160, 102) white with
+  ink shadow; subtitle `THE REDOUBT HOLDS` amber at (160, 120); stats panel
+  x 38-281, y 130-154 with two centered lines: `SCORE 001250    TIME 02:18`
+  at y 134 and `KILLS 4 / 18    TREASURE 25%` at y 145 (values formatted from
+  session state, zero-padded score).
+- Items: `RETRY` selected bar x 108-212, y 161-173, text x 122 y 164;
+  `TITLE` text x 146 y 178. Footer `ENTER CONFIRM` centered at y 189.
+- Actions: Enter/Space retries the level (reset VIT, ammo, keys and entities
+  per level start); Title returns to the title screen.
+
+### 7.7 Win
+
+- Trigger: exit/beacon objective completed. HUD and crosshair hidden.
+- Visual (`mockups/win_320x200.png`): dawn vista with relit beacon tower,
+  fresh light beam and sea glints; title `BEACON RELIT` 2x centered at
+  (160, 10) white with ink shadow; subtitle `THE LANTERN BURNS AGAIN` amber
+  at (160, 27); panel x 64-255, y 44-172; stat rows label x 82, value right
+  ink x 238, y 52/64/76/88/100: `SCORE`, `KILLS`, `TREASURE`, `TIME`,
+  `SECRETS` (example values `012500`, `18 / 18`, `100 %`, `04:32`, `2 / 2`);
+  divider line y 112, x 74-245; items `CONTINUE` selected bar x 80-240,
+  y 119-131 (text x 96 y 122) and `TITLE` (text x 122 y 136); line
+  `ORIGINAL ART & SOUND - CC0-1.0` centered at (160, 154) in steel step 8;
+  footer `ENTER CONFIRM` centered at y 184.
+- Actions: Continue advances to the next level if the pack defines one,
+  otherwise returns to Title; Title returns immediately.
+
+### 7.8 Loading and error states (M4 shell copy)
+
+The W1C mockup set covers Title, sub-menus, gameplay, Pause, Death and Win.
+For the M4 loading/error shell, reuse the same palette, font sheet and emblem
+without new art: `deep` step 1 background + ink vignette, Beacon Seal
+`emblem_idle_28x28.png` at 2x centered above, heading `LOADING REDOUBT` 2x,
+a 160x10 px well with an amber fill progress bar (`steel` frame, `amber`
+step 10 fill), and body copy `PREPARING SIGNAL FORTRESS` in `text_cream`.
+Error state: heading `LOAD FAILED` in `text_cream`, body
+`CHECK CONSOLE FOR DETAILS` and `PRESS R TO RETRY` in `ui_amber`; both keep
+the 8 px safe margin and 8x8 font. These are DOM/canvas shell states owned by
+`frontend` in M4 and introduce no new palette entries.
+
+## 8. Accessibility and readability at 320x200
+
+- **Minimum type size:** 8 px body text on 320x200 is readable when the frame
+  is scaled 2x-4x; headings are 16 px, logo 24 px. Do not use 8 px text in
+  `amber_dim` or `steel` steps below 8 on dark panels.
+- **Scrims and shadows:** every text item carries a 1 px ink shadow or sits on
+  a beveled `slate`/`deep` panel; never place essential text directly over
+  high-contrast scenery without a shadow.
+- **Multiple cues:** selected row = bar + chevron cursor + amber text;
+  crosshair states change shape and colour; keys/doors differ by bow/lock
+  shape as well as colour (diamond / ring / shield); emblem states differ by
+  halo dots vs diagonal slashes.
+- **Contrast:** `text_cream` (#f2e8cc) on `slate` step 2 (#192734 approx.) is
+  about 11:1; amber (#ffc440) on rust step 2 (#4a2a1a approx.) is about 7:1.
+  Status-bar labels are `text_cream`, values `text_cream`/`amber`, warnings
+  `crimson` step 10 on dark wells.
+- **Motion:** only the hit flash (8 ticks), the 2 Hz low-health vignette and
+  menu state changes animate outside gameplay; no rapid strobing. Values do
+  not blink; low health is signalled by colour + numbers + vignette together.
+- **Hit targets/inputs:** desktop keyboard and mouse only in phase 1; menu
+  navigation uses arrows/WASD, Enter/Space, Esc; no pointer-locked modal trap.
+- **No external content:** no web fonts, images, trackers or external links in
+  HUD, menus or credits; all copy is ASCII from `font_ui_8x8.png` and contains
+  no secrets or raw transcripts.
+
+## 9. Source files, regeneration and checks
+
+| Need | Files under `assets/source/art/` |
+|---|---|
+| Status bar base | `hud/status_bar_320x32.png` |
+| HUD icons and emblem states | `hud/icon_vital_16x16.png`, `hud/icon_key_empty_16x16.png`, `hud/icon_key_{amber,verdigris,crimson}_16x16.png`, `hud/emblem_{idle,ready,alert}_28x28.png` |
+| Crosshair | `hud/crosshair_{normal,fire,hit,use}_16x16.png` |
+| Overlays | `hud/overlay_damage_320x200.png`, `hud/overlay_dim_320x200.png` |
+| Fonts | `fonts/font_ui_8x8.png`, `fonts/font_hud_16x16.png`, `fonts/font_metrics.json` |
+| Populated reference | `mockups/gameplay_320x200.png`, `layouts/status_bar_320x32.svg`, `layouts/crosshair_states_16x16.svg`, `layouts/menu_flow.svg` |
+| Menu mockups | `mockups/title_320x200.png`, `menu_controls_320x200.png`, `menu_volume_320x200.png`, `menu_credits_320x200.png`, `pause_320x200.png`, `death_320x200.png`, `win_320x200.png` |
+
+Regenerate and check determinism with:
+
+```bash
+python3 -B assets/source/art/tools/generate_art.py --write
+python3 -B assets/source/art/tools/generate_art.py --check
+python3 -B assets/source/art/tools/verify_art.py
+```
+
+Do not hard-code HUD coordinates outside this module family without updating
+`docs/HUD.md`, `layouts/status_bar_320x32.svg` and `hud.py`; generated files
+must be changed through `generate_art.py` so `--check` stays green.

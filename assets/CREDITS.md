@@ -2,15 +2,167 @@
 
 Every asset shipped with Keel must be original to this project (created with
 the org's own tooling) or permissively licensed, with its provenance recorded
-here. No third-party art, fonts, music, sound effects or Wolfenstein 3D assets
-are used. Original Keel assets are released under CC0-1.0 (see `LICENSE-CC0`).
+here. No third-party art, fonts, music, sound effects or Wolfenstein 3D /
+id Software assets, names or trademarks are used. Original Keel assets are
+released under CC0-1.0 (see `LICENSE-CC0`); original code and scripts are
+MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 
-## Provenance
+## Wave 1C - Redoubt original source art package (2026-12-30)
 
-No runtime assets have landed yet: this is the M0 scaffold. Each entry added
-later records the path, a short description, the author/tool, the date and the
-licence.
+- **Author:** `frontend` (UI/design engineer), created for Qwarkster/keel.
+- **Method:** authored from scratch with the in-repo deterministic generator
+  `assets/source/art/tools/generate_art.py` (Python 3 standard library only;
+  no third-party packages, network calls, stock art, ripped art or third-party
+  fonts). The small raycaster in `mockups.py` is mockup composition tooling,
+  not engine code.
+- **Originality:** all textures, sprites, icons, emblems, fonts, mockups,
+  reference layouts and diagrams are original to Keel. No Wolfenstein 3D /
+  id Software assets, textures, sprites, fonts, logos, marks or trademarks are
+  used; "Wolfenstein-3D-era" is only a genre reference. No swastikas, eagles,
+  iron crosses or other third-party insignia are used; the motifs are the
+  original beacon chevron, wave pair, beacon ring and lantern.
+- **Licence:** all art, fonts, mockups, layouts and docs below are **CC0-1.0**;
+  generator/verifier scripts (`assets/source/art/tools/*.py`) are
+  **MIT OR Apache-2.0**.
+- **Verification:** `python3 -B assets/source/art/tools/generate_art.py --check`
+  and `python3 -B assets/source/art/tools/verify_art.py` (see `docs/ART.md`
+  section 9). The SHA-256 digest of every asset in the table below is recorded
+  in `assets/source/art/manifest.json`.
 
 | Path | Description | Author / tool | Date | Licence |
 |---|---|---|---|---|
-| — | (none yet) | — | — | CC0-1.0 |
+| `docs/ART.md` | Art direction, palette, dimensions, animation frames, 320x200 constraints, originality statement and chosen defaults. | frontend | 2026-12-30 | CC0-1.0 |
+| `docs/HUD.md` | HUD, status bar, crosshair, menu and screen-state specification with exact coordinates and states. | frontend | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/fonts/font_hud_16x16.png` | Pre-scaled 2x HUD font sheet (16x16 cells) for digits and signs: 0123456789+-x/%:. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/fonts/font_metrics.json` | Bitmap font metrics: cell sizes, advances, glyph order and baseline rules. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/fonts/font_ui_8x8.png` | Original bitmap UI font: ASCII 32-126 in 16x6 cells of 8x8 px, white ink on transparent. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/crosshair_fire_16x16.png` | Crosshair firing: ticks pushed outward, open centre with amber corner dots. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/crosshair_hit_16x16.png` | Crosshair hit confirm: cardinals + diagonal amber slashes and white centre. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/crosshair_normal_16x16.png` | Crosshair normal: 4 cream ticks + amber centre dot with ink drop shadow. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/crosshair_use_16x16.png` | Crosshair use: cardinals + amber corner brackets and green centre. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/emblem_alert_28x28.png` | Beacon Seal emblem alert: crimson chevrons with diagonal slashes. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/emblem_idle_28x28.png` | Beacon Seal emblem idle: amber chevrons on steel and verdigris ring. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/emblem_ready_28x28.png` | Beacon Seal emblem ready: signal-green chevrons with halo dots. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/icon_key_amber_16x16.png` | Amber key HUD icon (diamond bow). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/icon_key_crimson_16x16.png` | Crimson key HUD icon (shield bow). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/icon_key_empty_16x16.png` | Empty key slot silhouette icon. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/icon_key_verdigris_16x16.png` | Verdigris key HUD icon (ring bow). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/icon_vital_16x16.png` | Vital heart icon with pulse line and crimson shading. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/overlay_damage_320x200.png` | Transparent indexed crimson dither vignette for damage and low-health pulse. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/overlay_dim_320x200.png` | Transparent indexed 50 percent 1 px checker dim overlay for pause and menus. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/hud/status_bar_320x32.png` | Status bar base: frame, five panels, static labels, value wells, key slots, vital icon and idle emblem. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/layouts/crosshair_states_16x16.svg` | Annotated crosshair states at 6x with shape cues, colours and priority order. | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/layouts/layout_reference_320x200.svg` | Annotated 320x200 screen zone map: playfield, status bar, margins, message line, crosshair and weapon anchors. | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/layouts/menu_flow.svg` | Screen state and menu flow diagram: title, sub-menus, playing, pause, death, win and HUD overlays. | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/layouts/status_bar_320x32.svg` | Annotated status bar module layout with embedded example bar, exact slot coordinates and state notes. | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/death_320x200.png` | Death screen mockup: SIGNAL LOST, alert emblem 3x, stats panel and RETRY/TITLE. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/gameplay_320x200.png` | Gameplay reference layout: mockup room with source textures/sprites, weapon, crosshair, pickup message and populated status bar. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/menu_controls_320x200.png` | Controls screen mockup: keycap list and action labels. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/menu_credits_320x200.png` | Credits screen mockup: original-work, licence and no-third-party copy. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/menu_volume_320x200.png` | Volume screen mockup: Master/Music/SFX 10-segment meters and selected-row state. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/pause_320x200.png` | Pause mockup: dim overlay, PAUSED panel and resume/restart/controls/quit rows. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/title_320x200.png` | Title screen mockup: dusk Redoubt beacon-tower vista, logo lockup, Start/Controls/Volume/Credits menu. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/win_320x200.png` | Win screen mockup: BEACON RELIT dawn vista, result stats and CONTINUE/TITLE. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/palette/palette.gpl` | GIMP/Aseprite palette swatch file for authoring in external pixel tools. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/palette/palette.json` | Redoubt 256-colour palette metadata: 16 system colours and 15 sixteen-step ramps. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/palette/palette.png` | 256x1 indexed palette strip; pixel x maps to palette index x. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/palette/palette_sheet.png` | Labeled palette swatch sheet showing all 16 ramps and system colours. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/previews/overview.png` | Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (not a runtime asset). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_alert_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, alert (ears up, raised head, eyes bright). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_attack_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, attack lunge frame 0 (jaws wide, ears back). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_attack_01.png` | Hollow Hound rust-hided quadruped with steel spine plates, attack bite frame 1 (impact spark). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_death_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, death frame 0 (legs folding, head dropping). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_death_01.png` | Hollow Hound rust-hided quadruped with steel spine plates, death frame 1 (lying on side, jaw slack). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_death_02.png` | Hollow Hound rust-hided quadruped with steel spine plates, death frame 2 (carcass wreckage with embers). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_hurt_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, hurt recoil (head turned, sparks). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_idle_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, idle (standing, jaw closed). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_walk_00.png` | Hollow Hound rust-hided quadruped with steel spine plates, walk frame 0 (left stride, tail raised). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/hound_walk_01.png` | Hollow Hound rust-hided quadruped with steel spine plates, walk frame 1 (right stride). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_alert_00.png` | Tidewarden Sentinel armoured automaton, alert frame (visor bright, weapon raised, rays). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_attack_00.png` | Tidewarden Sentinel armoured automaton, attack wind-up (muzzle charge ring). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_attack_01.png` | Tidewarden Sentinel armoured automaton, attack discharge (muzzle star burst and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_death_00.png` | Tidewarden Sentinel armoured automaton, death frame 0 (buckling to knees, weapon dropped). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_death_01.png` | Tidewarden Sentinel armoured automaton, death frame 1 (collapsed forward). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_death_02.png` | Tidewarden Sentinel armoured automaton, death frame 2 (final wreckage pile with embers). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_hurt_00.png` | Tidewarden Sentinel armoured automaton, hurt recoil (lean back, crimson sparks, dim visor). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_idle_00.png` | Tidewarden Sentinel armoured automaton, idle frame 0 (breathing rest). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_idle_01.png` | Tidewarden Sentinel armoured automaton, idle frame 1 (1 px settle). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_walk_00.png` | Tidewarden Sentinel armoured automaton, walk frame 0 (left foot lifted, lean right). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/sentinel_walk_01.png` | Tidewarden Sentinel armoured automaton, walk frame 1 (right foot lifted, lean left). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_bolt_00.png` | Enemy rivet bolt projectile 2-frame glow/trail, frame 0. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_bolt_01.png` | Enemy rivet bolt projectile 2-frame glow/trail, frame 1. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_hitspark_00.png` | Hitscan impact spark 2-frame burst, frame 0. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_hitspark_01.png` | Hitscan impact spark 2-frame burst, frame 1. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_puff_00.png` | Dust/smoke puff 2-frame burst, frame 0. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_puff_01.png` | Dust/smoke puff 2-frame burst, frame 1. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_rivet_00.png` | Rivet tin with three brass cartridges and verdigris chevron label (+16 Tidecaster ammo). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_rivet_01.png` | Rivet tin with three brass cartridges and verdigris chevron label (+16 Tidecaster ammo). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_shell_00.png` | Breacher shell crate with three crimson shells (+6 Breacher shells). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_shell_01.png` | Breacher shell crate with three crimson shells (+6 Breacher shells). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_beacon_core_00.png` | Beacon Core objective pickup: caged glowing amber orb with steel and verdigris base. idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_beacon_core_01.png` | Beacon Core objective pickup: caged glowing amber orb with steel and verdigris base. hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_amber_00.png` | Amber cargo key: diamond bow (shape code), amber shaft and teeth. idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_amber_01.png` | Amber cargo key: diamond bow (shape code), amber shaft and teeth. hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_crimson_00.png` | Crimson beacon key: shield/chevron bow (shape code), crimson shaft and teeth. idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_crimson_01.png` | Crimson beacon key: shield/chevron bow (shape code), crimson shaft and teeth. hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_verdigris_00.png` | Verdigris archive key: circular ring bow (shape code), verdigris shaft and teeth. idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_verdigris_01.png` | Verdigris archive key: circular ring bow (shape code), verdigris shaft and teeth. hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_medkit_00.png` | Field medkit tin with crimson plus, steel clasps and handle (+25 VIT pickup). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_medkit_01.png` | Field medkit tin with crimson plus, steel clasps and handle (+25 VIT pickup). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_stim_00.png` | Brine stim injector vial with green dose and amber band (+10 VIT pickup). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_stim_01.png` | Brine stim injector vial with green dose and amber band (+10 VIT pickup). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_treasure_coins_00.png` | Stack of salvage coins with leaning coin and chevron stamp (+100 score). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_treasure_coins_01.png` | Stack of salvage coins with leaning coin and chevron stamp (+100 score). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_treasure_seal_00.png` | Tide Seal medallion treasure: verdigris and amber seal with beacon chevron and ribbon (+500 score). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_treasure_seal_01.png` | Tide Seal medallion treasure: verdigris and amber seal with beacon chevron and ribbon (+500 score). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_breacher_00.png` | Breacher weapon pickup icon (upright twin-bore scatter projector). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_breacher_01.png` | Breacher weapon pickup icon (upright twin-bore scatter projector). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_tidecaster_00.png` | Tidecaster weapon pickup icon (diagonal mini rivet projector). idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_tidecaster_01.png` | Tidecaster weapon pickup icon (diagonal mini rivet projector). hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_breacher_fire_00.png` | Breacher first-person twin-bore scatter projector, muzzle flash peak with recoil. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_breacher_fire_01.png` | Breacher first-person twin-bore scatter projector, flash decay, smoke and ejected casing. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_breacher_idle_00.png` | Breacher first-person twin-bore scatter projector, idle frame (muzzle at rest). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_breacher_recover_00.png` | Breacher first-person twin-bore scatter projector, recoil settle with smoke wisps. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_tidecaster_fire_00.png` | Tidecaster first-person rivet projector, muzzle flash peak with recoil. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_tidecaster_fire_01.png` | Tidecaster first-person rivet projector, flash decay, smoke and ejected casing. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_tidecaster_idle_00.png` | Tidecaster first-person rivet projector, idle frame (muzzle at rest). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_tidecaster_recover_00.png` | Tidecaster first-person rivet projector, recoil settle with smoke wisps. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/ceilings/ceiling_grate.png` | Dark steel ceiling grating with greenish depth below. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/ceilings/ceiling_skylight.png` | Frosted skylight panes in a steel mullion grid with ice glints and leaded chevrons. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/ceilings/ceiling_timber.png` | Dark timber planks with grain, knots, iron nails and a cross beam. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/ceilings/ceiling_vault.png` | Coffered stone vault ceiling with recessed panels and central stone bosses. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_exit.png` | Exit gate: double steel leaves, beacon ring window, hazard chevrons and green ready lamp. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_iron.png` | Standard riveted iron door with recessed panels, ring handle, lock plate and amber status lamp. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_key_amber.png` | Amber-keyed door with diamond lock plate and amber slits (shape code: diamond). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_key_crimson.png` | Crimson-keyed door with chevron shield lock plate (shape code: shield/chevron). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_key_verdigris.png` | Verdigris-keyed door with circular ring lock plate (shape code: ring). | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_secret.png` | Hidden panel integrated into beacon brick with subtle seam, dust dither and tiny chevron sigil. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/floors/floor_grate.png` | Steel floor grating with dark pit below and verdigris drips. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/floors/floor_slate.png` | Dark slate flagstones with damp sheen and puddle dithers. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/floors/floor_steel_plate.png` | Riveted steel deck plates with raised diamond tread studs and rust wear. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/floors/floor_wet_stone.png` | Wet stone paving with reflective puddles and cool glints. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_beacon_brick.png` | Chalk beacon-masonry brick wall; carved chevrons, damp streaks, lichen. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_beacon_inset.png` | Carved stone niche with caged amber beacon lamp and chevron plaque. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_moss_stone.png` | Weathered sea-wall fieldstone with heavy lichen and moss drape. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_rust_plate.png` | Riveted rusted iron bulkhead plates with patina and stamped centre recesses. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_signal_panel.png` | Signal station control panel: gauge, indicator lamps, toggles, louvres, conduit. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_slate_block.png` | Cold slate blocks with iron tie plates at seams and wet streaks. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_steel_grate.png` | Steel ventilation grate with vertical bars, cross ties and dark interior. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_verdigris_tile.png` | Glazed verdigris ceramic tiles with grout, cracked tiles and glaze highlights. | frontend / generate_art.py (deterministic Python stdlib) | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/README.md` | Package index and regeneration/verification instructions for the Redoubt source art package. | frontend | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/manifest.json` | Machine-readable asset manifest (paths, kinds, dimensions, transparency, descriptions, SHA-256, animation groups, constraints). | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/tools/artlib.py` | Palette definition, indexed PNG writer, original 5x8 bitmap font and pixel-art drawing helpers. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/generate_art.py` | Deterministic asset builder with --write/--check modes and manifest generation. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/hud.py` | Status bar base/composition, crosshair states and full-screen overlays with documented coordinates. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/layouts.py` | Self-contained annotated SVG layout generators. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/mockups.py` | 320x200 title, menu, gameplay, pause, death and win mockup composition (includes mockup-only raycaster). | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/sprites.py` | Procedural original enemy, weapon, item, FX, HUD icon and emblem frame generators. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/textures.py` | Procedural original 64x64 wall, door, floor and ceiling texture generators. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/verify_art.py` | Standalone structural verifier for manifest, PNG/SVG validity, palette, dimensions, coverage, docs and credits. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
+| `assets/CREDITS.md` | Provenance and licence manifest (this file), updated for the W1C Redoubt source art package. | frontend | 2026-12-30 | CC0-1.0 |
+
+## Earlier scaffold (M0)
+
+No runtime assets existed in the M0 scaffold. All assets in the repository
+are listed in the table above; any future asset (for example audio from
+`generalist` or level content) must add its own row here before merge.
