@@ -33,7 +33,11 @@ const REQUIRED_FUNCTIONS = [
   "keel_input_mouse",
   "keel_input_delta",
   "keel_audio_drain",
+  "keel_hud_screen_ptr",
+  "keel_hud_screen_len",
 ];
+
+const HUD_SCREENS = new Set(["play", "title", "controls", "credits", "pause", "death", "win"]);
 
 function hex64(value) {
   return BigInt.asUintN(64, BigInt(value)).toString(16).padStart(16, "0");
@@ -160,6 +164,11 @@ async function loadInstance(wasmBytes, packBytes) {
   const code = wasm.keel_init(packPtr, packBytes.length);
   expect(code === 0, `keel_init returned ${code}: ${readError(wasm)}`);
   expect(wasm.keel_error_len() === 0, "error string not empty after init");
+  const hudPtr = wasm.keel_hud_screen_ptr();
+  const hudLen = wasm.keel_hud_screen_len();
+  expect(hudPtr !== 0 && hudLen > 0, "HUD screen string is empty after init");
+  const hudScreen = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, hudPtr, hudLen));
+  expect(HUD_SCREENS.has(hudScreen), `unexpected HUD screen ${hudScreen}`);
   expect(wasm.keel_tick() === 0, "tick must start at 0");
   const fbPtr = wasm.keel_framebuffer();
   const palPtr = wasm.keel_palette();
@@ -299,6 +308,10 @@ async function main() {
     expect(rc !== 0, "truncated pack init unexpectedly succeeded");
     const err = readError(bad);
     expect(err.includes("E_PACK_"), `truncated pack error lacks E_PACK_: ${err}`);
+    expect(
+      bad.keel_hud_screen_len() === 0 && bad.keel_hud_screen_ptr() === 0,
+      "HUD screen accessors should be empty after failed init",
+    );
   }
 
   // Frame benchmark: full step (including render and hashes), 600 frames.

@@ -429,6 +429,8 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
 | `keel_palette` | `() -> u32` | Pointer to 768 bytes RGB (`palette[i*3..i*3+3]`). |
 | `keel_error_ptr` | `() -> u32` | Pointer to current diagnostic UTF-8 bytes; valid until next mutating export. |
 | `keel_error_len` | `() -> u32` | Byte length of current diagnostic (0 if none). |
+| `keel_hud_screen_ptr` | `() -> u32` | Pointer to the current HUD screen name UTF-8 bytes (`docs/SCRIPTING.md` §8.5); 0 before successful init. Valid until next mutating export. |
+| `keel_hud_screen_len` | `() -> u32` | Byte length of the current HUD screen name (0 before successful init). |
 | `keel_input_key` | `(code_ptr: u32, code_len: u32, down: u32) -> i32` | Update persistent key state for a DOM key code token (same allowed set as `docs/FORMATS.md` §3.3); `down` 1/0. Marks a pressed edge when up->down. Returns 0 ok, 1 invalid argument. Calls before `keel_init` are stored but reset by `keel_init`. |
 | `keel_input_mouse` | `(button: u32, down: u32) -> i32` | Same for mouse button `1=left, 2=right, 3=middle`; returns 0 ok, 1 invalid argument. |
 | `keel_input_delta` | `(dx: i32, dy: i32) -> void` | Add to the next step's accumulated mouse delta (clamped per §4). Reset to 0 after each `keel_step`. |
@@ -440,7 +442,10 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
   `keel_input_key`/`keel_input_mouse` on DOM events, accumulates pointer-lock
   movement into `keel_input_delta`, calls `keel_step` from its fixed-step
   accumulator at 60 Hz, blits `keel_framebuffer` using `keel_palette`, and
-  drains audio events each tick.
+  drains audio events each tick. When the presentation shell
+  (`docs/HUD.md` §7.9) is present, glue mirrors `keel_hud_screen_*` into
+  `#shell[data-state]` (`play` → `playing`, `pause` → `paused`, other engine
+  screens unchanged) and sets `loading`/`error` itself.
 - Error string format is the §11 diagnostic without host absolute paths; for
   wasm it is `pack-relative-path:line:col: CODE: message` (plus tick/stack for
   runtime faults).
