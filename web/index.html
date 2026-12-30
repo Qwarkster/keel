@@ -3,20 +3,453 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Keel</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    >
+    <meta name="color-scheme" content="dark">
+    <meta
+      name="description"
+      content="Redoubt, an original wolfenstein-3d-era first-person demo for the Keel engine."
+    >
+    <title>Redoubt - Keel engine demo</title>
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main>
-      <h1>Keel</h1>
-      <p class="tagline">
-        From-scratch, script-driven 3D game engine in Rust + WebAssembly.
-        First demo: <strong>Redoubt</strong>.
-      </p>
-      <canvas id="screen" width="320" height="200" aria-label="Keel game viewport"></canvas>
-      <p id="status" role="status">Loading…</p>
-      <noscript><p>Keel needs JavaScript to run in the browser.</p></noscript>
+    <a class="skip-link" href="#screen">Skip to game viewport</a>
+
+    <!--
+      Keel shell state contract (frontend-owned; see docs/HUD.md section 7.9):
+      - #shell[data-state="loading|title|controls|volume|credits|playing|paused|death|win|error"]
+        shows exactly one .screen overlay, or none for playing (canvas only).
+      - Menu rows are button[data-keel-action] elements; mark the active row with
+        .is-selected and aria-current="true".
+      - Stat values are [data-keel-stat="score|time|kills|treasure|secrets"].
+      - Volume rows are [data-keel-volume="master|music|sfx"]; update the meter's
+        aria-valuenow and .volume-value text, toggle .seg.is-on, and add .is-muted
+        on the master row (value text MUTE) while audio is muted.
+      - #mute is already wired by glue.js (aria-pressed true/false).
+      - Fullscreen: requestFullscreen() on #shell or .stage; this stylesheet
+        scales either target to the viewport with nearest-neighbour pixels.
+      - #status (role=status) remains glue.js's live status/error line.
+    -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <symbol id="emblem-idle" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="13" fill="#0c1c2c" stroke="#52667a" stroke-width="1"/>
+        <circle cx="14" cy="14" r="10.5" fill="none" stroke="#2c7663" stroke-width="2"/>
+        <circle cx="14" cy="14" r="8.5" fill="#111922"/>
+        <path d="M8 13 L14 8 L20 13" fill="none" stroke="#ffc440" stroke-width="2"/>
+        <path d="M8 19 L14 14 L20 19" fill="none" stroke="#ffc440" stroke-width="2"/>
+        <circle cx="14" cy="14" r="1.8" fill="#ffe7a8"/>
+        <path d="M14 0.8v2.4M14 24.8v2.4M0.8 14h2.4M24.8 14h2.4" stroke="#6c420f" stroke-width="1.2"/>
+      </symbol>
+      <symbol id="emblem-ready" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="13" fill="#0c1c2c" stroke="#52667a" stroke-width="1"/>
+        <circle cx="14" cy="14" r="10.5" fill="none" stroke="#3b8670" stroke-width="2"/>
+        <circle cx="14" cy="14" r="8.5" fill="#111922"/>
+        <path d="M8 13 L14 8 L20 13" fill="none" stroke="#58cc88" stroke-width="2"/>
+        <path d="M8 19 L14 14 L20 19" fill="none" stroke="#58cc88" stroke-width="2"/>
+        <circle cx="14" cy="14" r="1.8" fill="#dcffe8"/>
+        <g fill="#58cc88">
+          <circle cx="14" cy="1.6" r="1"/>
+          <circle cx="14" cy="26.4" r="1"/>
+          <circle cx="1.6" cy="14" r="1"/>
+          <circle cx="26.4" cy="14" r="1"/>
+          <circle cx="5.2" cy="5.2" r="1"/>
+          <circle cx="22.8" cy="5.2" r="1"/>
+          <circle cx="5.2" cy="22.8" r="1"/>
+          <circle cx="22.8" cy="22.8" r="1"/>
+        </g>
+      </symbol>
+      <symbol id="emblem-alert" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="13" fill="#1a0608" stroke="#8a2622" stroke-width="1"/>
+        <circle cx="14" cy="14" r="10.5" fill="none" stroke="#882020" stroke-width="2"/>
+        <circle cx="14" cy="14" r="8.5" fill="#370e10"/>
+        <path d="M8 13 L14 8 L20 13" fill="none" stroke="#e84838" stroke-width="2"/>
+        <path d="M8 19 L14 14 L20 19" fill="none" stroke="#e84838" stroke-width="2"/>
+        <path d="M6 6 L22 22 M22 6 L6 22" stroke="#e84838" stroke-width="1.6"/>
+        <circle cx="14" cy="14" r="1.8" fill="#ffc2b0"/>
+      </symbol>
+    </svg>
+
+    <main id="shell" class="shell" data-state="loading">
+      <h1 class="sr-only">Redoubt - Keel engine demo</h1>
+      <div class="stage" id="stage">
+        <canvas
+          id="screen"
+          width="320"
+          height="200"
+          tabindex="0"
+          aria-label="Redoubt game viewport"
+        >Redoubt game viewport, 320 by 200 pixels. Requires a browser with canvas support.</canvas>
+
+        <section class="screen screen-loading" aria-labelledby="loading-heading">
+          <div class="loading-card">
+            <svg class="emblem emblem-2x" aria-hidden="true" focusable="false">
+              <use href="#emblem-idle"></use>
+            </svg>
+            <h2 id="loading-heading" class="screen-heading">Loading Redoubt</h2>
+            <div
+              class="progress"
+              role="progressbar"
+              aria-label="Loading Redoubt"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span class="progress-fill"></span>
+            </div>
+            <p class="loading-copy">Preparing Signal Fortress</p>
+          </div>
+        </section>
+
+        <section class="screen screen-title" aria-labelledby="title-heading">
+          <div class="title-vista" aria-hidden="true">
+            <span class="title-tower"></span>
+          </div>
+          <svg class="emblem emblem-title" aria-hidden="true" focusable="false">
+            <use href="#emblem-idle"></use>
+          </svg>
+          <h2 id="title-heading" class="title-logo">Redoubt</h2>
+          <p class="title-underline" aria-hidden="true"></p>
+          <p class="title-subtitle">Keel engine demo</p>
+          <p class="chevron-rule title-rule" aria-hidden="true"></p>
+          <nav class="panel title-menu" aria-label="Title menu">
+            <ul class="menu-list">
+              <li>
+                <button type="button" class="menu-row is-selected" data-keel-action="start" aria-current="true">Start</button>
+              </li>
+              <li>
+                <button type="button" class="menu-row" data-keel-action="controls">Controls</button>
+              </li>
+              <li>
+                <button type="button" class="menu-row" data-keel-action="volume">Volume</button>
+              </li>
+              <li>
+                <button type="button" class="menu-row" data-keel-action="credits">Credits</button>
+              </li>
+            </ul>
+          </nav>
+          <p class="title-footer">Arrows select    Enter confirm</p>
+          <p class="title-version">V0.1</p>
+        </section>
+
+        <section class="screen screen-menu screen-controls" aria-labelledby="controls-heading">
+          <div class="menu-header">
+            <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
+              <use href="#emblem-idle"></use>
+            </svg>
+            <h2 id="controls-heading" class="menu-title">Controls</h2>
+            <svg class="emblem emblem-header-right" aria-hidden="true" focusable="false">
+              <use href="#emblem-ready"></use>
+            </svg>
+          </div>
+          <p class="chevron-rule menu-chevron" aria-hidden="true"></p>
+          <div class="panel panel-controls">
+            <ul class="controls-list">
+              <li class="control-row">
+                <kbd class="keycap">W A S D</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Move / strafe</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">Mouse</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Look</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">LMB / Space</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Fire (left click)</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">E</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Use / interact</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">1 / 2</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Switch weapon</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">P</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Pause</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">Esc</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Release / back</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">M</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Mute audio</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">F</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Fullscreen</span>
+              </li>
+              <li class="control-row">
+                <kbd class="keycap">Enter</kbd>
+                <span class="row-arrow" aria-hidden="true"></span>
+                <span class="control-action">Confirm</span>
+              </li>
+            </ul>
+          </div>
+          <p class="menu-footer"><span>Esc back</span></p>
+        </section>
+
+        <section class="screen screen-menu screen-volume" aria-labelledby="volume-heading">
+          <div class="menu-header">
+            <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
+              <use href="#emblem-idle"></use>
+            </svg>
+            <h2 id="volume-heading" class="menu-title">Volume</h2>
+            <svg class="emblem emblem-header-right" aria-hidden="true" focusable="false">
+              <use href="#emblem-ready"></use>
+            </svg>
+          </div>
+          <p class="chevron-rule menu-chevron" aria-hidden="true"></p>
+          <div class="panel panel-volume">
+            <div class="volume-rows">
+              <div class="volume-row is-selected" data-keel-volume="master">
+                <span class="volume-label">Master</span>
+                <div
+                  class="meter"
+                  role="meter"
+                  aria-label="Master volume"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="70"
+                  aria-valuetext="70 percent"
+                >
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                </div>
+                <span class="volume-value">70%</span>
+              </div>
+              <div class="volume-row" data-keel-volume="music">
+                <span class="volume-label">Music</span>
+                <div
+                  class="meter"
+                  role="meter"
+                  aria-label="Music volume"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="55"
+                  aria-valuetext="55 percent"
+                >
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                </div>
+                <span class="volume-value">55%</span>
+              </div>
+              <div class="volume-row" data-keel-volume="sfx">
+                <span class="volume-label">SFX</span>
+                <div
+                  class="meter"
+                  role="meter"
+                  aria-label="Sound effects volume"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="80"
+                  aria-valuetext="80 percent"
+                >
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg is-on" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                  <span class="seg" aria-hidden="true"></span>
+                </div>
+                <span class="volume-value">80%</span>
+              </div>
+            </div>
+            <p class="volume-note">Audio starts on your first click</p>
+          </div>
+          <p class="menu-footer"><span>Left / right adjust    Esc back</span></p>
+        </section>
+
+        <section class="screen screen-menu screen-credits" aria-labelledby="credits-heading">
+          <div class="menu-header">
+            <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
+              <use href="#emblem-idle"></use>
+            </svg>
+            <h2 id="credits-heading" class="menu-title">Credits</h2>
+            <svg class="emblem emblem-header-right" aria-hidden="true" focusable="false">
+              <use href="#emblem-ready"></use>
+            </svg>
+          </div>
+          <p class="chevron-rule menu-chevron" aria-hidden="true"></p>
+          <div class="panel panel-credits">
+            <ul class="credits-list">
+              <li class="credit-line credit-title">Redoubt</li>
+              <li class="credit-line">A Keel engine demo</li>
+              <li class="credit-line credit-role">Engine &amp; tools - Keel team</li>
+              <li class="credit-line">Original code - MIT OR Apache-2.0</li>
+              <li class="credit-line credit-role">Art &amp; design - Frontend</li>
+              <li class="credit-line">Original pixel art - CC0-1.0</li>
+              <li class="credit-line credit-role">Sound - Generalist</li>
+              <li class="credit-line">Original audio - CC0-1.0</li>
+              <li class="credit-line credit-amber">No third-party assets or marks</li>
+              <li class="credit-line credit-amber">An independent project</li>
+              <li class="credit-line">Not affiliated with id Software</li>
+              <li class="credit-line credit-thanks">Thank you for playing</li>
+            </ul>
+          </div>
+          <p class="menu-footer"><span>Esc back</span></p>
+        </section>
+
+        <section class="screen screen-pause" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+          <div class="panel panel-pause">
+            <h2 id="pause-heading" class="panel-heading">Paused</h2>
+            <p class="chevron-rule pause-rule" aria-hidden="true"></p>
+            <nav aria-label="Pause menu">
+              <ul class="menu-list">
+                <li>
+                  <button type="button" class="menu-row is-selected" data-keel-action="resume" aria-current="true">Resume</button>
+                </li>
+                <li>
+                  <button type="button" class="menu-row" data-keel-action="restart">Restart level</button>
+                </li>
+                <li>
+                  <button type="button" class="menu-row" data-keel-action="controls">Controls</button>
+                </li>
+                <li>
+                  <button type="button" class="menu-row" data-keel-action="quit">Quit to title</button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <p class="pause-footer">Esc resume</p>
+        </section>
+
+        <section class="screen screen-death" role="dialog" aria-modal="true" aria-labelledby="death-heading">
+          <div class="death-vista" aria-hidden="true"></div>
+          <svg class="emblem emblem-death" aria-hidden="true" focusable="false">
+            <use href="#emblem-alert"></use>
+          </svg>
+          <h2 id="death-heading" class="death-title">Signal lost</h2>
+          <p class="death-subtitle">The Redoubt holds</p>
+          <div class="panel death-stats" role="group" aria-label="Run statistics">
+            <p class="death-stat-line">
+              <span>Score <span class="stat-value" data-keel-stat="score">001250</span></span>
+              <span>Time <span class="stat-value" data-keel-stat="time">02:18</span></span>
+            </p>
+            <p class="death-stat-line">
+              <span>Kills <span class="stat-value" data-keel-stat="kills">4 / 18</span></span>
+              <span>Treasure <span class="stat-value" data-keel-stat="treasure">25%</span></span>
+            </p>
+          </div>
+          <nav class="death-menu" aria-label="Death menu">
+            <ul class="menu-list">
+              <li>
+                <button type="button" class="menu-row is-selected" data-keel-action="retry" aria-current="true">Retry</button>
+              </li>
+              <li>
+                <button type="button" class="menu-row" data-keel-action="title">Title</button>
+              </li>
+            </ul>
+          </nav>
+          <p class="death-footer">Enter confirm</p>
+        </section>
+
+        <section class="screen screen-win" role="dialog" aria-modal="true" aria-labelledby="win-heading">
+          <div class="win-vista" aria-hidden="true">
+            <span class="win-tower"></span>
+          </div>
+          <h2 id="win-heading" class="win-title">Beacon relit</h2>
+          <p class="win-subtitle">The lantern burns again</p>
+          <div class="panel panel-win">
+            <dl class="win-stats">
+              <div class="stat-row"><dt>Score</dt><dd data-keel-stat="score">012500</dd></div>
+              <div class="stat-row"><dt>Kills</dt><dd data-keel-stat="kills">18 / 18</dd></div>
+              <div class="stat-row"><dt>Treasure</dt><dd data-keel-stat="treasure">100%</dd></div>
+              <div class="stat-row"><dt>Time</dt><dd data-keel-stat="time">04:32</dd></div>
+              <div class="stat-row"><dt>Secrets</dt><dd data-keel-stat="secrets">2 / 2</dd></div>
+            </dl>
+            <p class="win-divider" aria-hidden="true"></p>
+            <nav class="win-menu" aria-label="Win menu">
+              <ul class="menu-list">
+                <li>
+                  <button type="button" class="menu-row is-selected" data-keel-action="continue" aria-current="true">Continue</button>
+                </li>
+                <li>
+                  <button type="button" class="menu-row" data-keel-action="title">Title</button>
+                </li>
+              </ul>
+            </nav>
+            <p class="win-credit">Original art &amp; sound - CC0-1.0</p>
+          </div>
+          <p class="win-footer">Enter confirm</p>
+        </section>
+
+        <section class="screen screen-error" role="alert" aria-labelledby="error-heading">
+          <div class="loading-card">
+            <svg class="emblem emblem-2x" aria-hidden="true" focusable="false">
+              <use href="#emblem-idle"></use>
+            </svg>
+            <h2 id="error-heading" class="screen-heading">Load failed</h2>
+            <p class="error-copy">Check console for details</p>
+            <p class="error-retry">Press R to retry</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="status-row">
+        <p id="status" role="status" aria-live="polite">Loading Keel...</p>
+        <button id="mute" type="button" class="chip" aria-pressed="false">
+          Mute audio <kbd class="chip-key" aria-hidden="true">M</kbd>
+        </button>
+      </div>
     </main>
+
+    <footer class="colophon" aria-labelledby="colophon-heading">
+      <h2 id="colophon-heading" class="colophon-title">About, licences &amp; non-affiliation</h2>
+      <p>
+        Redoubt is an original, independent project built on the Keel engine.
+        It is not affiliated with, sponsored by, or endorsed by id Software or
+        any other publisher. No third-party art, audio, fonts, or trademarks are
+        used. The phrase <span class="lower">wolfenstein-3d-era</span> appears
+        only as lowercase descriptive prose for the style of 1990s first-person
+        games.
+      </p>
+      <p>
+        Engine code and scripts: MIT OR Apache-2.0. Original art, fonts, and
+        audio: CC0-1.0. Provenance: <code>assets/CREDITS.md</code>. Original
+        sound bank source (Wave 2B): <code>assets/source/audio/</code>.
+      </p>
+    </footer>
+
+    <noscript>
+      <p class="noscript">
+        Keel needs JavaScript and WebAssembly to run. Enable JavaScript and
+        reload this page to play Redoubt.
+      </p>
+    </noscript>
+
     <script type="module" src="glue.js"></script>
   </body>
 </html>

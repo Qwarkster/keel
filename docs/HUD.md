@@ -246,15 +246,18 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
 
 ### 7.2 Controls
 
-- Header `CONTROLS`; panel x 24-295, y 42-176; nine rows starting y 50 at
-  13 px pitch; footer `ESC BACK` at y 188.
-- Rows (keycap -> action): `W A S D` -> `MOVE / STRAFE`; `MOUSE` -> `LOOK`;
-  `LMB / SPACE` -> `FIRE`; `E` -> `USE / INTERACT`; `1 / 2` -> `SWITCH WEAPON`;
-  `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`; `ESC` -> `PAUSE`; `ENTER` ->
-  `CONFIRM`.
-- Copy mirrors the plan section 4.1 defaults; bindings are owned by
-  `implementer`. If final bindings differ, update the rows in
-  `mockups.py` (`mockup_controls`) and regenerate.
+- Header `CONTROLS`; panel x 24-295, y 42-176; footer `ESC BACK` at y 188.
+- Wave 2 DOM shell rows (ten rows in the same panel, 12 px pitch from y 50,
+  keycap -> action): `W A S D` -> `MOVE / STRAFE`; `MOUSE` -> `LOOK`;
+  `LMB / SPACE` -> `FIRE (LEFT CLICK)`; `E` -> `USE / INTERACT`;
+  `1 / 2` -> `SWITCH WEAPON`; `P` -> `PAUSE`; `ESC` -> `RELEASE / BACK`;
+  `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`; `ENTER` -> `CONFIRM`.
+- Copy mirrors the plan section 4.1 defaults and the Wave 2 `pm` direction
+  (`P` pauses, `Esc` releases pointer lock during play and backs out of
+  menus). Bindings are owned by `implementer`. The W1C mockup
+  `mockups/menu_controls_320x200.png` still shows the earlier nine-row copy
+  (`ESC` -> `PAUSE`, no separate `P` row); the shell rows above are canonical
+  until the mockup is regenerated.
 - This screen is read-only; Esc (or Enter) returns to the previous screen
   (Title or Pause).
 
@@ -277,16 +280,25 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
 ### 7.4 Credits
 
 - Header `CREDITS`; panel x 16-303, y 40-178; footer `ESC BACK` at y 188.
-- Static text lines centered at x 160, starting y 48, 11 px pitch, 8 px font
-  with ink shadow:
-  `REDOUBT` (amber), `A KEEL ENGINE DEMO`, blank,
+- Wave 2 DOM shell lines centered at x 160, starting y 48, 10 px pitch, 8 px
+  font with ink shadow: `REDOUBT` (amber), `A KEEL ENGINE DEMO`,
   `ENGINE & TOOLS - KEEL TEAM`, `ORIGINAL CODE - MIT OR APACHE-2.0`,
   `ART & DESIGN - FRONTEND`, `ORIGINAL PIXEL ART - CC0-1.0`,
-  `SOUND - GENERALIST`, `ORIGINAL SYNTHESIS - CC0-1.0`,
-  `NO THIRD-PARTY ASSETS OR MARKS` (amber), `THANK YOU FOR PLAYING`
+  `SOUND - GENERALIST`, `ORIGINAL AUDIO - CC0-1.0`,
+  `NO THIRD-PARTY ASSETS OR MARKS` (amber), `AN INDEPENDENT PROJECT`
+  (amber), `NOT AFFILIATED WITH ID SOFTWARE`, `THANK YOU FOR PLAYING`
   (signal green).
+- The W1C mockup `mockups/menu_credits_320x200.png` shows the earlier
+  eleven-line copy (`SOUND - GENERALIST` / `ORIGINAL SYNTHESIS - CC0-1.0`);
+  the twelve-line list above is the Wave 2 shell copy and stays inside the
+  same panel. Sound-bank provenance under `assets/source/audio/` is owned by
+  `generalist` (Wave 2B) and is not edited by the shell.
 - No scrolling, no external links, no logos beyond the original Beacon Seal;
   names/roles may be updated by `pm` before release without changing layout.
+- Lowercase `wolfenstein-3d-era` appears only as descriptive prose (meta
+  description and the shell colophon); no id Software or Wolfenstein assets,
+  names or marks are used. The credits panel and the page colophon carry the
+  explicit independent-project non-affiliation notice.
 
 ### 7.5 Pause
 
@@ -346,6 +358,54 @@ Error state: heading `LOAD FAILED` in `text_cream`, body
 `CHECK CONSOLE FOR DETAILS` and `PRESS R TO RETRY` in `ui_amber`; both keep
 the 8 px safe margin and 8x8 font. These are DOM/canvas shell states owned by
 `frontend` in M4 and introduce no new palette entries.
+
+### 7.9 Wave 2 static shell contract
+
+`web/index.html` and `web/style.css` implement the title, controls, volume,
+credits, pause, death, win, loading and error screens as semantic DOM overlays
+on top of the fixed 320x200 `#screen` canvas. The shell adds no game logic and
+does not modify `web/glue.js`; `glue.js` remains the thin host bridge.
+
+**State contract.** `#shell` carries `data-state` with one of
+`loading`, `title`, `controls`, `volume`, `credits`, `playing`, `paused`,
+`death`, `win`, `error`. CSS shows the matching `.screen-*` overlay and hides
+all others (`display: none`), so hidden controls are not focusable or exposed
+to assistive technology. `playing` shows the canvas only. The pause overlay is
+`.screen-pause` while the state value is `paused`. The initial DOM state is
+`loading`.
+
+**Wiring hooks (stable markup conventions):**
+
+| Hook | Purpose |
+|---|---|
+| `#screen` | `<canvas width="320" height="200" tabindex="0">` viewport; `glue.js` blits the framebuffer. |
+| `#status[role="status"]` | Existing live status/error line written by `glue.js`. |
+| `#mute` | Existing mute button; `glue.js` toggles its `aria-pressed` and audio mute. `#shell[data-muted="true"]` also styles the muted state. |
+| `button[data-keel-action]` | Menu rows: `start`, `controls`, `volume`, `credits`, `resume`, `restart`, `quit`, `retry`, `title`, `continue`. |
+| `.menu-row.is-selected` + `aria-current="true"` | Selected row state (bar + chevron + amber text together, never colour alone). |
+| `[data-keel-stat]` | Run-stat values: `score`, `time`, `kills`, `treasure`, `secrets` (death and win panels). |
+| `[data-keel-volume]` | Volume rows `master`, `music`, `sfx`; update `.meter` `aria-valuenow`/`aria-valuetext`, the `.seg.is-on` classes and `.volume-value` text. Add `.is-muted` to the master row and set its value text to `MUTE` while muted. |
+| `#shell` / `.stage` | Either element may be passed to `requestFullscreen()`; CSS scales the stage with nearest-neighbour pixels and hides page chrome for `#shell:fullscreen`. |
+
+**Keyboard and focus.** Every menu row is a native `<button type="button">`;
+the canvas and mute button are in the tab order and all focusable elements
+have a `:focus-visible` outline. Menu screens use arrow/WASD selection and
+Enter confirmation per section 6. Note for `implementer`: the current M1
+`glue.js` calls `preventDefault()` on `Tab` and `Space` for every keydown;
+scope that to gameplay/pointer-lock (or route menu keys) when menus are live
+so native menu Tab/Space activation is not suppressed.
+
+**Presentation and accessibility.** The stage is `min(960px, 100vw - 24px)`
+wide (3x at desktop, exactly 1:1 at a 320px viewport) and is authored from the
+Redoubt 256 palette; secondary 8 px text uses `steel` steps 10-11 (contrast
+>= 4.5:1) instead of steps 8-9. The shell has a skip link, landmarks,
+headings, `role="progressbar"` loading well, `role="meter"` volume rows,
+`role="alert"` error state, `role="dialog"` pause/death/win overlays, labelled
+menus, `noscript` fallback and reduced-motion handling. A static CSP meta tag
+(`default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self';
+img-src 'self' data: blob:; media-src 'self'; connect-src 'self';
+object-src 'none'; base-uri 'none'; form-action 'self'`) is verified with the
+wasm bundle and `game.kpak` loading over `tools/serve.py`.
 
 ## 8. Accessibility and readability at 320x200
 
