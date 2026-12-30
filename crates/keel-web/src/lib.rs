@@ -157,6 +157,28 @@ pub extern "C" fn keel_palette() -> u32 {
     })
 }
 
+/// Pointer to the current HUD screen name UTF-8 bytes, or 0 before init.
+#[no_mangle]
+pub extern "C" fn keel_hud_screen_ptr() -> u32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(0, |s| s.hud_screen().as_ptr() as u32)
+    })
+}
+
+/// Byte length of the current HUD screen name (0 before init).
+#[no_mangle]
+pub extern "C" fn keel_hud_screen_len() -> u32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(0, |s| s.hud_screen().len() as u32)
+    })
+}
+
 #[no_mangle]
 pub extern "C" fn keel_error_ptr() -> u32 {
     with_state(|state| {
@@ -274,6 +296,19 @@ mod tests {
         assert_eq!(keel_tick(), 0);
         assert!(keel_state_hash() != 0);
         assert!(keel_frame_hash() != 0);
+        let hud_ptr = keel_hud_screen_ptr();
+        let hud_len = keel_hud_screen_len();
+        assert_ne!(hud_ptr, 0);
+        assert_eq!(hud_len as usize, "play".len());
+        let (expected_ptr, hud) = with_state(|state| {
+            let sim = state.sim.as_ref().expect("sim");
+            (
+                sim.hud_screen().as_ptr() as u32,
+                sim.hud_screen().to_string(),
+            )
+        });
+        assert_eq!(hud_ptr, expected_ptr);
+        assert_eq!(hud, "play");
         assert_eq!(keel_step(), 0);
         assert_eq!(keel_tick(), 1);
         assert_eq!(keel_error_len(), 0);
