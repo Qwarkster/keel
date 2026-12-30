@@ -254,10 +254,12 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
   `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`; `ENTER` -> `CONFIRM`.
 - Copy mirrors the plan section 4.1 defaults and the Wave 2 `pm` direction
   (`P` pauses, `Esc` releases pointer lock during play and backs out of
-  menus). Bindings are owned by `implementer`. The W1C mockup
-  `mockups/menu_controls_320x200.png` still shows the earlier nine-row copy
-  (`ESC` -> `PAUSE`, no separate `P` row); the shell rows above are canonical
-  until the mockup is regenerated.
+  menus). Bindings are owned by `implementer` and are listed in
+  `content/redoubt/game.kiln` `[bindings]` (`pause_alt = KeyP`,
+  `fire_alt = Space`, `weapon_1`/`weapon_2`, `menu_mute = KeyM`).
+- The Wave 3 source mockup `mockups/menu_controls_320x200.png` matches these
+  ten rows (12 px pitch, first row y 50, last row y 158, keycap plate
+  `text x + 7`, chevron separator x 150-151, action label x 160).
 - This screen is read-only; Esc (or Enter) returns to the previous screen
   (Title or Pause).
 
@@ -288,11 +290,10 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
   `NO THIRD-PARTY ASSETS OR MARKS` (amber), `AN INDEPENDENT PROJECT`
   (amber), `NOT AFFILIATED WITH ID SOFTWARE`, `THANK YOU FOR PLAYING`
   (signal green).
-- The W1C mockup `mockups/menu_credits_320x200.png` shows the earlier
-  eleven-line copy (`SOUND - GENERALIST` / `ORIGINAL SYNTHESIS - CC0-1.0`);
-  the twelve-line list above is the Wave 2 shell copy and stays inside the
-  same panel. Sound-bank provenance under `assets/source/audio/` is owned by
-  `generalist` (Wave 2B) and is not edited by the shell.
+- The Wave 3 source mockup `mockups/menu_credits_320x200.png` renders the
+  same twelve lines (10 px pitch from y 48, ending y 158 inside the panel).
+  Sound-bank provenance under `assets/source/audio/` is owned by `generalist`
+  (Wave 2B) and is not edited by the shell.
 - No scrolling, no external links, no logos beyond the original Beacon Seal;
   names/roles may be updated by `pm` before release without changing layout.
 - Lowercase `wolfenstein-3d-era` appears only as descriptive prose (meta
@@ -374,6 +375,19 @@ to assistive technology. `playing` shows the canvas only. The pause overlay is
 `.screen-pause` while the state value is `paused`. The initial DOM state is
 `loading`.
 
+**Inert routing (focus order).** Every `.screen` carries the HTML `inert`
+attribute in the static markup, so hidden overlays stay out of the tab order
+and the accessibility tree even before the `display: none` routing applies.
+The visible overlay is left `inert` by the static markup until its state is
+applied: whichever element changes `#shell[data-state]` (today `glue.js`)
+must keep the attribute in sync — `inert = false` on the screen selected by
+the new state and `inert` on every other `.screen` (the `playing` state leaves
+all of them `inert`; the canvas is then the only in-stage tab stop). A
+menu shown by a state change while still `inert` keeps its rows visible but
+not tabbable until that sync runs. `glue.js` is implementer-owned and is not
+edited by the shell; with the attribute managed, the title Tab order is skip
+link, canvas, the four menu rows, mute button, then wrap.
+
 **Wiring hooks (stable markup conventions):**
 
 | Hook | Purpose |
@@ -390,10 +404,10 @@ to assistive technology. `playing` shows the canvas only. The pause overlay is
 **Keyboard and focus.** Every menu row is a native `<button type="button">`;
 the canvas and mute button are in the tab order and all focusable elements
 have a `:focus-visible` outline. Menu screens use arrow/WASD selection and
-Enter confirmation per section 6. Note for `implementer`: the current M1
-`glue.js` calls `preventDefault()` on `Tab` and `Space` for every keydown;
-scope that to gameplay/pointer-lock (or route menu keys) when menus are live
-so native menu Tab/Space activation is not suppressed.
+Enter confirmation per section 6. Hidden overlays are `inert` (see above) so
+inactive screens contribute no tab stops. `glue.js` scopes `Tab`/`Space`/
+arrow `preventDefault()` to gameplay/pointer-lock so native menu Tab/Space
+activation works in menus.
 
 **Presentation and accessibility.** The stage is `min(960px, 100vw - 24px)`
 wide (3x at desktop, exactly 1:1 at a 320px viewport) and is authored from the

@@ -587,8 +587,8 @@
       "kind": "layout.svg",
       "format": "svg",
       "description": "Screen state and menu flow diagram: title, sub-menus, playing, pause, death, win and HUD overlays.",
-      "bytes": 12763,
-      "sha256": "f35ede02b5f368f4be91887a75d96f6b5715dce6e9696a717e323c5f81ee5efe",
+      "bytes": 12803,
+      "sha256": "d0091d2584d899909c25c502d24e49720022d395dfc7de49675dee0ecd04ccfc",
       "self_contained": true
     },
     {
@@ -636,8 +636,8 @@
       "transparent": false,
       "palette": "redoubt-256",
       "description": "Controls screen mockup: keycap list and action labels.",
-      "bytes": 7098,
-      "sha256": "41f1832a5c77720a2182ae2643e65138806dac7202e58e4e4adf5260210a8460"
+      "bytes": 7152,
+      "sha256": "59b6b2016ef7e0b008644498767a77f0d03c15b1d2df16d7d37477669b0c4fcf"
     },
     {
       "path": "mockups/menu_credits_320x200.png",
@@ -649,8 +649,8 @@
       "transparent": false,
       "palette": "redoubt-256",
       "description": "Credits screen mockup: original-work, licence and no-third-party copy.",
-      "bytes": 7951,
-      "sha256": "6c915c2ff9c804efa7a5ea0d775476a5605a333ba5c03dfadfca0a31168d4140"
+      "bytes": 8352,
+      "sha256": "3d4cd1555ef67187dafd841e7a10794146cafb12dc0e5557a1d151522066ae02"
     },
     {
       "path": "mockups/menu_volume_320x200.png",
@@ -757,8 +757,8 @@
       "transparent": false,
       "palette": "redoubt-256",
       "description": "Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (not a runtime asset).",
-      "bytes": 103837,
-      "sha256": "d2debf136dbf8bb783c55d89a86deba277f002e5056d3a8fc38eb73c364e4f19"
+      "bytes": 103991,
+      "sha256": "5c0f684ea42e42c2a4543ce834211cb174ca96c15b0eb0c4364be797390c0167"
     },
     {
       "path": "sprites/enemies/hound_alert_00.png",

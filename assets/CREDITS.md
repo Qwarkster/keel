@@ -188,8 +188,51 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 
 | Path | Description | Author / tool | Date | Licence |
 |---|---|---|---|---|
-| `web/index.html` | Static accessible Redoubt shell markup: loading, title, controls, volume, credits, pause, death, win and error overlays; state hooks, CSP meta, noscript fallback and non-affiliation/licence colophon. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original inline SVG emblems CC0-1.0 |
-| `web/style.css` | Redoubt 256 palette shell presentation: nearest-neighbour 320x200 stage scaling, fullscreen layout, beveled panels, menu rows, volume meters, emblems, focus-visible outlines and reduced-motion styles. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original CSS artwork CC0-1.0 |
+| `web/index.html` | Static accessible Redoubt shell markup: loading, title, controls, volume, credits, pause, death, win and error overlays; state hooks, static `inert` on hidden overlays (Wave 3), CSP meta, noscript fallback and non-affiliation/licence colophon. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original inline SVG emblems CC0-1.0 |
+| `web/style.css` | Redoubt 256 palette shell presentation: nearest-neighbour 320x200 stage scaling, fullscreen layout, beveled panels, menu rows, volume meters, emblems, focus-visible outlines and reduced-motion styles; Wave 3 adds `--slate-5` and clipped tower vignettes. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original CSS artwork CC0-1.0 |
+
+## Wave 3 - Redoubt visual/HUD polish and source art finalization (2026-12-30)
+
+- **Author:** `frontend` (UI/design engineer), created for Qwarkster/keel.
+- **Scope (frontend-owned paths only):** `web/index.html`, `web/style.css`,
+  `assets/source/art/**` (generator + regenerated mockups/manifest/preview),
+  `docs/ART.md`, `docs/HUD.md`, `assets/CREDITS.md`. No `web/glue.js`, engine,
+  tool, test, content or audio file is changed.
+- **Changes:**
+  - `web/index.html`: every `.screen` overlay now carries the static `inert`
+    attribute so hidden overlays are removed from the tab order and the
+    accessibility tree; `glue.js` (implementer-owned) toggles the attribute on
+    the active screen per `docs/HUD.md` section 7.9.
+  - `web/style.css`: adds the missing `--slate-5` palette token (used by the
+    win-screen tower) and `overflow: clip` on the decorative tower vignettes.
+  - `assets/source/art/tools/mockups.py`: the controls mockup now matches the
+    final ten-row bindings (`P` pause, `ESC` release/back, 12 px pitch) and the
+    credits mockup matches the twelve-line shell copy (10 px pitch);
+    regenerated `mockups/menu_controls_320x200.png`,
+    `mockups/menu_credits_320x200.png`, `previews/overview.png` and
+    `manifest.json` (`generate_art.py --write`; `--check` byte-identical).
+  - `assets/source/art/tools/layouts.py`: `menu_flow.svg` input-binding note
+    updated to the ten-row final copy.
+  - `docs/HUD.md` sections 6/7.2/7.4/7.9 and `docs/ART.md` sections 7/8:
+    mockup copy, bindings reference (`content/redoubt/game.kiln`) and inert
+    focus routing documented.
+- **Originality/licence:** unchanged — original work, CC0-1.0 for art/docs,
+  MIT OR Apache-2.0 for the generator scripts and `web/index.html`/`style.css`
+  code; no third-party assets, fonts or marks.
+- **Verification:** `python3 -B assets/source/art/tools/generate_art.py --check`
+  (CHECK OK, 116 assets + manifest), `verify_art.py` (VERIFY ART OK),
+  `content/redoubt/tools/import_assets.py --check` (60 files byte-identical),
+  `./tools/verify.sh` green at head, and headless Chromium QA
+  (`agents/frontend/artifacts/keel-w3a/report.json`: 10/10 shell states,
+  0 console/page errors, 0 axe violations).
+
+| Path | Description | Author / tool | Date | Licence |
+|---|---|---|---|---|
+| `assets/source/art/mockups/menu_controls_320x200.png` | Controls screen mockup: ten-row keycap list matching `content/redoubt/game.kiln` `[bindings]` (12 px pitch). | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/mockups/menu_credits_320x200.png` | Credits screen mockup: twelve-line original-work, licence, independence and no-third-party copy (10 px pitch). | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/layouts/menu_flow.svg` | Screen state and menu flow diagram: title, sub-menus, playing, pause, death, win and HUD overlays (input-binding note updated to the final ten-row copy). | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/previews/overview.png` | Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (regenerated with the polished mockups). | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
+| `assets/source/art/manifest.json` | Machine-readable asset manifest (paths, kinds, dimensions, transparency, descriptions, SHA-256, animation groups, constraints) regenerated for the Wave 3 mockups. | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
 
 ## Earlier scaffold (M0)
 
