@@ -1,6 +1,35 @@
 //! Content formats and pipeline for Keel: manifest, level, indexed texture and
 //! sprite, WAV/PCM audio, bitmap font and packed archive, with deterministic
-//! validation and packing (plan §3.3).
+//! validation and packing (docs/FORMATS.md).
 //!
-//! M0 scaffold: no format implementation yet; the specification and compiler
-//! land in Wave 1.
+//! M2: parsers, validator, deterministic `.kpak` packer/loader, replay and
+//! golden file parsers. Runtime and wasm consume a validated `.kpak`.
+
+pub mod audio;
+pub mod diag;
+pub mod font;
+pub mod hash;
+pub mod level;
+pub mod manifest;
+pub mod pack;
+pub mod palette;
+pub mod replay;
+pub mod texture;
+pub mod types;
+pub mod util;
+pub mod validate;
+
+pub use audio::{parse_sound_bank, parse_wav};
+pub use diag::{sort_diags, Diag};
+pub use font::parse_font;
+pub use hash::{crc32, hex_u64, sha256, sha256_hex};
+pub use level::parse_level;
+pub use manifest::parse_manifest;
+pub use pack::{build_pack, build_pack_sorted, parse_pack, Pack};
+pub use palette::parse_palette;
+pub use replay::{
+    parse_golden, parse_replay, Golden, GoldenCheckpoint, Replay, ReplayEvent, ReplayEventKind,
+};
+pub use texture::parse_texture;
+pub use types::*;
+pub use validate::{pack_root, validate_pack_bytes, validate_root, Package};

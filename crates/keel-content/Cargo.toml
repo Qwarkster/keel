@@ -8,3 +8,4 @@ description = "Content formats, validation and packing pipeline for Keel"
 
 [dependencies]
 keel-core = { workspace = true }
+keel-script = { workspace = true }

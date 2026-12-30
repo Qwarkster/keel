@@ -12,3 +12,4 @@ keel-render = { workspace = true }
 keel-content = { workspace = true }
 keel-script = { workspace = true }
 keel-audio = { workspace = true }
+keel-sim = { workspace = true }
