@@ -1,0 +1,9 @@
+[package]
+name = "keel-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure, deterministic math, simulation, collision and input core for Keel"
+
+[dependencies]

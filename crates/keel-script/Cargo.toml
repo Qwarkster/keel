@@ -1,0 +1,10 @@
+[package]
+name = "keel-script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Keel script language: compiler and deterministic stack VM"
+
+[dependencies]
+keel-core = { workspace = true }

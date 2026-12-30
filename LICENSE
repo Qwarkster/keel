@@ -1,0 +1,13 @@
+# Keel licensing
+
+Keel is dual-licensed for code and separately licensed for original assets.
+
+- **Engine code, scripts and tooling** (everything in `crates/`, `tools/`,
+  `web/`, and the content definition files): **MIT OR Apache-2.0**, at your
+  option. The full texts are in `LICENSE-MIT` and `LICENSE-APACHE`.
+- **Original art, audio and other assets** (everything in `assets/` and the
+  generated asset files released with the demo): **CC0-1.0**. The full text is
+  in `LICENSE-CC0`; provenance is recorded in `assets/CREDITS.md` and `NOTICE`.
+
+No third-party crates, art, audio or fonts are bundled in the M0 scaffold.
+See `NOTICE` for attribution and provenance statements.

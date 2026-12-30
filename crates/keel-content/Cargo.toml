@@ -1,0 +1,10 @@
+[package]
+name = "keel-content"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Content formats, validation and packing pipeline for Keel"
+
+[dependencies]
+keel-core = { workspace = true }

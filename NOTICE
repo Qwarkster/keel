@@ -1,0 +1,31 @@
+# NOTICE — Keel
+
+Keel is an original, from-scratch, script-driven 3D game engine written in
+Rust and WebAssembly. Its first demo is **Redoubt**, a Wolfenstein-3D-era style
+browser first-person game.
+
+## Licences
+
+- Engine code, scripts and tooling: MIT OR Apache-2.0. See `LICENSE`,
+  `LICENSE-MIT` and `LICENSE-APACHE`.
+- Original art, audio and other assets: CC0-1.0. See `LICENSE-CC0` and
+  `assets/CREDITS.md`.
+
+## Third-party components
+
+None at M0 bootstrap. The phase-1 plan is zero third-party Rust crates and no
+external runtime libraries; any component added later must be recorded here
+with its licence and source.
+
+## Original assets
+
+All art, audio, fonts and level content are original to this project and
+created with the org's own tooling unless a future entry in
+`assets/CREDITS.md` records a permissively licensed third-party source. No
+Wolfenstein 3D (id Software) assets, names, logos or trademarks are used.
+
+## Trademarks and affiliation
+
+"Wolfenstein-3D-era" is used only as a descriptive style reference. Keel and
+Redoubt are not affiliated with, endorsed by or sponsored by id Software or any
+other game publisher. All trademarks belong to their respective owners.

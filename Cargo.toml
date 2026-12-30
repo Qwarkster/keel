@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/keel-core",
+    "crates/keel-render",
+    "crates/keel-content",
+    "crates/keel-script",
+    "crates/keel-audio",
+    "crates/keel-web",
+    "crates/keel-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Qwarkster/keel"
+
+[workspace.dependencies]
+keel-core = { path = "crates/keel-core" }
+keel-render = { path = "crates/keel-render" }
+keel-content = { path = "crates/keel-content" }
+keel-script = { path = "crates/keel-script" }
+keel-audio = { path = "crates/keel-audio" }

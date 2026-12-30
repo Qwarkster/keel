@@ -1,0 +1,17 @@
+[package]
+name = "keel-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "WebAssembly cdylib and browser host bridge for Keel"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+keel-core = { workspace = true }
+keel-render = { workspace = true }
+keel-content = { workspace = true }
+keel-script = { workspace = true }
+keel-audio = { workspace = true }

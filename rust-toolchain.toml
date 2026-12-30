@@ -1,0 +1,5 @@
+[toolchain]
+# Keel is pinned to the home host's channel: stable = rustc 1.99.1 (2026-10-13).
+# Keep the channel name so rustup uses the installed toolchain without a download.
+channel = "stable"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,10 @@
+[package]
+name = "keel-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Sound-event queue and audio bank policy for Keel"
+
+[dependencies]
+keel-core = { workspace = true }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Keel</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Keel</h1>
+      <p class="tagline">
+        From-scratch, script-driven 3D game engine in Rust + WebAssembly.
+        First demo: <strong>Redoubt</strong>.
+      </p>
+      <canvas id="screen" width="320" height="200" aria-label="Keel game viewport"></canvas>
+      <p id="status" role="status">Loading…</p>
+      <noscript><p>Keel needs JavaScript to run in the browser.</p></noscript>
+    </main>
+    <script type="module" src="glue.js"></script>
+  </body>
+</html>
