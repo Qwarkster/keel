@@ -1,0 +1,29 @@
+kiln-level 1
+[level]
+name = "Room 1"
+size = 12 10
+[legend]
+# = wall brick
+B = wall blue_brick
+. = floor 16 0
+, = floor 17 0
+[grid]
+############
+#..........#
+#..........#
+#..........#
+BBBBB.BBBBBB
+#..........#
+#..........#
+#..........#
+#..........#
+############
+[records]
+spawn p1 1.5 1.5 east
+door red_door 5 4 texture=door_red key=red
+key red_key 3.5 2.5 key=red sprite=key_red script=on_pickup_key
+item medkit_1 2.5 7.5 sprite=medkit script=on_pickup_item
+entity scout 8.5 2.5 sprite=scout radius=0.3 solid=no script=on_scout_touch
+enemy guard_1 7.5 6.5 sprite=guard hp=20 radius=0.3 solid=no script=on_enemy_touch
+trigger zone_1 2 5 3 2 script=on_trigger_enter once=yes
+exit exit_a 9.5 7.5 script=on_exit

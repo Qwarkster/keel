@@ -1,0 +1,14 @@
+kiln-soundbank 1
+; Original example sound bank; all WAV fixtures are generated tones (CC0-1.0).
+sound shot audio/shot.wav sfx gain=80
+sound empty_click audio/empty_click.wav sfx gain=65
+sound weapon_switch audio/weapon_switch.wav sfx gain=65
+sound door_open audio/door_open.wav sfx gain=75
+sound door_close audio/door_close.wav sfx gain=75
+sound pickup_key audio/pickup_key.wav sfx gain=80
+sound pickup audio/pickup.wav sfx gain=80
+sound alert audio/alert.wav sfx gain=85
+sound player_hurt audio/player_hurt.wav sfx gain=85
+sound enemy_die audio/enemy_die.wav sfx gain=85
+sound exit audio/exit.wav sfx gain=80
+sound music_loop audio/music_loop.wav music gain=50

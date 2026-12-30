@@ -1,0 +1,32 @@
+kiln-manifest 1
+[manifest]
+title = "Redoubt Example"
+start_level = room1
+entry_script = "scripts/main.ks"
+palette = "art/palette.kpal"
+font = "fonts/hud.kfont"
+sound_bank = "audio/bank.ksnd"
+seed = 1337
+tick_rate = 60
+script_fuel = 100000
+[bindings]
+move_forward = KeyW
+move_back = KeyS
+strafe_left = KeyA
+strafe_right = KeyD
+fire = MouseLeft
+use = KeyE
+pause = Escape
+weapon_next = KeyQ
+[levels]
+room1 = "maps/room1.lvl"
+room2 = "maps/room2.lvl"
+[textures]
+brick = "textures/brick.ktex"
+blue_brick = "textures/blue_brick.ktex"
+door_red = "textures/door_red.ktex"
+[sprites]
+key_red = "sprites/key_red.ktex"
+medkit = "sprites/medkit.ktex"
+scout = "sprites/scout.ktex"
+guard = "sprites/guard.ktex"
