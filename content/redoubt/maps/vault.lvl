@@ -2,50 +2,73 @@ kiln-level 1
 ; Redoubt level 2 - Beacon Vault. Original content, MIT OR Apache-2.0.
 [level]
 name = "Beacon Vault"
-size = 16 13
+size = 30 20
 [legend]
 # = wall wall_beacon_brick
 S = wall wall_slate_block
 R = wall wall_rust_plate
 V = wall wall_verdigris_tile
-. = floor 18 162
-, = floor 116 164
-D = floor 20 161
-G = floor 20 161
+M = wall wall_moss_stone
+G = wall wall_steel_grate
+P = wall wall_signal_panel
+B = wall wall_beacon_inset
+. = floor 34 162
+, = floor 116 166
+~ = floor 18 24
+: = floor 100 21
 [grid]
-################
-#......#.......#
-#..S...#..S....#
-#..S...D..S....#
-#......#..S....#
-#......#.......#
-#......#.......#
-RRRRRRRR.RRRRRRR
-#......#.......#
-#..R...G...R...#
-#......#.......#
-#......#.......#
-################
+SSSSMSSSSSSSSSSSSSSSSSSSMSSSSS
+S.......#,P,,P,,P,,P,#:::R:::S
+M.......#,,,,,,,,,,,,#:::::::S
+S.......#,,,,,,,,,,,,#:::::::S
+S.......,,,,,,,,,,,,,::::::::G
+S.......#,,,,,,,,,,,,#:::::::S
+M.......#,,,,,,,,,,,,#:::::::S
+S.......#,,,,,,,,,,,,#:::::::S
+S.......#,,R,,,,,,,R,#::::R::S
+S#############~##############S
+M#######~B~~~~~~~~~~~B~######S
+S#######~~~~~~~~~~~~~~~######S
+S###B###~~~~~~~~~~~~~~~######S
+S#.....#~~~~~~~~~~~~~~~######S
+M#.....#~~~~~~~~~~~~~~~V#M###S
+SV.....#~~~~~~~~~~~~~~~B#####S
+S#......~~~~~~~~~~~~~~~######S
+SV.....#~~~~~~~~~~~~~~~####V#S
+S#.....#V~~~~~~~~~~~B~~######S
+SSMSMSSMSSSMMSSSSMSSSMMSSSSSSS
 [records]
-spawn p2 1.5 1.5 east
-key crimson_key 5.5 1.5 key=crimson sprite=item_key_crimson script=on_pickup_key
-item medkit_3 2.5 1.5 sprite=item_medkit script=on_pickup_medkit
-item shells_2 5.5 5.5 sprite=item_ammo_shell script=on_pickup_ammo
-door beacon_gate 7 3 texture=door_key_crimson key=crimson
-enemy sentinel_2 12.5 2.5 sprite=sentinel hp=30 radius=0.3 solid=no script=on_enemy_hit
-enemy sentinel_3 13.5 5.5 sprite=sentinel hp=30 radius=0.3 solid=no script=on_enemy_hit
-enemy hound_3 9.5 5.5 sprite=hound hp=20 radius=0.3 solid=no script=on_enemy_hit
-item rivets_4 9.5 1.5 sprite=item_ammo_rivet script=on_pickup_ammo
-item treasure_coins_3 13.5 1.5 sprite=item_treasure_coins script=on_pickup_treasure
-item treasure_seal_2 12.5 4.5 sprite=item_treasure_seal script=on_pickup_treasure
-trigger vault_ambush 9 2 5 4 script=on_trigger_ambush once=yes
-enemy hound_4 12.5 10.5 sprite=hound hp=20 radius=0.3 solid=no script=on_enemy_hit
-item beacon_core_1 13.5 9.5 sprite=item_beacon_core script=on_pickup_core
-item medkit_4 9.5 10.5 sprite=item_medkit script=on_pickup_medkit
-item shells_3 10.5 9.5 sprite=item_ammo_shell script=on_pickup_ammo
-item treasure_coins_4 13.5 10.5 sprite=item_treasure_coins script=on_pickup_treasure
-trigger beacon_room 9 8 5 3 script=on_trigger_beacon once=yes
-door vault_gate 7 9 texture=door_iron
-exit exit_b 2.5 9.5 script=on_exit
-item treasure_coins_5 5.5 10.5 sprite=item_treasure_coins script=on_pickup_treasure
-item rivets_5 5.5 8.5 sprite=item_ammo_rivet script=on_pickup_ammo
+spawn p2 2.5 2.5 east
+key crimson_key 6.5 2.5 key=crimson sprite=item_key_crimson script=on_pickup_key
+item medkit_4 2.5 6.5 sprite=item_medkit script=on_pickup_medkit
+item shells_4 6.5 6.5 sprite=item_ammo_shell script=on_pickup_ammo
+item rivets_4 5.5 7.5 sprite=item_ammo_rivet script=on_pickup_ammo
+door beacon_gate 8 4 texture=door_key_crimson key=crimson
+enemy sentinel_2 13.5 2.5 sprite=sentinel hp=36 radius=0.35 script=on_enemy_hit
+enemy sentinel_3 18.5 5.5 sprite=sentinel hp=36 radius=0.35 script=on_enemy_hit
+enemy hound_4 11.5 6.5 sprite=hound hp=20 radius=0.3 script=on_enemy_hit
+trigger vault_ambush 9 1 12 8 script=on_trigger_ambush once=yes
+item shells_5 10.5 2.5 sprite=item_ammo_shell script=on_pickup_ammo
+item rivets_5 15.5 4.5 sprite=item_ammo_rivet script=on_pickup_ammo
+item treasure_coins_3 19.5 2.5 sprite=item_treasure_coins script=on_pickup_treasure
+item treasure_seal_3 16.5 7.5 sprite=item_treasure_seal script=on_pickup_treasure
+door treasury_door 21 4 texture=door_secret
+item treasure_seal_4 26.5 2.5 sprite=item_treasure_seal script=on_pickup_treasure
+item treasure_coins_4 26.5 7.5 sprite=item_treasure_coins script=on_pickup_treasure
+item shells_6 24.5 4.5 sprite=item_ammo_shell script=on_pickup_ammo
+item medkit_5 23.5 6.5 sprite=item_medkit script=on_pickup_medkit
+item tidecaster_1 25.5 2.5 sprite=item_weapon_tidecaster script=on_pickup_weapon
+door vault_gate 14 9 texture=door_iron
+enemy sentinel_4 12.5 15.5 sprite=sentinel hp=36 radius=0.35 script=on_enemy_hit
+enemy hound_5 16.5 12.5 sprite=hound hp=20 radius=0.3 script=on_enemy_hit
+trigger beacon_room 8 10 15 9 script=on_trigger_beacon once=yes
+item beacon_core_1 19.5 14.5 sprite=item_beacon_core script=on_pickup_core
+item medkit_6 20.5 17.5 sprite=item_medkit script=on_pickup_medkit
+item shells_7 10.5 11.5 sprite=item_ammo_shell script=on_pickup_ammo
+item rivets_6 9.5 17.5 sprite=item_ammo_rivet script=on_pickup_ammo
+item treasure_coins_5 21.5 13.5 sprite=item_treasure_coins script=on_pickup_treasure
+item treasure_seal_5 10.5 12.5 sprite=item_treasure_seal script=on_pickup_treasure
+door exit_gate 7 16 texture=door_exit
+item medkit_7 5.5 14.5 sprite=item_medkit script=on_pickup_medkit
+item shells_8 5.5 17.5 sprite=item_ammo_shell script=on_pickup_ammo
+exit exit_b 3.5 16.5 script=on_exit
