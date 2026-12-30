@@ -60,6 +60,27 @@ mod tests {
     }
 
     #[test]
+    fn matches_testing_spec_vectors() {
+        for seed in [
+            0u64,
+            0x9E37_79B9_7F4A_7C15,
+            0x3C6E_F372_FE94_F82A,
+            1337,
+            0x9E37_79B9_7F4A_814E,
+        ] {
+            let mut rng = SplitMix64::new(seed);
+            let want = match seed {
+                0 => 0xE220_A839_7B1D_CDAF,
+                0x9E37_79B9_7F4A_7C15 => 0x6E78_9E6A_A1B9_65F4,
+                0x3C6E_F372_FE94_F82A => 0x06C4_5D18_8009_454F,
+                1337 => 0xB6A8_A9B3_13CA_A00B,
+                _ => 0xCB7F_284B_67D6_05C9,
+            };
+            assert_eq!(rng.next_u64(), want, "seed {seed:#x}");
+        }
+    }
+
+    #[test]
     fn same_seed_same_stream() {
         let mut a = SplitMix64::new(42);
         let mut b = SplitMix64::new(42);

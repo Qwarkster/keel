@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Build the browser bundle for Keel into dist/.
 #
-# Compiles the keel-web cdylib for wasm32-unknown-unknown and stages the static
-# web shell next to the .wasm file. No wasm-bindgen, wasm-pack, clang or npm.
+# Compiles the keel-web cdylib for wasm32-unknown-unknown, stages the static web
+# shell next to dist/keel.wasm and builds the deterministic example game pack
+# dist/game.kpak. No wasm-bindgen, wasm-pack, clang or npm.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -18,7 +19,10 @@ cargo build --release --target wasm32-unknown-unknown -p keel-web
 rm -rf dist
 mkdir -p dist
 cp -R web/. dist/
-cp target/wasm32-unknown-unknown/release/keel_web.wasm dist/keel_web.wasm
+cp target/wasm32-unknown-unknown/release/keel_web.wasm dist/keel.wasm
 
-echo "built dist/keel_web.wasm ($(wc -c < dist/keel_web.wasm) bytes)"
+cargo run -q -p keel-cli -- pack --root content/examples --out dist/game.kpak
+
+echo "built dist/keel.wasm ($(wc -c < dist/keel.wasm) bytes)"
+echo "built dist/game.kpak ($(wc -c < dist/game.kpak) bytes)"
 echo "serve locally with: python3 tools/serve.py"

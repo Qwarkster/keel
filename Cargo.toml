@@ -6,6 +6,7 @@ members = [
     "crates/keel-content",
     "crates/keel-script",
     "crates/keel-audio",
+    "crates/keel-sim",
     "crates/keel-web",
     "crates/keel-cli",
 ]
@@ -22,3 +23,4 @@ keel-render = { path = "crates/keel-render" }
 keel-content = { path = "crates/keel-content" }
 keel-script = { path = "crates/keel-script" }
 keel-audio = { path = "crates/keel-audio" }
+keel-sim = { path = "crates/keel-sim" }

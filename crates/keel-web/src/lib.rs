@@ -1,163 +1,288 @@
-//! WebAssembly cdylib and browser host bridge for Keel.
-//!
-//! Compiled to `wasm32-unknown-unknown` with a hand-written JS import/export
-//! table (no wasm-bindgen, wasm-pack or npm; plan §3.1). The module needs no
-//! host imports: the browser glue calls the exported entry points and reads
-//! the RGBA framebuffer straight out of linear memory.
+//! WebAssembly cdylib and host bridge for Keel (wasm ABI version 1,
+//! docs/TESTING.md §7.1). No host imports; all state lives in linear memory.
 
 use core::cell::UnsafeCell;
 
-use keel_core::{VIEW_HEIGHT, VIEW_WIDTH};
+use keel_content::replay::is_keyboard_token;
+use keel_content::validate_pack_bytes;
+use keel_sim::Sim;
 
-pub mod demo;
-
-use demo::Demo;
-
-/// Single-threaded global demo state. wasm32-unknown-unknown runs on one
-/// thread; native tests that touch this state serialise through one test.
-struct DemoSlot(UnsafeCell<Option<Demo>>);
-
-// SAFETY: wasm32-unknown-unknown is single-threaded; no other thread can
-// access the slot while an exported function is running.
-unsafe impl Sync for DemoSlot {}
-
-static DEMO: DemoSlot = DemoSlot(UnsafeCell::new(None));
-
-fn with_demo<R>(f: impl FnOnce(&mut Option<Demo>) -> R) -> R {
-    // SAFETY: see `DemoSlot`.
-    unsafe { f(&mut *DEMO.0.get()) }
+struct WebState {
+    sim: Option<Sim>,
+    error: Vec<u8>,
+    allocs: Vec<Vec<u8>>,
 }
 
-/// Initialise (or reset) the engine and test room with `seed`. Returns 0.
+struct StateSlot(UnsafeCell<WebState>);
+
+// SAFETY: wasm32-unknown-unknown is single-threaded; exported functions are
+// not re-entered.
+unsafe impl Sync for StateSlot {}
+
+static STATE: StateSlot = StateSlot(UnsafeCell::new(WebState {
+    sim: None,
+    error: Vec::new(),
+    allocs: Vec::new(),
+}));
+
+fn with_state<R>(f: impl FnOnce(&mut WebState) -> R) -> R {
+    // SAFETY: single-threaded wasm/native test use.
+    unsafe { f(&mut *STATE.0.get()) }
+}
+
+fn set_error(state: &mut WebState, message: String) {
+    state.error = message.into_bytes();
+}
+
+fn init_from_bytes(state: &mut WebState, pack_bytes: &[u8]) -> i32 {
+    state.error.clear();
+    state.sim = None;
+    if pack_bytes.len() > 64 * 1024 * 1024 {
+        set_error(state, "E_PACK_BOUNDS: pack exceeds 64 MiB".to_string());
+        return 2;
+    }
+    let (_, pkg) = match validate_pack_bytes("game.kpak", pack_bytes) {
+        Ok(v) => v,
+        Err(diags) => {
+            let msg = diags
+                .iter()
+                .map(|d| d.to_string())
+                .collect::<Vec<_>>()
+                .join("\n");
+            set_error(state, msg);
+            return 1;
+        }
+    };
+    match Sim::new(pkg) {
+        Ok(sim) => {
+            state.sim = Some(sim);
+            0
+        }
+        Err(err) => {
+            set_error(state, err.format());
+            1
+        }
+    }
+}
+
+/// Allocate a guest buffer for host input. Returns pointer or 0.
 #[no_mangle]
-pub extern "C" fn keel_init(seed: u32) -> u32 {
-    with_demo(|slot| {
-        *slot = Some(Demo::new(seed));
-        0
+pub extern "C" fn keel_alloc(size: u32) -> u32 {
+    if size == 0 || size > 64 * 1024 * 1024 {
+        return 0;
+    }
+    with_state(|state| {
+        let mut buf = vec![0u8; size as usize];
+        let ptr = buf.as_mut_ptr() as u32;
+        state.allocs.push(buf);
+        ptr
     })
 }
 
-/// Forward the host input snapshot: action bitmask and mouse delta in pixels.
+/// Reset state, validate pack bytes from `pack_ptr` and initialize to tick 0.
+/// Returns 0 success, 1 pack/validation/runtime error, 2 memory limit.
 #[no_mangle]
-pub extern "C" fn keel_set_input(buttons: u32, mouse_dx: f32, mouse_dy: f32) {
-    with_demo(|slot| {
-        if let Some(demo) = slot {
-            demo.set_input(buttons, mouse_dx, mouse_dy);
+pub extern "C" fn keel_init(pack_ptr: u32, pack_len: u32) -> i32 {
+    with_state(|state| {
+        state.error.clear();
+        state.sim = None;
+        if pack_ptr == 0 || pack_len == 0 {
+            set_error(state, "E_PACK_MAGIC: empty pack".to_string());
+            return 1;
+        }
+        if pack_len > 64 * 1024 * 1024 {
+            set_error(state, "E_PACK_BOUNDS: pack exceeds 64 MiB".to_string());
+            return 2;
+        }
+        let pack_bytes = unsafe {
+            core::slice::from_raw_parts(pack_ptr as *const u8, pack_len as usize).to_vec()
+        };
+        state.allocs.clear();
+        init_from_bytes(state, &pack_bytes)
+    })
+}
+
+/// Advance exactly one 60 Hz tick. 0 ok, 1 runtime fault, 2 not initialized/faulted.
+#[no_mangle]
+pub extern "C" fn keel_step() -> i32 {
+    with_state(|state| {
+        let Some(sim) = state.sim.as_mut() else {
+            return 2;
+        };
+        if sim.is_faulted() {
+            return 2;
+        }
+        match sim.step() {
+            Ok(()) => 0,
+            Err(err) => {
+                state.error = err.format().into_bytes();
+                1
+            }
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_tick() -> u32 {
+    with_state(|state| state.sim.as_ref().map_or(0, |s| s.tick()))
+}
+
+#[no_mangle]
+pub extern "C" fn keel_state_hash() -> i64 {
+    with_state(|state| state.sim.as_ref().map_or(0, |s| s.state_hash() as i64))
+}
+
+#[no_mangle]
+pub extern "C" fn keel_frame_hash() -> i64 {
+    with_state(|state| state.sim.as_ref().map_or(0, |s| s.frame_hash() as i64))
+}
+
+#[no_mangle]
+pub extern "C" fn keel_framebuffer() -> u32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(0, |s| s.framebuffer().as_ptr() as u32)
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_palette() -> u32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(0, |s| s.palette().as_ptr() as *const u8 as u32)
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_error_ptr() -> u32 {
+    with_state(|state| {
+        if state.error.is_empty() {
+            0
+        } else {
+            state.error.as_ptr() as u32
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_error_len() -> u32 {
+    with_state(|state| state.error.len() as u32)
+}
+
+#[no_mangle]
+pub extern "C" fn keel_input_key(code_ptr: u32, code_len: u32, down: u32) -> i32 {
+    if code_ptr == 0 || code_len == 0 || code_len > 32 {
+        return 1;
+    }
+    let bytes = unsafe { core::slice::from_raw_parts(code_ptr as *const u8, code_len as usize) };
+    let Ok(code) = core::str::from_utf8(bytes) else {
+        return 1;
+    };
+    if !is_keyboard_token(code) {
+        return 1;
+    }
+    with_state(|state| {
+        if let Some(sim) = state.sim.as_mut() {
+            if sim.input_key(code, down != 0) {
+                0
+            } else {
+                1
+            }
+        } else {
+            0
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_input_mouse(button: u32, down: u32) -> i32 {
+    if !(1..=3).contains(&button) {
+        return 1;
+    }
+    with_state(|state| {
+        if let Some(sim) = state.sim.as_mut() {
+            if sim.input_mouse(button, down != 0) {
+                0
+            } else {
+                1
+            }
+        } else {
+            0
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn keel_input_delta(dx: i32, dy: i32) {
+    with_state(|state| {
+        if let Some(sim) = state.sim.as_mut() {
+            sim.input_delta(dx, dy);
         }
     });
 }
 
-/// Advance the fixed-step clock by `dt_ms` and return the number of ticks run.
+/// Copy up to `cap_events` queued audio events (44-byte records) to `out_ptr`.
 #[no_mangle]
-pub extern "C" fn keel_advance(dt_ms: f32) -> u32 {
-    with_demo(|slot| slot.as_mut().map_or(0, |demo| demo.advance(dt_ms)))
-}
-
-/// Render the current state and present the RGBA framebuffer. Returns 1 on
-/// success, 0 if the engine has not been initialised.
-#[no_mangle]
-pub extern "C" fn keel_render() -> u32 {
-    with_demo(|slot| match slot.as_mut() {
-        Some(demo) => {
-            demo.render();
-            1
+pub extern "C" fn keel_audio_drain(out_ptr: u32, cap_events: u32) -> u32 {
+    if out_ptr == 0 || cap_events == 0 {
+        return 0;
+    }
+    with_state(|state| {
+        let Some(sim) = state.sim.as_mut() else {
+            return 0;
+        };
+        let mut events = sim.drain_audio_events();
+        let take = (cap_events as usize).min(events.len());
+        if take == 0 {
+            return 0;
         }
-        None => 0,
+        let rest = events.split_off(take);
+        sim.requeue_audio_front(rest);
+        let out = unsafe { core::slice::from_raw_parts_mut(out_ptr as *mut u8, take * 44) };
+        for (i, ev) in events.iter().take(take).enumerate() {
+            let rec = &mut out[i * 44..(i + 1) * 44];
+            rec.fill(0);
+            rec[0..4].copy_from_slice(&ev.tick.to_le_bytes());
+            rec[4] = ev.kind;
+            rec[5] = 0;
+            rec[6..8].copy_from_slice(&u16::from(ev.gain).to_le_bytes());
+            let name = ev.name.as_bytes();
+            let n = name.len().min(32);
+            rec[8..8 + n].copy_from_slice(&name[..n]);
+            rec[40..44].copy_from_slice(&0u32.to_le_bytes());
+        }
+        take as u32
     })
-}
-
-/// Pointer to the RGBA8 framebuffer in wasm linear memory (320x200x4 bytes).
-/// Valid until the next render call; JS copies it into an ImageData each frame.
-#[no_mangle]
-pub extern "C" fn keel_framebuffer_ptr() -> *const u8 {
-    with_demo(|slot| {
-        slot.as_ref()
-            .map_or(core::ptr::null(), |demo| demo.rgba().as_ptr())
-    })
-}
-
-#[no_mangle]
-pub extern "C" fn keel_framebuffer_len() -> u32 {
-    VIEW_WIDTH * VIEW_HEIGHT * 4
-}
-
-#[no_mangle]
-pub extern "C" fn keel_width() -> u32 {
-    VIEW_WIDTH
-}
-
-#[no_mangle]
-pub extern "C" fn keel_height() -> u32 {
-    VIEW_HEIGHT
-}
-
-#[no_mangle]
-pub extern "C" fn keel_tick_count() -> u32 {
-    with_demo(|slot| slot.as_ref().map_or(0, |demo| demo.tick_count() as u32))
-}
-
-/// FNV-1a 64-bit digest of the presented RGBA frame (for smoke tests).
-#[no_mangle]
-pub extern "C" fn keel_frame_hash() -> u64 {
-    with_demo(|slot| slot.as_ref().map_or(0, |demo| demo.frame_hash()))
-}
-
-#[no_mangle]
-pub extern "C" fn keel_player_x() -> f32 {
-    with_demo(|slot| slot.as_ref().map_or(0.0, |demo| demo.player().pos.x))
-}
-
-#[no_mangle]
-pub extern "C" fn keel_player_z() -> f32 {
-    with_demo(|slot| slot.as_ref().map_or(0.0, |demo| demo.player().pos.y))
-}
-
-#[no_mangle]
-pub extern "C" fn keel_player_yaw_q16() -> i32 {
-    with_demo(|slot| slot.as_ref().map_or(0, |demo| demo.player().yaw.0))
-}
-
-#[no_mangle]
-pub extern "C" fn keel_player_pitch_q16() -> i32 {
-    with_demo(|slot| slot.as_ref().map_or(0, |demo| demo.player().pitch.0))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_core::BTN_FORWARD;
 
     #[test]
-    fn exported_api_drives_the_demo_end_to_end() {
-        assert_eq!(keel_init(0), 0);
-        assert_eq!(keel_width(), 320);
-        assert_eq!(keel_height(), 200);
-        assert_eq!(keel_framebuffer_len(), 320 * 200 * 4);
-        assert_eq!(keel_tick_count(), 0);
-
-        keel_set_input(BTN_FORWARD, 0.0, 0.0);
-        assert_eq!(keel_advance(1000.0 / 60.0), 1);
-        assert_eq!(keel_tick_count(), 1);
-        assert_eq!(keel_render(), 1);
-        let hash = keel_frame_hash();
-        assert_ne!(hash, 0);
-
-        let ptr = keel_framebuffer_ptr();
-        assert!(!ptr.is_null());
-        // SAFETY: the framebuffer lives in the global Demo for the test's
-        // lifetime and `keel_framebuffer_len` matches its size.
-        let bytes = unsafe { core::slice::from_raw_parts(ptr, keel_framebuffer_len() as usize) };
-        assert_eq!(bytes.len(), 320 * 200 * 4);
-        assert!(bytes.iter().any(|&b| b != 0));
-
-        for _ in 0..120 {
-            keel_advance(1000.0 / 60.0);
-        }
-        let x = keel_player_x();
-        let z = keel_player_z();
-        assert!(x > 0.0 && x < demo::ROOM_WIDTH as f32, "x = {x}");
-        assert!(z > 0.0 && z < demo::ROOM_HEIGHT as f32, "z = {z}");
-        assert_eq!(keel_render(), 1);
-        assert_ne!(keel_frame_hash(), hash);
+    fn init_step_and_hashes_from_pack_bytes() {
+        let root =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/examples");
+        let (bytes, sha, _) = keel_content::pack_root(&root).expect("example pack");
+        assert_eq!(sha.len(), 64);
+        let code = with_state(|state| init_from_bytes(state, &bytes));
+        assert_eq!(code, 0);
+        assert_eq!(keel_tick(), 0);
+        assert!(keel_state_hash() != 0);
+        assert!(keel_frame_hash() != 0);
+        assert_eq!(keel_step(), 0);
+        assert_eq!(keel_tick(), 1);
+        assert_eq!(keel_error_len(), 0);
+        // Invalid pack returns nonzero with E_PACK_ code.
+        let bad = b"not a pack file";
+        let code = with_state(|state| init_from_bytes(state, bad));
+        assert_eq!(code, 1);
+        assert!(keel_error_len() > 0);
+        let err = with_state(|state| String::from_utf8_lossy(&state.error).to_string());
+        assert!(err.contains("E_PACK_"));
     }
 }
