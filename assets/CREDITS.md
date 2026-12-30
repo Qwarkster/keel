@@ -161,6 +161,36 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 | `assets/source/art/tools/verify_art.py` | Standalone structural verifier for manifest, PNG/SVG validity, palette, dimensions, coverage, docs and credits. | frontend | 2026-12-30 | MIT OR Apache-2.0 |
 | `assets/CREDITS.md` | Provenance and licence manifest (this file), updated for the W1C Redoubt source art package. | frontend | 2026-12-30 | CC0-1.0 |
 
+## Wave 2 - Redoubt web shell, HUD/menu presentation and controls copy (2026-12-30)
+
+- **Author:** `frontend` (UI/design engineer), created for Qwarkster/keel.
+- **Scope:** static accessible shell around the implementer-owned
+  `web/glue.js`: loading, title, controls, volume, credits, pause, death, win
+  and error overlays, state hooks, CSP meta, noscript fallback and the
+  non-affiliation/licence colophon. No `web/glue.js`, engine, tool, test,
+  content or audio file is changed by this wave for the shell.
+- **Originality:** all markup, CSS, inline SVG Beacon Seal emblems and CSS
+  vista/panel motifs are original to Keel and authored from the Redoubt 256
+  palette. No third-party fonts, images, CSS frameworks or trackers are used;
+  no Wolfenstein 3D / id Software assets, logos or marks are used. The phrase
+  `wolfenstein-3d-era` appears only as lowercase descriptive prose in the
+  shell colophon and meta description.
+- **Licence:** `web/index.html` and `web/style.css` are original code under
+  **MIT OR Apache-2.0**; the inline SVG emblems and CSS artwork they contain
+  are original presentation art released under **CC0-1.0**.
+- **Audio provenance:** original sound-bank rows for `assets/source/audio/**`
+  are owned by `generalist` in the Wave 2B PR and are intentionally not added
+  or edited here; the credits copy references that work as
+  `SOUND - GENERALIST` / `ORIGINAL AUDIO - CC0-1.0`.
+- **Docs:** the `docs/HUD.md` row above is updated for the Wave 2 shell
+  contract (section 7.9) and the controls/credits copy; the W1C mockups remain
+  unchanged source assets.
+
+| Path | Description | Author / tool | Date | Licence |
+|---|---|---|---|---|
+| `web/index.html` | Static accessible Redoubt shell markup: loading, title, controls, volume, credits, pause, death, win and error overlays; state hooks, CSP meta, noscript fallback and non-affiliation/licence colophon. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original inline SVG emblems CC0-1.0 |
+| `web/style.css` | Redoubt 256 palette shell presentation: nearest-neighbour 320x200 stage scaling, fullscreen layout, beveled panels, menu rows, volume meters, emblems, focus-visible outlines and reduced-motion styles. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original CSS artwork CC0-1.0 |
+
 ## Earlier scaffold (M0)
 
 No runtime assets existed in the M0 scaffold. All assets in the repository
