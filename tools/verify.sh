@@ -63,13 +63,13 @@ cmp "$TMP/a.kpak" "$TMP/c.kpak"
 PACK_SHA=$(sha256sum "$TMP/a.kpak" | awk '{print $1}')
 echo "pack sha256: $PACK_SHA (identical across repeated builds and mtime changes)"
 
-echo "==> redoubt loop fixture pack determinism (frozen M3 regression pack)"
-"$KILN" validate --root tests/fixtures/redoubt_loop
-"$KILN" pack --root tests/fixtures/redoubt_loop --out "$TMP/m3_a.kpak"
-"$KILN" pack --root tests/fixtures/redoubt_loop --out "$TMP/m3_b.kpak"
+echo "==> Redoubt content validation and deterministic pack sha256"
+"$KILN" validate --root content/redoubt
+"$KILN" pack --root content/redoubt --out "$TMP/m3_a.kpak"
+"$KILN" pack --root content/redoubt --out "$TMP/m3_b.kpak"
 cmp "$TMP/m3_a.kpak" "$TMP/m3_b.kpak"
 M3_SHA=$(sha256sum "$TMP/m3_a.kpak" | awk '{print $1}')
-echo "m3 fixture pack sha256: $M3_SHA"
+echo "Redoubt pack sha256: $M3_SHA"
 
 echo "==> invalid input error gate (line-numbered diagnostics, no pack output)"
 mkdir -p "$TMP/bad"

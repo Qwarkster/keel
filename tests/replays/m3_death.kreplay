@@ -1,44 +1,43 @@
 kiln-replay 1
-; Redoubt lose/retry flow: locked door feedback, key+door, enemies attack until VIT 0 -> death screen -> retry -> pause -> quit to title.
-pack_sha256 = 9c74e67e40b6a8d7f9d92e38bcee564c89ff0277fe7107d9085a3dc29bd83a0c
+pack_sha256 = 02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0
 seed = 1337
-ticks = 969
+ticks = 1097
+; Redoubt final lose/retry flow: amber key, cargo door, enemies attack until VIT 0 -> death screen -> retry -> pause -> quit to title.
 at 3 key Enter down
 at 4 key Enter up
 at 5 key KeyW down
-at 67 key KeyW up
-at 68 delta 357 0
-at 69 key KeyW down
-at 107 key KeyW up
-at 108 delta -357 0
-at 109 key KeyE down
-at 110 key KeyE up
-at 116 delta -711 0
+at 17 key KeyW up
+at 18 key KeyW down
+at 31 key KeyW up
+at 32 key KeyW down
+at 44 key KeyW up
+at 45 key KeyW down
+at 58 key KeyW up
+at 59 key KeyW down
+at 71 key KeyW up
+at 72 delta 360 0
+at 73 key KeyW down
+at 85 key KeyW up
+at 86 key KeyW down
+at 99 key KeyW up
+at 100 delta -360 0
+at 101 key KeyE down
+at 102 key KeyE up
+at 103 key KeyW down
+at 116 key KeyW up
 at 117 key KeyW down
-at 130 key KeyW up
-at 131 delta 355 0
-at 132 key KeyW down
-at 157 key KeyW up
-at 158 delta 356 0
-at 159 key KeyW down
-at 171 key KeyW up
-at 172 delta 355 0
-at 173 key KeyW down
-at 198 key KeyW up
-at 199 delta -355 0
-at 200 key KeyE down
-at 201 key KeyE up
-at 202 key KeyW down
-at 232 key KeyW up
-at 933 key Enter down
-at 934 key Enter up
-at 945 key Escape down
-at 946 key Escape up
-at 952 key ArrowDown down
-at 953 key ArrowDown up
-at 954 key ArrowDown down
-at 955 key ArrowDown up
-at 956 key ArrowDown down
-at 957 key ArrowDown up
-at 958 key Enter down
-at 959 key Enter up
+at 129 key KeyW up
+at 130 key KeyW down
+at 160 key KeyW up
+at 1061 key Enter down
+at 1062 key Enter up
+at 1073 key Escape down
+at 1074 key Escape up
+at 1080 key ArrowDown down
+at 1081 key ArrowDown up
+at 1082 key ArrowDown down
+at 1083 key ArrowDown up
+at 1084 key ArrowDown down
+at 1085 key ArrowDown up
+at 1086 key Enter down
+at 1087 key Enter up

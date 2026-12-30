@@ -14,7 +14,7 @@ fn example_package() -> keel_content::Package {
 }
 
 fn fixture_package() -> keel_content::Package {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/redoubt_loop");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/redoubt");
     validate_root(&root).expect("redoubt fixture validates")
 }
 
