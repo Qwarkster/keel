@@ -1,0 +1,410 @@
+# Redoubt — art direction, palette and source-asset specification
+
+Status: Wave 1C source-art package (original work). Owner: `frontend`.
+Scope: source art, palette, fonts, HUD/menu mockups and reference layouts for
+Keel's first demo, **Redoubt**. No engine or glue code is defined here.
+
+Canonical package root: `assets/source/art/`.
+Machine-readable manifest: `assets/source/art/manifest.json`
+(`keel.art-manifest.v1`). Layout and screen-state rules: `docs/HUD.md`.
+Provenance and licence: `assets/CREDITS.md` and `LICENSE-CC0`.
+
+## 1. Art direction
+
+**Setting.** Redoubt is a storm-lashed, abandoned coastal signal fortress: a
+lacework of weathered chalk-stone beacon masonry, cold slate sea walls, rusted
+iron bulkheads, glazed verdigris tile and timber service ceilings. The player
+is a signal runner relighting the fortress beacon. The mood is overcast dusk
+(low, cold ambient light) broken by warm amber signal lamps, copper patina and
+small pools of hazard colour.
+
+**Visual identity (all original motifs).**
+
+- **Beacon chevron** — a stacked upward chevron (three tiers) used on the
+  Beacon Seal emblem, chest plates, banners, doors and the title rule.
+- **Wave pair** — two short horizontal wave bars beneath the chevron.
+- **Beacon ring** — a double steel/verdigris torus with four diagonal rivets,
+  used for the status-bar emblem, exit window, title finial and beacon lamps.
+- **Rivets and bevels** — every built surface carries a dark keyline, a
+  1 px top-left highlight and a 1/2 px bottom-right shadow.
+- **Shape-plus-colour coding** — keys and locked doors use both a distinct
+  colour and a distinct bow/lock shape (diamond / ring / shield), so they stay
+  readable without colour perception.
+
+**Lighting rules.** Light comes from the upper-left for all sprites, doors and
+UI panels (warm key, cool fill). Textures are lit top-left, shaded bottom-right.
+Highlight ramps lean warm/desaturated; shadow ramps lean cool. The software
+renderer is expected to apply its own distance-darkening LUT; source textures
+are authored at mid brightness so the LUT has room to darken without losing
+detail.
+
+**Pixel discipline.** No anti-aliasing and no partial alpha: every source PNG
+is an 8-bit indexed image (PNG colour type 3) using the shared 256-colour
+palette, with index 0 as the binary transparent key where transparency is
+needed (`tRNS` chunk). Sprites use 1 px ink keylines for separation from light
+and dark walls. Logical resolution is fixed at **320x200** (16:10), blitted
+1:1 or nearest-neighbour scaled; the UI is laid out in whole pixels.
+
+**Originality and trademark policy.**
+
+- Every texture, sprite, icon, font glyph, mockup and diagram in
+  `assets/source/art/**` was authored from scratch for Keel using the in-repo
+  generator (`assets/source/art/tools/generate_art.py` and its helper modules),
+  with Python's standard library only. No stock art, no ripped assets, no
+  traced third-party art.
+- No id Software / Wolfenstein 3D assets, textures, sprites, weapons, enemies,
+  faces, fonts, logos, level data or trademarks are used or imitated. The
+  phrase "Wolfenstein-3D-era" is used only as a genre/tone reference for a
+  low-resolution first-person corridor shooter.
+- No swastikas, eagles, iron crosses or other extremist/third-party insignia;
+  the iconography is the original chevron, wave, ring and lantern motifs above.
+- The font (`fonts/font_ui_8x8.png`) is an original 5x8 bitmap authored in
+  `artlib.py`; no third-party font outlines or bitmap fonts were copied.
+
+## 2. Palette: Redoubt 256
+
+`palette/palette.json` defines 256 unique RGB entries; `palette/palette.gpl` is
+the same palette for GIMP/Aseprite; `palette/palette.png` is a 256x1 indexed
+strip (pixel `x` = palette index `x`); `palette/palette_sheet.png` is a
+labelled swatch sheet.
+
+| Indices | Group | Contents |
+|---|---|---|
+| 0 | `void` | Transparent/void key for sprites and HUDs (`tRNS` index 0). Also pure black in opaque textures/mockups. |
+| 1-15 | `system` | Fixed UI colours: `white`, `ink`, `black`, `text_cream`, `ui_amber`, `ui_amber_dim`, `ui_red`, `ui_red_dark`, `ui_green`, `ui_cyan`, `ui_blue`, `ui_violet`, `ui_steel`, `ui_shadow`, `ui_gold`. |
+| 16-255 | 15 ramps | Each ramp is 16 steps (0 = darkest shadow, 15 = brightest highlight), built from five stops at steps 0, 4, 8, 12, 15. |
+
+### Ramp table
+
+| Ramp | Indices | Use |
+|---|---|---|
+| `slate` | 16-31 | Cold blue-grey stone, dark panels, ceilings, ground bands. |
+| `stone` | 32-47 | Warm chalk beacon masonry, chiselled frames, bone stone. |
+| `rust` | 48-63 | Rusted iron plates, copper/wood accents, hazard chevrons. |
+| `amber` | 64-79 | Signal lamps, beacon glow, muzzle flashes, UI highlight. |
+| `crimson` | 80-95 | Damage, blood/heat accents, crimson key, medkit plus. |
+| `verdigris` | 96-111 | Oxidized copper, glazed tile, patina, verdigris key, ready state. |
+| `steel` | 112-127 | Armour, barrels, frames, grates, rivets, HUD bevels. |
+| `moss` | 128-143 | Lichen, moss drape, organic growth on sea walls. |
+| `bone` | 144-159 | Paper/cream highlights, teeth, keycap/tin surfaces. |
+| `deep` | 160-175 | Deep sea/navy shadows, HUD panel wells, sky, vignette fills. |
+| `violet` | 176-191 | Dusk sky bands and distant storm light. |
+| `char` | 192-207 | Soot, neutral dark, smoke and grit. |
+| `leather` | 208-223 | Gloves, straps, timber, stock wood, warm cloth. |
+| `signal` | 224-239 | Healthy/ready indicators, hound eyes, green status lamps. |
+| `ice` | 240-255 | Frosted skylight, puddle glints, hit sparks, cool highlights. |
+
+**Rules for using the palette.**
+
+- Stay inside a ramp when shading a material: darken/lighten by changing the
+  ramp step. Keep system colours 1-15 for UI semantics and ink keylines.
+- Ordered-dither band transitions with a 4x4 Bayer matrix (`BAYER4` in
+  `artlib.py`); do not blend RGB values or write intermediate colours.
+- Distance darkening in the renderer should lower the ramp step per ramp
+  (`step = max(1, step - k)`), leaving system colours unchanged. The source
+  textures are authored so a darkening of up to 5 steps still reads.
+- Index 0 is never painted as a visible fill in transparent sprites; it is the
+  transparent key. Overlays rely on this to composite without alpha blending.
+
+## 3. Formats, dimensions and naming
+
+| Category | Count | Dimensions | Alpha/transparency | PNG/SVG |
+|---|---|---|---|---|
+| Palette metadata/sheets | 4 files | 256x1 strip, 640x560 sheet | opaque | PNG/JSON/GPL |
+| Fonts | 2 sheets + metrics | 128x48 (`font_ui_8x8`), 256x16 (`font_hud_16x16`) | `tRNS` index 0 | PNG/JSON |
+| Wall textures | 8 | 64x64 | opaque | indexed PNG |
+| Door textures | 6 | 64x64 | opaque | indexed PNG |
+| Floor accents/textures | 4 | 64x64 | opaque | indexed PNG |
+| Ceiling accents/textures | 4 | 64x64 | opaque | indexed PNG |
+| Enemy sprites | 21 frames (11 + 10) | 48x64 (Sentinel), 48x48 (Hound) | `tRNS` index 0 | indexed PNG |
+| Weapon first-person frames | 8 (2 x 4) | 64x64 | `tRNS` index 0 | indexed PNG |
+| Item pickup frames | 24 (12 x 2) | 32x32 | `tRNS` index 0 | indexed PNG |
+| FX sprites | 6 (3 x 2) | 16x16 | `tRNS` index 0 | indexed PNG |
+| Status bar source | 1 | 320x32 | opaque | indexed PNG |
+| Crosshair states | 4 | 16x16 | `tRNS` index 0 | indexed PNG |
+| HUD icons / emblem states | 8 | 16x16 icons, 28x28 emblems | `tRNS` index 0 | indexed PNG |
+| Full-screen overlays | 2 | 320x200 | `tRNS` index 0 | indexed PNG |
+| Mockups | 8 | 320x200 | opaque | indexed PNG |
+| Layout diagrams | 4 | SVG viewBox (see files) | n/a | self-contained SVG 1.1 |
+| Review preview | 1 | 960x830 | opaque | indexed PNG |
+
+**Encoding.** PNG: colour type 3 (indexed), bit depth 8, 256-entry `PLTE`
+identical to `palette.json`, `tRNS` = single zero byte for transparent assets,
+filter 0 scanlines. SVG: XML namespace `http://www.w3.org/2000/svg`, inline CSS
+only, no external fonts/images/links; embedded PNGs are `data:` URIs.
+
+**Naming.** `textures/<walls|doors|floors|ceilings>/<name>.png`;
+`sprites/enemies/<enemy>_<frame>.png`; `sprites/items/<item>_<frame>.png`;
+`sprites/weapons/weapon_<weapon>_<frame>.png`; `sprites/fx/<fx>_<frame>.png`;
+`hud/<role>_<size>.png`; `mockups/<screen>_320x200.png`;
+`layouts/<name>.svg`. Every path is listed in `manifest.json` with kind,
+dimensions, transparency flag, description and SHA-256.
+
+**320x200 constraints.**
+
+- Logical canvas 320x200, 16:10, origin top-left. Playfield y 0-167; status
+  bar y 168-199 (32 px). Safe area 8 px (x 8-311, y 8-191).
+- Fixed 8x8 font cell: 40 characters fit across 320 px; body text 8 px tall,
+  headings 16 px (2x), hero title 24 px (3x, mockup logo only). Mixed case is
+  allowed by the font, but menu/HUD copy is uppercase for retro clarity.
+- Every interactive or HUD element needs at least 8 px of padding from screen
+  edges and cannot rely on colour alone (shape, marker, bar or icon must also
+  change). See `docs/HUD.md` for exact rectangles and states.
+- No full anti-aliasing, no sub-pixel placement, no fonts larger than the
+  documented integer scales (1x/2x/3x of the 8x8 cell).
+
+## 4. Source textures (all 64x64, opaque, tileable where noted)
+
+Walls (`textures/walls/`, tile seamlessly horizontally and vertically):
+
+| File | Summary |
+|---|---|
+| `wall_beacon_brick.png` | Chalk beacon-masonry brick with carved chevrons, damp streaks, lichen. Primary light wall. |
+| `wall_slate_block.png` | Cold slate blocks with iron tie plates at seams and wet streaks. Primary dark wall. |
+| `wall_rust_plate.png` | Riveted rusted iron bulkhead plates with patina and stamped centre recesses. |
+| `wall_steel_grate.png` | Steel ventilation grate (vertical bars, cross ties, dark interior, verdigris drips). |
+| `wall_verdigris_tile.png` | Glazed verdigris ceramic tiles with grout, cracked/chipped tiles and glaze highlights. |
+| `wall_moss_stone.png` | Weathered sea-wall fieldstone with heavy lichen and moss drape. |
+| `wall_signal_panel.png` | Control panel accent: gauge with needle, three indicator lamps, toggles, louvres, conduit. |
+| `wall_beacon_inset.png` | Carved stone niche with a caged amber beacon lamp, glow rays and chevron plaque. Landmark accent. |
+
+Doors (`textures/doors/`, 64x64 complete door faces including jamb, threshold
+and bolts; drawn on a 1x1 wall tile):
+
+| File | Summary / shape code |
+|---|---|
+| `door_iron.png` | Standard riveted iron door, recessed panels, ring handle, lock plate, amber status lamp. |
+| `door_key_amber.png` | Amber-keyed door: diamond lock plate, amber edge slits. Shape code: **diamond**. |
+| `door_key_verdigris.png` | Verdigris-keyed door: circular ring lock plate. Shape code: **ring**. |
+| `door_key_crimson.png` | Crimson-keyed door: chevron shield lock plate. Shape code: **shield**. |
+| `door_exit.png` | Exit gate: double steel leaves, beacon ring window, light seam, hazard chevrons, green ready lamp. |
+| `door_secret.png` | Hidden panel integrated into `wall_beacon_brick` with subtle seam, dust dither and tiny chevron sigil. |
+
+Floors (`textures/floors/`, 64x64 accents; the phase-1 renderer may use the
+palette colours directly, these tiles are for textured-floor accents or M3
+polish): `floor_slate.png` (dark slate flags with damp sheen),
+`floor_steel_plate.png` (riveted deck with diamond tread studs),
+`floor_grate.png` (steel grating over a dark pit), `floor_wet_stone.png` (wet
+stone paving with reflective puddles).
+
+Ceilings (`textures/ceilings/`, 64x64 accents): `ceiling_timber.png` (dark
+timber planks, knots, iron nails, cross beam), `ceiling_vault.png` (coffered
+stone vault with central bosses), `ceiling_grate.png` (steel grating with
+greenish depth), `ceiling_skylight.png` (bright frosted panes in steel
+mullions with leaded chevrons).
+
+## 5. Sprites, animation frames and anchors
+
+Frame timing is in 60 Hz engine ticks. "Hold" means the last frame stays until
+the script removes the entity. Anchors define the world/screen attach point.
+
+### 5.1 Tidewarden Sentinel (enemy archetype 1)
+
+Armoured automaton guarding the fortress: slate/steel plate, verdigris chest
+plate with amber chevron, single amber visor, front-facing rivet projector.
+Frame size **48x64**; anchor **bottom-center (24, 63)** (boots rest on y=62/63;
+sprite is drawn from the floor anchor upward). Transparent index 0.
+
+| File (`sprites/enemies/`) | Role | Ticks | Playback |
+|---|---|---|---|
+| `sentinel_idle_00.png` | Idle rest | 30 | loop with idle_01 |
+| `sentinel_idle_01.png` | Idle settle (1 px) | 30 | loop with idle_00 |
+| `sentinel_walk_00.png` | Walk, left foot lifted, lean right | 8 | loop with walk_01 |
+| `sentinel_walk_01.png` | Walk, right foot lifted, lean left | 8 | loop with walk_00 |
+| `sentinel_alert_00.png` | Alert: bright visor, raised weapon, amber rays | 12 | one-shot, then attack/idle |
+| `sentinel_attack_00.png` | Attack wind-up: muzzle charge ring | 6 | one-shot into attack_01 |
+| `sentinel_attack_01.png` | Attack discharge: muzzle star burst, smoke, recoil | 10 | one-shot |
+| `sentinel_hurt_00.png` | Hurt: recoil, dim visor, crimson sparks | 6 | one-shot |
+| `sentinel_death_00.png` | Death 0: buckling to knees, weapon dropped | 8 | one-shot into death_01 |
+| `sentinel_death_01.png` | Death 1: collapsed forward | 10 | one-shot into death_02 |
+| `sentinel_death_02.png` | Death 2: wreckage pile with embers and smoke | hold | hold |
+
+### 5.2 Hollow Hound (enemy archetype 2)
+
+Fast quadruped enemy: rust-hided lean hound with steel spine plates, spiked
+ruff, steel collar with amber chevron tag and glowing green eyes. Frame size
+**48x48**; anchor **bottom-center (24, 47)** (paws rest on y=45/46).
+Transparent index 0.
+
+| File (`sprites/enemies/`) | Role | Ticks | Playback |
+|---|---|---|---|
+| `hound_idle_00.png` | Idle: standing, jaw closed | 30 | loop (single pose) |
+| `hound_walk_00.png` | Walk 0: left stride, tail raised | 7 | loop with walk_01 |
+| `hound_walk_01.png` | Walk 1: right stride | 7 | loop with walk_00 |
+| `hound_alert_00.png` | Alert: ears up, raised head, bright eyes, rays | 12 | one-shot |
+| `hound_attack_00.png` | Attack 0: lunge, jaws wide, ears back | 5 | one-shot into attack_01 |
+| `hound_attack_01.png` | Attack 1: bite with impact spark | 8 | one-shot |
+| `hound_hurt_00.png` | Hurt: head turned, sparks | 6 | one-shot |
+| `hound_death_00.png` | Death 0: legs folding, head dropping | 7 | one-shot into death_01 |
+| `hound_death_01.png` | Death 1: lying on its side, jaw slack | 9 | one-shot into death_02 |
+| `hound_death_02.png` | Death 2: wreckage pile with embers and smoke | hold | hold |
+
+Enemy state charts live in `layouts/menu_flow.svg` / `docs/HUD.md`; the scripts
+own state transitions and timers. Both archetypes present clear idle, walk,
+alert, attack, hurt and 3-frame death silhouettes; hit/death bounding boxes
+should use the collision unit supplied by the script/content layer, not the
+sprite silhouette.
+
+### 5.3 First-person weapons (2 weapons, 64x64 frames)
+
+Blit the 64x64 frame at **(128, 104)** in 320x200; local bottom-center
+(32, 64) maps to screen **(160, 168)**, sitting directly above the status bar.
+Transparent index 0; frames include gloved hands, steel/verdigris/amber
+readability cues and ink keylines.
+
+| Weapon | Frames (`sprites/weapons/`) | Ticks | Cycle |
+|---|---|---|---|
+| **Tidecaster** (rivet carbine, accurate) | `weapon_tidecaster_idle_00.png` (muzzle at rest), `weapon_tidecaster_fire_00.png` (flash peak, recoil +3 px), `weapon_tidecaster_fire_01.png` (flash decay, smoke, casing), `weapon_tidecaster_recover_00.png` (settle, smoke wisps) | idle 1; fire_00 1; fire_01 4; recover_00 6 | fire -> 11 ticks -> idle |
+| **Breacher** (twin-bore scatter) | `weapon_breacher_idle_00.png`, `weapon_breacher_fire_00.png` (double flash, recoil +4 px), `weapon_breacher_fire_01.png` (smoke, two hulls), `weapon_breacher_recover_00.png` (smoke wisps) | idle 1; fire_00 1; fire_01 6; recover_00 9 | fire -> 16 ticks -> idle |
+
+The crosshair and weapon are independent layers; see `docs/HUD.md`.
+
+### 5.4 Items and pickups (32x32, 2-frame loops)
+
+All items are 32x32 transparent sprites anchored at bottom-center (16, 31) as
+world billboards (or drawn as 32x32 icons in menus). Each item has `_00` (idle)
+and `_01` (hover -1 px + top-right glint) frames, played 20 ticks each in a
+loop. Suggested gameplay effects (scripts own the actual values):
+
+| Item (`sprites/items/`) | Effect (suggested) |
+|---|---|
+| `item_medkit_00/01.png` | +25 VIT (field kit, crimson plus on bone tin) |
+| `item_stim_00/01.png` | +10 VIT (green dose injector) |
+| `item_ammo_rivet_00/01.png` | +16 Tidecaster ammo |
+| `item_ammo_shell_00/01.png` | +6 Breacher shells |
+| `item_key_amber_00/01.png` | Amber cargo key (diamond bow) |
+| `item_key_verdigris_00/01.png` | Verdigris archive key (ring bow) |
+| `item_key_crimson_00/01.png` | Crimson beacon key (shield bow) |
+| `item_treasure_seal_00/01.png` | Tide Seal treasure, +500 score |
+| `item_treasure_coins_00/01.png` | Salvage coins, +100 score |
+| `item_weapon_tidecaster_00/01.png` | Grants Tidecaster |
+| `item_weapon_breacher_00/01.png` | Grants Breacher |
+| `item_beacon_core_00/01.png` | Beacon Core objective (exit/beacon trigger) |
+
+Keys and their doors share both colour and shape: **amber = diamond**,
+**verdigris = ring/round**, **crimson = shield/chevron**. The HUD key icons
+(`hud/icon_key_<colour>_16x16.png`) use the same bow shapes.
+
+### 5.5 FX sprites (16x16, transparent)
+
+| Files (`sprites/fx/`) | Ticks | Playback |
+|---|---|---|
+| `fx_bolt_00.png`, `fx_bolt_01.png` | 4 / 4 | loop while enemy bolt is in flight |
+| `fx_hitspark_00.png`, `fx_hitspark_01.png` | 3 / 4 | one-shot hitscan impact |
+| `fx_puff_00.png`, `fx_puff_01.png` | 4 / 6 | one-shot dust/smoke |
+
+### 5.6 Crosshair and emblem states
+
+Four crosshair sprites at **16x16** (`hud/crosshair_<state>_16x16.png`), blitted
+at **(152, 76)** so their centre is the playfield centre **(160, 84)**:
+`normal`, `fire`, `hit`, `use`. Three Beacon Seal emblem states at **28x28**
+(`hud/emblem_<state>_28x28.png`), blitted at **(286, 170)** on the status bar:
+`idle` (amber), `ready` (signal green + halo dots), `alert` (crimson + diagonal
+slashes). Each state changes shape and colour; exact triggers and priorities
+are in `docs/HUD.md` and `layouts/crosshair_states_16x16.svg`.
+
+## 6. Fonts and HUD sources
+
+- `fonts/font_ui_8x8.png` — original fixed-width bitmap font, ASCII 32-126 in
+  16 columns x 6 rows of **8x8 px cells** (128x48, transparent). Ink is 5 px wide
+  at cell columns 1-5; uppercase/digits occupy rows 0-6; lowercase x-height
+  rows 2-6; descenders (g j p q y) use row 7. Advance 8 px (40 columns at
+  320 px). Ink colour is white (`#faf6ec`, palette index 1) so the renderer can
+  tint with any palette index; always draw a 1 px ink shadow at (+1, +1) for
+  text over scenery.
+- `fonts/font_hud_16x16.png` — 16x16 cells, 2x scale, 16 glyphs in order
+  `0123456789+-x/%:` (256x16, transparent). Used for large HUD values.
+- `fonts/font_metrics.json` — cell sizes, advances, order, baseline rules.
+- `hud/status_bar_320x32.png` — opaque base bar (static labels, wells, vital
+  icon, idle emblem). `hud/overlay_damage_320x200.png` and
+  `hud/overlay_dim_320x200.png` are transparent-index overlays (no alpha
+  blending). See `docs/HUD.md` for every coordinate and state.
+
+## 7. Mockups and reference layouts
+
+The 320x200 mockups are real indexed PNGs composed from the source textures,
+sprites, fonts and palette (the generator's small raycaster is composition
+tooling for the gameplay mockup only, not engine code):
+
+| Mockup (`mockups/`) | Purpose |
+|---|---|
+| `title_320x200.png` | Title: dusk beacon-tower vista, logo lockup, Start/Controls/Volume/Credits menu, footer prompt. |
+| `menu_controls_320x200.png` | Controls: keycap/action rows reflecting plan defaults. |
+| `menu_volume_320x200.png` | Volume: Master/Music/SFX 10-segment meters, selected-row state. |
+| `menu_credits_320x200.png` | Credits: original-work, licence and no-third-party copy. |
+| `gameplay_320x200.png` | Gameplay reference: room with source textures/sprites, weapon, crosshair, pickup message, populated status bar. |
+| `pause_320x200.png` | Pause: dim overlay + PAUSED panel and four rows. |
+| `death_320x200.png` | Death: SIGNAL LOST, alert emblem, stats, RETRY/TITLE. |
+| `win_320x200.png` | Win: BEACON RELIT dawn vista, stats, CONTINUE/TITLE. |
+
+Annotated diagrams (`layouts/`, self-contained SVG):
+
+- `layout_reference_320x200.svg` — screen zone map with pixel coordinates,
+  margins, crosshair, weapon and message anchors, layering order.
+- `status_bar_320x32.svg` — embedded example bar with module boxes, exact slot
+  coordinates and drawing rules.
+- `crosshair_states_16x16.svg` — the four crosshair states at 6x with shape
+  cues and priority.
+- `menu_flow.svg` — screen state flow (Title, sub-menus, Playing, Pause,
+  Death, Win) with HUD/overlay behaviour.
+
+`previews/overview.png` is a review-only contact sheet, not a runtime asset.
+
+## 8. Chosen defaults (smallest reversible decisions)
+
+These visual decisions were open in the brief; each is an original, easily
+reversible default recorded here and in `manifest.json`:
+
+1. **Demo identity:** title **"REDOUBT"**, subtitle "KEEL ENGINE DEMO", v0.1
+   label; art direction is coastal signal fortress (not castle/gothic).
+2. **Palette:** 256 entries; index 0 transparent/void; 15 ramps of 16 steps
+   (16-255) plus 16 system colours (0-15). All source PNGs share it.
+3. **HUD geometry:** 32 px status bar (playfield 320x168); status bar modules
+   VIT / KEYS / WEAPON+AMMO / SCORE / EMBLEM medallion (original seal instead
+   of a character face, avoiding a Wolf3D-style face HUD).
+4. **Stats:** health, ammo (magazine + reserve), weapon, score, three keys.
+   No separate armor stat in phase 1; the medkit/stim cover survival.
+5. **Enemies:** two original archetypes — Tidewarden Sentinel (armoured
+   automaton, 48x64) and Hollow Hound (quadruped, 48x48) with the documented
+   frame counts and 60 Hz tick timings.
+6. **Weapons:** Tidecaster (rivet carbine) and Breacher (twin-bore scatter),
+   both 64x64 first-person frames anchored at (128, 104).
+7. **Keys/doors:** three colours with shape codes (amber diamond, verdigris
+   ring, crimson shield); secret door is a subtle beacon-brick panel.
+8. **Fonts:** 8x8 fixed UI cell (ASCII 32-126) with 2x HUD digits, original
+   glyphs authored in `artlib.py`; uppercase menu copy.
+9. **Controls copy in the Controls mockup** mirrors plan section 4.1 defaults
+   (WASD, mouse look, LMB/Space fire, E use, 1/2 weapons, M mute, F fullscreen,
+   ESC pause, Enter confirm). Final bindings belong to `implementer`; update
+   the mockup copy if bindings change.
+10. **Volume model:** Master / Music / SFX, 0-100 in 10-segment steps, audio
+    unlocks on first click; no settings persistence in phase 1.
+11. **Source format:** indexed PNG (colour type 3, bit depth 8, `tRNS` index 0);
+    SVGs are self-contained with inline CSS/data URIs and no external assets.
+12. **Mockup copy:** single ASCII page per menu, no scrolling, no external
+    links, no secrets or transcripts; credits state original work and licences.
+13. **Damage/low-health overlay:** one crimson dither vignette
+    (`overlay_damage_320x200.png`) used for hit pulses and (pulsed) low health;
+    pause/menu dim uses the binary checker `overlay_dim_320x200.png`.
+14. **Item values** (medkit +25, stim +10, rivet tin +16, shells +6, seal +500,
+    coins +100) are suggested defaults for scripts/content; asset names and
+    frames are unaffected if tuned.
+
+## 9. Provenance, licence and regeneration
+
+- **Licence:** all original art, fonts, mockups, layouts, diagrams and docs in
+  this package are **CC0-1.0** (`LICENSE-CC0`). Generator/verifier scripts
+  under `assets/source/art/tools/*.py` are code: **MIT OR Apache-2.0**
+  (`LICENSE-MIT`, `LICENSE-APACHE`).
+- **Author / tool:** created for Keel by `frontend` on 2026-12-30 using the
+  deterministic in-repo generator (`assets/source/art/tools/generate_art.py`,
+  Python 3 standard library only, no network/third-party packages). Every file
+  is listed with description, date and licence in `assets/CREDITS.md`.
+- **Regenerate:** `python3 -B assets/source/art/tools/generate_art.py --write`
+  (rewrites assets, `manifest.json` and `previews/overview.png`).
+- **Verify:** `python3 -B assets/source/art/tools/generate_art.py --check`
+  (byte-identical determinism, no stale files) and
+  `python3 -B assets/source/art/tools/verify_art.py` (palette, PNG structure,
+  dimensions, transparency, coverage, SVG self-containment, docs and credits).
+- **Do not edit** generated PNG/SVG/JSON by hand without updating the generator
+  and manifest; `--check` will fail on drift.

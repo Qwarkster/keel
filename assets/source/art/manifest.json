@@ -1,0 +1,1930 @@
+{
+  "schema": "keel.art-manifest.v1",
+  "package": "Redoubt original source art, HUD and menu package (Keel W1C)",
+  "version": 1,
+  "generated_on": "2026-12-30",
+  "generated_by": "assets/source/art/tools/generate_art.py",
+  "license": "CC0-1.0",
+  "palette": "palette/palette.json",
+  "palette_entries": 256,
+  "constraints": {
+    "logical_resolution": [
+      320,
+      200
+    ],
+    "aspect_ratio": "16:10",
+    "texture_size": [
+      64,
+      64
+    ],
+    "sprite_bounds_px": [
+      32,
+      64
+    ],
+    "font_cell_ui": [
+      8,
+      8
+    ],
+    "font_cell_hud": [
+      16,
+      16
+    ],
+    "status_bar": [
+      320,
+      32
+    ],
+    "crosshair": [
+      16,
+      16
+    ],
+    "mockup_size": [
+      320,
+      200
+    ],
+    "transparent_index": 0,
+    "png_format": "indexed colour type 3, bit depth 8, shared 256-colour palette; tRNS index 0 for sprites/HUD",
+    "svg_format": "SVG 1.1, self-contained inline CSS and data URIs, no external fonts or links",
+    "tick_rate_hz": 60
+  },
+  "groups": [
+    {
+      "name": "sentinel",
+      "category": "enemy",
+      "frame_size": [
+        48,
+        64
+      ],
+      "anchor": "bottom-center (24, 63) in frame; feet rest on y=62/63",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "idle_01",
+          "ticks": 30
+        },
+        {
+          "frame": "walk_00",
+          "ticks": 8
+        },
+        {
+          "frame": "walk_01",
+          "ticks": 8
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 6
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 10
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 8
+        },
+        {
+          "frame": "death_01",
+          "ticks": 10
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "idle_00/idle_01 and walk_00/walk_01 loop; alert, attack, hurt and death are one-shot; death_02 holds."
+    },
+    {
+      "name": "hound",
+      "category": "enemy",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame; paws rest on y=45/46",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "walk_00",
+          "ticks": 7
+        },
+        {
+          "frame": "walk_01",
+          "ticks": 7
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 5
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 8
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 7
+        },
+        {
+          "frame": "death_01",
+          "ticks": 9
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "walk_00/walk_01 loops; idle_00 is a single pose; attack, hurt and death are one-shot; death_02 holds."
+    },
+    {
+      "name": "weapon_tidecaster",
+      "category": "weapon",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_01",
+          "ticks": 4
+        },
+        {
+          "frame": "recover_00",
+          "ticks": 6
+        }
+      ],
+      "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (11 ticks total)."
+    },
+    {
+      "name": "weapon_breacher",
+      "category": "weapon",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_01",
+          "ticks": 6
+        },
+        {
+          "frame": "recover_00",
+          "ticks": 9
+        }
+      ],
+      "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (16 ticks total)."
+    },
+    {
+      "name": "item_pickups",
+      "category": "item",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame; billboards stand on the floor",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 20
+        },
+        {
+          "frame": "01",
+          "ticks": 20
+        }
+      ],
+      "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint."
+    },
+    {
+      "name": "fx_bolt",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        }
+      ],
+      "loop": "2-frame loop while projectile is in flight."
+    },
+    {
+      "name": "fx_hitspark",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 3
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        }
+      ],
+      "loop": "one-shot impact burst."
+    },
+    {
+      "name": "fx_puff",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 6
+        }
+      ],
+      "loop": "one-shot dust/smoke burst."
+    },
+    {
+      "name": "crosshair_states",
+      "category": "hud",
+      "frame_size": [
+        16,
+        16
+      ],
+      "anchor": "blit at (152, 76); centre (160, 84)",
+      "states": [
+        "normal",
+        "fire",
+        "hit",
+        "use"
+      ],
+      "loop": "not animated; state priority hit > use > fire > normal; hidden when paused or dead."
+    },
+    {
+      "name": "emblem_states",
+      "category": "hud",
+      "frame_size": [
+        28,
+        28
+      ],
+      "anchor": "blit at (286, 170) in 320x200",
+      "states": [
+        "idle",
+        "ready",
+        "alert"
+      ],
+      "loop": "static state overlays; idle is baked into the status bar base and can be replaced."
+    }
+  ],
+  "assets": [
+    {
+      "path": "fonts/font_hud_16x16.png",
+      "kind": "font",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 256,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Pre-scaled 2x HUD font sheet (16x16 cells) for digits and signs: 0123456789+-x/%:.",
+      "bytes": 1036,
+      "sha256": "30b20b4e84f7484db4ec11c7eee97dbc747ce7ed8bf4168351155e04810cf7b4"
+    },
+    {
+      "path": "fonts/font_metrics.json",
+      "kind": "font.metrics",
+      "format": "json",
+      "description": "Bitmap font metrics: cell sizes, advances, glyph order and baseline rules.",
+      "bytes": 1155,
+      "sha256": "8d2631e94ba1eef1927686b218f787e843e1cc26e41f7612f5aa427c6711212b"
+    },
+    {
+      "path": "fonts/font_ui_8x8.png",
+      "kind": "font",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 128,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Original bitmap UI font: ASCII 32-126 in 16x6 cells of 8x8 px, white ink on transparent.",
+      "bytes": 1447,
+      "sha256": "47d071300ab730cd814f6fbef8d1bbbdd7651d111c0ef191d6386246db2557aa"
+    },
+    {
+      "path": "hud/crosshair_fire_16x16.png",
+      "kind": "hud.crosshair",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crosshair firing: ticks pushed outward, open centre with amber corner dots.",
+      "bytes": 916,
+      "sha256": "a297828088fc23c63bda011abd1b8f6cfd8e31d0df07303ff62d54c8d886a00f",
+      "group": "crosshair_states",
+      "state": "fire"
+    },
+    {
+      "path": "hud/crosshair_hit_16x16.png",
+      "kind": "hud.crosshair",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crosshair hit confirm: cardinals + diagonal amber slashes and white centre.",
+      "bytes": 932,
+      "sha256": "559150e029e87e6dc0e388e4a23ae332ad811d8cd3b793707a769b549c741dd8",
+      "group": "crosshair_states",
+      "state": "hit"
+    },
+    {
+      "path": "hud/crosshair_normal_16x16.png",
+      "kind": "hud.crosshair",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crosshair normal: 4 cream ticks + amber centre dot with ink drop shadow.",
+      "bytes": 899,
+      "sha256": "9fb5ec919efaedd38d1ed11edb39c5cb4bbde6fe269bd8d8b89b26cb60423cd3",
+      "group": "crosshair_states",
+      "state": "normal"
+    },
+    {
+      "path": "hud/crosshair_use_16x16.png",
+      "kind": "hud.crosshair",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crosshair use: cardinals + amber corner brackets and green centre.",
+      "bytes": 931,
+      "sha256": "25e6301e30e79c68499a90cc73a23440bd8a2784263dadb9d97e168ba5d531db",
+      "group": "crosshair_states",
+      "state": "use"
+    },
+    {
+      "path": "hud/emblem_alert_28x28.png",
+      "kind": "hud.emblem",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 28,
+      "h": 28,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon Seal emblem alert: crimson chevrons with diagonal slashes.",
+      "bytes": 1133,
+      "sha256": "d8e25b17cead6dadc5fc4d30a180df4f90d536ddb4e13a78306e27615594e0f4",
+      "group": "emblem_states",
+      "state": "alert"
+    },
+    {
+      "path": "hud/emblem_idle_28x28.png",
+      "kind": "hud.emblem",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 28,
+      "h": 28,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon Seal emblem idle: amber chevrons on steel and verdigris ring.",
+      "bytes": 1125,
+      "sha256": "8ce80cd1a39cdffe50147fb176f1d94ad004b5d3faddc4f041867bcfa0785aea",
+      "group": "emblem_states",
+      "state": "idle"
+    },
+    {
+      "path": "hud/emblem_ready_28x28.png",
+      "kind": "hud.emblem",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 28,
+      "h": 28,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon Seal emblem ready: signal-green chevrons with halo dots.",
+      "bytes": 1135,
+      "sha256": "a00a27927cf18c7a2aa61142585b20fa24f8ee4d2326995f47fda13991db4d61",
+      "group": "emblem_states",
+      "state": "ready"
+    },
+    {
+      "path": "hud/icon_key_amber_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Amber key HUD icon (diamond bow).",
+      "bytes": 934,
+      "sha256": "0e8f625dbb72025f814652667abf09fff35a98ada334eb9f8d85f1b20cc67a68"
+    },
+    {
+      "path": "hud/icon_key_crimson_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crimson key HUD icon (shield bow).",
+      "bytes": 942,
+      "sha256": "db81d8c0138f9d7fdb48be54eb52ee2692d493bf3bea883b4dfe4dc76780dfc2"
+    },
+    {
+      "path": "hud/icon_key_empty_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Empty key slot silhouette icon.",
+      "bytes": 924,
+      "sha256": "4a9ed35e305f07aa247ddc189a339cbfd593504f62dd67e78d1621d029ab552a"
+    },
+    {
+      "path": "hud/icon_key_verdigris_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Verdigris key HUD icon (ring bow).",
+      "bytes": 942,
+      "sha256": "76d1e7e38ee35e84cd9332c66cd4fef3bd0225dcf1ee77c8ca22337c957fed2e"
+    },
+    {
+      "path": "hud/icon_vital_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Vital heart icon with pulse line and crimson shading.",
+      "bytes": 951,
+      "sha256": "cc2fa7e28bd9b506a6818017acd1960b4b0ac8106b59daa72913c1629508e192"
+    },
+    {
+      "path": "hud/overlay_damage_320x200.png",
+      "kind": "hud.overlay",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Transparent indexed crimson dither vignette for damage and low-health pulse.",
+      "bytes": 1843,
+      "sha256": "b5352d77d5c9a1ca7dc2628563b3aa69e9919007f7f57695393da8586877584f"
+    },
+    {
+      "path": "hud/overlay_dim_320x200.png",
+      "kind": "hud.overlay",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Transparent indexed 50 percent 1 px checker dim overlay for pause and menus.",
+      "bytes": 1056,
+      "sha256": "152397d6354bd94dd9e6a714432aa8b4feee4914d765e2188278c349122d29ca"
+    },
+    {
+      "path": "hud/status_bar_320x32.png",
+      "kind": "hud.status_bar",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 32,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Status bar base: frame, five panels, static labels, value wells, key slots, vital icon and idle emblem.",
+      "bytes": 2546,
+      "sha256": "fbe2d6a923a654b99a63493f2017d3364adeff0a4baf99fd53dfe7048024bdf5"
+    },
+    {
+      "path": "layouts/crosshair_states_16x16.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Annotated crosshair states at 6x with shape cues, colours and priority order.",
+      "bytes": 19629,
+      "sha256": "d50e82010ade89d9633d245056502dad8668754bb836cd6f029dd6d2c49e1418",
+      "self_contained": true
+    },
+    {
+      "path": "layouts/layout_reference_320x200.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Annotated 320x200 screen zone map: playfield, status bar, margins, message line, crosshair and weapon anchors.",
+      "bytes": 6527,
+      "sha256": "76b96fe6b41feb7be278c0c3718cf50bea2e27a644ba4d84edf407fb3a436826",
+      "self_contained": true
+    },
+    {
+      "path": "layouts/menu_flow.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Screen state and menu flow diagram: title, sub-menus, playing, pause, death, win and HUD overlays.",
+      "bytes": 12763,
+      "sha256": "f35ede02b5f368f4be91887a75d96f6b5715dce6e9696a717e323c5f81ee5efe",
+      "self_contained": true
+    },
+    {
+      "path": "layouts/status_bar_320x32.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Annotated status bar module layout with embedded example bar, exact slot coordinates and state notes.",
+      "bytes": 13299,
+      "sha256": "bea46c8c744278c4f63d493f4953e1d4597e6b5b1138bd1824c07714ac027203",
+      "self_contained": true
+    },
+    {
+      "path": "mockups/death_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Death screen mockup: SIGNAL LOST, alert emblem 3x, stats panel and RETRY/TITLE.",
+      "bytes": 4212,
+      "sha256": "1b93d449c9b894c91e2edab93f6789ba1a35c7c394a00e1fc613934ce3e2a4ff"
+    },
+    {
+      "path": "mockups/gameplay_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Gameplay reference layout: mockup room with source textures/sprites, weapon, crosshair, pickup message and populated status bar.",
+      "bytes": 12468,
+      "sha256": "f217d605b78d1c525be6423bbb7d9842e54f9aa1dfbeb02928dc6a907654708a"
+    },
+    {
+      "path": "mockups/menu_controls_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Controls screen mockup: keycap list and action labels.",
+      "bytes": 7098,
+      "sha256": "41f1832a5c77720a2182ae2643e65138806dac7202e58e4e4adf5260210a8460"
+    },
+    {
+      "path": "mockups/menu_credits_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Credits screen mockup: original-work, licence and no-third-party copy.",
+      "bytes": 7951,
+      "sha256": "6c915c2ff9c804efa7a5ea0d775476a5605a333ba5c03dfadfca0a31168d4140"
+    },
+    {
+      "path": "mockups/menu_volume_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Volume screen mockup: Master/Music/SFX 10-segment meters and selected-row state.",
+      "bytes": 5331,
+      "sha256": "fb23d0e62d7558781a9cfddcbcdef6a04022d5f56be8ee60f144e090daa32f9b"
+    },
+    {
+      "path": "mockups/pause_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Pause mockup: dim overlay, PAUSED panel and resume/restart/controls/quit rows.",
+      "bytes": 8710,
+      "sha256": "60836d43b8d135d122c2855921770299b06553ac180910573673708853790d29"
+    },
+    {
+      "path": "mockups/title_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Title screen mockup: dusk Redoubt beacon-tower vista, logo lockup, Start/Controls/Volume/Credits menu.",
+      "bytes": 7756,
+      "sha256": "31198dfdbf7346fbd92af32b07ba1bb769e912750a00fa99fdfb26c25594c690"
+    },
+    {
+      "path": "mockups/win_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Win screen mockup: BEACON RELIT dawn vista, result stats and CONTINUE/TITLE.",
+      "bytes": 7362,
+      "sha256": "e2101038c38fdd0f2420a8a7e8c6310573ad21f239bbbe1a2fe89df641e6275a"
+    },
+    {
+      "path": "palette/palette.gpl",
+      "kind": "palette",
+      "format": "gimp-palette",
+      "description": "GIMP/Aseprite palette swatch file for authoring in external pixel tools.",
+      "bytes": 6841,
+      "sha256": "128bfd6f393e7b3a56304d9cc8cdcd8fbd30772232374b07cdcd9e9060cdedf6"
+    },
+    {
+      "path": "palette/palette.json",
+      "kind": "palette",
+      "format": "json",
+      "description": "Redoubt 256-colour palette metadata: 16 system colours and 15 sixteen-step ramps.",
+      "bytes": 49673,
+      "sha256": "c74733d926daf8e49c51c1ca2e2dde6a6227c34f56e951eb6d5df1fa59fd52c2",
+      "entries": 256
+    },
+    {
+      "path": "palette/palette.png",
+      "kind": "palette",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 256,
+      "h": 1,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "256x1 indexed palette strip; pixel x maps to palette index x.",
+      "bytes": 1105,
+      "sha256": "fe18b48f092ecac6a115cba2b8f7b37a139c429ae9a2d543bccbfefd671472bb"
+    },
+    {
+      "path": "palette/palette_sheet.png",
+      "kind": "palette",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 640,
+      "h": 560,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Labeled palette swatch sheet showing all 16 ramps and system colours.",
+      "bytes": 6312,
+      "sha256": "20a3d14dd7f7ac8459df70befafed0363b816327e1d61b482f832a36204dc66c"
+    },
+    {
+      "path": "previews/overview.png",
+      "kind": "preview",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 960,
+      "h": 830,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (not a runtime asset).",
+      "bytes": 103837,
+      "sha256": "d2debf136dbf8bb783c55d89a86deba277f002e5056d3a8fc38eb73c364e4f19"
+    },
+    {
+      "path": "sprites/enemies/hound_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, alert (ears up, raised head, eyes bright).",
+      "bytes": 1541,
+      "sha256": "45ffd534b8d1bf713a373f70e7db7dcc7e3719edb42f8fef7d3e4244076c4421",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, attack lunge frame 0 (jaws wide, ears back).",
+      "bytes": 1486,
+      "sha256": "4cf995498ba74b60029a49ec901f5e1eb12fb1ff781d40773f9df6d338ef3776",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, attack bite frame 1 (impact spark).",
+      "bytes": 1492,
+      "sha256": "de88688d4b58e14ade2e3fc0402d361e7738c8d4484c2d407d33da33e4ae5f5f",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, death frame 0 (legs folding, head dropping).",
+      "bytes": 1428,
+      "sha256": "a7a48a1b902e1f7c2c3cb8d77628aa1ea952b6b7e94a2a14b922cd35c69e0cab",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, death frame 1 (lying on side, jaw slack).",
+      "bytes": 1229,
+      "sha256": "ca8db27e124aacb014cc86e46634ba7ad1cc93891863353fe12a47f0c80054fe",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, death frame 2 (carcass wreckage with embers).",
+      "bytes": 1092,
+      "sha256": "889f6d312ed3c38f1ca0d6aa7ffa8f1c0f024140c9650625160f8ece496c8e9c",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, hurt recoil (head turned, sparks).",
+      "bytes": 1500,
+      "sha256": "c00e1f65cd16a115ca65f897281fceca198441a55b15023d45f15359630b641d",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, idle (standing, jaw closed).",
+      "bytes": 1463,
+      "sha256": "70750ed923b2fdda9a15556c1a3fc51b0f4feb4cc1a5b7ef18e62c36fb5185fb",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_walk_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, walk frame 0 (left stride, tail raised).",
+      "bytes": 1461,
+      "sha256": "17d7ca61261b2f5399457fab69dbe026bfefa7d6cb508ce1aca74ea425fdbc00",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/hound_walk_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hollow Hound rust-hided quadruped with steel spine plates, walk frame 1 (right stride).",
+      "bytes": 1472,
+      "sha256": "63bf5fab8f806f882b62f7356cfcc8ff65397af4d4e9c1f7603569d0e0c5b430",
+      "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/sentinel_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, alert frame (visor bright, weapon raised, rays).",
+      "bytes": 1627,
+      "sha256": "4e476937b500450635c05486e7763f9f989ed31a3b9ff1e5bac0e651d87d8805",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, attack wind-up (muzzle charge ring).",
+      "bytes": 1590,
+      "sha256": "827be62efedf05d84a8680ac7726e7b8a2d1f276c43b1514c37cc19f16e504db",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, attack discharge (muzzle star burst and smoke).",
+      "bytes": 1635,
+      "sha256": "5f1899a08701ccef788c5e1ec7fb01fd8a69bd6801e5be73fc45b4b795049c05",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, death frame 0 (buckling to knees, weapon dropped).",
+      "bytes": 1437,
+      "sha256": "b930e6e0831987003351cb01da526bfffc35784a290a6af9654621a867a7b3af",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, death frame 1 (collapsed forward).",
+      "bytes": 1206,
+      "sha256": "7504492f1527d9be45003146a698e83ccf852638c574dea2fc140167698ad790",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, death frame 2 (final wreckage pile with embers).",
+      "bytes": 1113,
+      "sha256": "508019e46008256cf3f6ecd5c338beb00e137aa15c842f14ab9d60d7e45d8f43",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, hurt recoil (lean back, crimson sparks, dim visor).",
+      "bytes": 1594,
+      "sha256": "245e8ab29a268baede57ffcb6d9a1e8116863c2d9f54a075f1300da9d801117a",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, idle frame 0 (breathing rest).",
+      "bytes": 1588,
+      "sha256": "a7cd94878d4bd9bef38ce3e18aaee33ed8a16795cafe4f6e3dfc5e5b2333fa28",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_idle_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, idle frame 1 (1 px settle).",
+      "bytes": 1576,
+      "sha256": "1a291a61a9a960c53994413fc1f564ca6701209ee87c4ba4eaa202bd10680346",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_walk_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, walk frame 0 (left foot lifted, lean right).",
+      "bytes": 1617,
+      "sha256": "081f43926ec38c65cb811f26e4627dae5b98ca0afc9ea255927620c094eba2fb",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/enemies/sentinel_walk_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidewarden Sentinel armoured automaton, walk frame 1 (right foot lifted, lean left).",
+      "bytes": 1594,
+      "sha256": "37cf96d02fafec24a4692c229faed2286b5d34b91612a5525d8fb85734a2f395",
+      "group": "sentinel"
+    },
+    {
+      "path": "sprites/fx/fx_bolt_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Enemy rivet bolt projectile 2-frame glow/trail, frame 0.",
+      "bytes": 923,
+      "sha256": "4b42c3bb64ea7bf1fe3b7ba38b64195012a3f0676dd4177c8db7f55d32c40261",
+      "group": "fx_bolt",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_bolt_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Enemy rivet bolt projectile 2-frame glow/trail, frame 1.",
+      "bytes": 902,
+      "sha256": "29f233d60ab678f33927a8907c9f4090777cdbefe7e3bfeea999c853e96cb010",
+      "group": "fx_bolt",
+      "frame": 1
+    },
+    {
+      "path": "sprites/fx/fx_hitspark_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hitscan impact spark 2-frame burst, frame 0.",
+      "bytes": 917,
+      "sha256": "0ecb0ef4ae22cd5a67cb4685ab9aa9cb50de3ada5b756f25ac04cc7a8d8624a8",
+      "group": "fx_hitspark",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_hitspark_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hitscan impact spark 2-frame burst, frame 1.",
+      "bytes": 895,
+      "sha256": "bc2b8140282923d0f59ba6e24356fff7f4a01749bb1c7332014ed96a530cb45f",
+      "group": "fx_hitspark",
+      "frame": 1
+    },
+    {
+      "path": "sprites/fx/fx_puff_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Dust/smoke puff 2-frame burst, frame 0.",
+      "bytes": 918,
+      "sha256": "e5444d4940e19a13b2e95b819015b619640f5dfacdbafb21fd11be6a7ce3abf7",
+      "group": "fx_puff",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_puff_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Dust/smoke puff 2-frame burst, frame 1.",
+      "bytes": 934,
+      "sha256": "35518bbab1ee7602260e489a46d73cfc377b9f9161b5effaeed5516e60c0d70d",
+      "group": "fx_puff",
+      "frame": 1
+    },
+    {
+      "path": "sprites/items/item_ammo_rivet_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Rivet tin with three brass cartridges and verdigris chevron label (+16 Tidecaster ammo). idle frame.",
+      "bytes": 984,
+      "sha256": "a0797a7d025a1b7a63da47e084cafd67b41d92dfa47d559bc47084819733865c",
+      "group": "item_item_ammo_rivet",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_rivet_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Rivet tin with three brass cartridges and verdigris chevron label (+16 Tidecaster ammo). hover (+1 px) and glint frame.",
+      "bytes": 983,
+      "sha256": "295454883b59b1c94d914ee08a62df309e2f89f816aab6d5460bd9bc92c32953",
+      "group": "item_item_ammo_rivet",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_shell_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher shell crate with three crimson shells (+6 Breacher shells). idle frame.",
+      "bytes": 979,
+      "sha256": "0ef3c294012424a7a11451100600d7c043f95398bb1ca8413abad361caa40a46",
+      "group": "item_item_ammo_shell",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_shell_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher shell crate with three crimson shells (+6 Breacher shells). hover (+1 px) and glint frame.",
+      "bytes": 979,
+      "sha256": "d1887f340faa1e8b7882b213027e8ae29a548e23cb16cf4724608fac49d2c74f",
+      "group": "item_item_ammo_shell",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_beacon_core_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon Core objective pickup: caged glowing amber orb with steel and verdigris base. idle frame.",
+      "bytes": 1052,
+      "sha256": "41ce3473790ed4a31d149e79f4ef70ffd0cfdb1c2e79fe41f5ef0e2a56102d83",
+      "group": "item_item_beacon_core",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_beacon_core_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon Core objective pickup: caged glowing amber orb with steel and verdigris base. hover (+1 px) and glint frame.",
+      "bytes": 1052,
+      "sha256": "9d5c7c6d17f7ad0576576e7cce148367fa097b91d3b7a53813e53665ab4a17f3",
+      "group": "item_item_beacon_core",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_amber_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Amber cargo key: diamond bow (shape code), amber shaft and teeth. idle frame.",
+      "bytes": 1005,
+      "sha256": "7857a56bf7158092cfee4e473df864af1c98b50ba39de41ae887d282a5b00508",
+      "group": "item_item_key_amber",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_amber_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Amber cargo key: diamond bow (shape code), amber shaft and teeth. hover (+1 px) and glint frame.",
+      "bytes": 1005,
+      "sha256": "665016380e1fe76a96e0458be831eb1b693f1d005cb0146f59df9bece7b5b25d",
+      "group": "item_item_key_amber",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_crimson_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crimson beacon key: shield/chevron bow (shape code), crimson shaft and teeth. idle frame.",
+      "bytes": 1022,
+      "sha256": "e55673adf2553164a33afa3fafd5cd481d2a50f0ab4b90746a9adc21d5dad5f1",
+      "group": "item_item_key_crimson",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_crimson_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Crimson beacon key: shield/chevron bow (shape code), crimson shaft and teeth. hover (+1 px) and glint frame.",
+      "bytes": 1022,
+      "sha256": "d643e9f34fe3158cfe2947c9ffd5b39fb7ac9779307b6dd872e5ac0f521f282b",
+      "group": "item_item_key_crimson",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_verdigris_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Verdigris archive key: circular ring bow (shape code), verdigris shaft and teeth. idle frame.",
+      "bytes": 1010,
+      "sha256": "78ae062620db4f63bf21c654d88812e3878f21b29d867804364d2b28784ff9fc",
+      "group": "item_item_key_verdigris",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_verdigris_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Verdigris archive key: circular ring bow (shape code), verdigris shaft and teeth. hover (+1 px) and glint frame.",
+      "bytes": 1011,
+      "sha256": "a9f718be2db7f52730997eb193094300ac66dfe75d04c4a60fc036429f80fbff",
+      "group": "item_item_key_verdigris",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_medkit_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Field medkit tin with crimson plus, steel clasps and handle (+25 VIT pickup). idle frame.",
+      "bytes": 1006,
+      "sha256": "de9ca4bc95bfba1c6f3c412ee0366ba4fe754d035a63d4c2785287675482714e",
+      "group": "item_item_medkit",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_medkit_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Field medkit tin with crimson plus, steel clasps and handle (+25 VIT pickup). hover (+1 px) and glint frame.",
+      "bytes": 1005,
+      "sha256": "04057ff52b59acbb2d92887f38aaa192ef6ca8f1036731d65bcde0cf3904035f",
+      "group": "item_item_medkit",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_stim_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Brine stim injector vial with green dose and amber band (+10 VIT pickup). idle frame.",
+      "bytes": 978,
+      "sha256": "11230d6ea7cb7bdd0bb805df249f2270c3c5805c89d624384393c3aff4096d9d",
+      "group": "item_item_stim",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_stim_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Brine stim injector vial with green dose and amber band (+10 VIT pickup). hover (+1 px) and glint frame.",
+      "bytes": 978,
+      "sha256": "2c0cc0e209e7860832ce2d9576870298c3ef5c1708e40b692ccfbbd4cd023059",
+      "group": "item_item_stim",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_treasure_coins_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Stack of salvage coins with leaning coin and chevron stamp (+100 score). idle frame.",
+      "bytes": 1028,
+      "sha256": "0ae08722be922169e8b23b1948e37d64c4e91157f73a2926a3602051521f8728",
+      "group": "item_item_treasure_coins",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_treasure_coins_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Stack of salvage coins with leaning coin and chevron stamp (+100 score). hover (+1 px) and glint frame.",
+      "bytes": 1029,
+      "sha256": "eafcf995a5ad4a377c9a4dd2f2442c35c1f01a5b140ac984a3f8eb684ab27221",
+      "group": "item_item_treasure_coins",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_treasure_seal_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tide Seal medallion treasure: verdigris and amber seal with beacon chevron and ribbon (+500 score). idle frame.",
+      "bytes": 1115,
+      "sha256": "addc01b32e3385efc61de2feece771f1290c296305fb154acd096f5ece0f4671",
+      "group": "item_item_treasure_seal",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_treasure_seal_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tide Seal medallion treasure: verdigris and amber seal with beacon chevron and ribbon (+500 score). hover (+1 px) and glint frame.",
+      "bytes": 1114,
+      "sha256": "a9b37e86f58dc2c272d622b6f5a4e6ebf1f03ea463b59f1ca97618561932ac08",
+      "group": "item_item_treasure_seal",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_breacher_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher weapon pickup icon (upright twin-bore scatter projector). idle frame.",
+      "bytes": 1069,
+      "sha256": "1ef6ce792f7b75de9c53bcf4e87b4c709ba20b22bdb65cf0e114cd2597207257",
+      "group": "item_item_weapon_breacher",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_breacher_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher weapon pickup icon (upright twin-bore scatter projector). hover (+1 px) and glint frame.",
+      "bytes": 1069,
+      "sha256": "0e14a29e333df94ddce5d8e8c9290ccb442f033cb205e69025cf9bfbb6f536cd",
+      "group": "item_item_weapon_breacher",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_tidecaster_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster weapon pickup icon (diagonal mini rivet projector). idle frame.",
+      "bytes": 1080,
+      "sha256": "ef9c92489afc6f10daaa0e4a6b8db68bfbebba654c8e4a0afa5fb6ad283b44ef",
+      "group": "item_item_weapon_tidecaster",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_tidecaster_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster weapon pickup icon (diagonal mini rivet projector). hover (+1 px) and glint frame.",
+      "bytes": 1081,
+      "sha256": "f800635b449ea100e607577f54ba5824df98318cf42c313eda2acc31586481fb",
+      "group": "item_item_weapon_tidecaster",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/weapons/weapon_breacher_fire_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher first-person twin-bore scatter projector, muzzle flash peak with recoil.",
+      "bytes": 1715,
+      "sha256": "db8d321710bc240564fa989d71283c52de019223764a1f19c58dcd1f6673eab6",
+      "group": "weapon_breacher"
+    },
+    {
+      "path": "sprites/weapons/weapon_breacher_fire_01.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher first-person twin-bore scatter projector, flash decay, smoke and ejected casing.",
+      "bytes": 1698,
+      "sha256": "d39578801d25622ed955322ea80a224a2c358abba4dd1698fe6c035b8941dced",
+      "group": "weapon_breacher"
+    },
+    {
+      "path": "sprites/weapons/weapon_breacher_idle_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher first-person twin-bore scatter projector, idle frame (muzzle at rest).",
+      "bytes": 1442,
+      "sha256": "85d846aa078e0d219747577babd70aca567eeadada54ac6a7237750685499828",
+      "group": "weapon_breacher"
+    },
+    {
+      "path": "sprites/weapons/weapon_breacher_recover_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Breacher first-person twin-bore scatter projector, recoil settle with smoke wisps.",
+      "bytes": 1527,
+      "sha256": "c5e70dd2f8aefa6baf9c0af885c1c3377887afa354a0583d583267f43b0c00f6",
+      "group": "weapon_breacher"
+    },
+    {
+      "path": "sprites/weapons/weapon_tidecaster_fire_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster first-person rivet projector, muzzle flash peak with recoil.",
+      "bytes": 1650,
+      "sha256": "fe162098a7e1dadda0d8e0c4afb4d0d02e9b1d428f6afb77e8ad249255d2118c",
+      "group": "weapon_tidecaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_tidecaster_fire_01.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster first-person rivet projector, flash decay, smoke and ejected casing.",
+      "bytes": 1625,
+      "sha256": "5d2d2d75e3b61c30e6a4fc311035cb65d5fea8286fccbdc5ae35fe709633f35a",
+      "group": "weapon_tidecaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_tidecaster_idle_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster first-person rivet projector, idle frame (muzzle at rest).",
+      "bytes": 1431,
+      "sha256": "f47aed6e213f5bc4f5497429a31dad0c2a586ab7f25c0d5ca0c439b8451ecde6",
+      "group": "weapon_tidecaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_tidecaster_recover_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Tidecaster first-person rivet projector, recoil settle with smoke wisps.",
+      "bytes": 1488,
+      "sha256": "19068e64d7a6242a8551238da3218df099941930fd965c762b584b5d6c56147e",
+      "group": "weapon_tidecaster"
+    },
+    {
+      "path": "textures/ceilings/ceiling_grate.png",
+      "kind": "texture.ceiling",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Dark steel ceiling grating with greenish depth below.",
+      "bytes": 1746,
+      "sha256": "de83dc1e6ff126538149e4c863958639877e29b6dc422f42a1132a3809c93c67"
+    },
+    {
+      "path": "textures/ceilings/ceiling_skylight.png",
+      "kind": "texture.ceiling",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Frosted skylight panes in a steel mullion grid with ice glints and leaded chevrons.",
+      "bytes": 1294,
+      "sha256": "b968bebeb86ed91417f50f74354e1c937e7a5fba2438cac9cdf301ead74f5ab1"
+    },
+    {
+      "path": "textures/ceilings/ceiling_timber.png",
+      "kind": "texture.ceiling",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Dark timber planks with grain, knots, iron nails and a cross beam.",
+      "bytes": 1661,
+      "sha256": "4858585f769547989474da3dd84daa47d7297e957031fb881dcc142fc26528b7"
+    },
+    {
+      "path": "textures/ceilings/ceiling_vault.png",
+      "kind": "texture.ceiling",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Coffered stone vault ceiling with recessed panels and central stone bosses.",
+      "bytes": 1701,
+      "sha256": "d5434aa94df78c2b783138f62b42ffb3ef79564e3811cfc0698beb45ef02c9e2"
+    },
+    {
+      "path": "textures/doors/door_exit.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Exit gate: double steel leaves, beacon ring window, hazard chevrons and green ready lamp.",
+      "bytes": 1674,
+      "sha256": "52f45386c747eb6b37d85ed38a918111686bab3ea43a1fb7c8941d2972e2e5d5"
+    },
+    {
+      "path": "textures/doors/door_iron.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Standard riveted iron door with recessed panels, ring handle, lock plate and amber status lamp.",
+      "bytes": 1711,
+      "sha256": "4966ebd0e439f6218e3d0371bf03e48ab5c5aa2bc7c25723c5e6630ed75aa475"
+    },
+    {
+      "path": "textures/doors/door_key_amber.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Amber-keyed door with diamond lock plate and amber slits (shape code: diamond).",
+      "bytes": 1833,
+      "sha256": "72e2a84bc2fbbab52226dddbd317a499b8dc0abf3ea98d0e6fc7c34c864216a6"
+    },
+    {
+      "path": "textures/doors/door_key_crimson.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Crimson-keyed door with chevron shield lock plate (shape code: shield/chevron).",
+      "bytes": 1825,
+      "sha256": "8a984a8ad085887dc1ae6783239a9d3f456cb903ba21ad24d80e7e6ba8883ab1"
+    },
+    {
+      "path": "textures/doors/door_key_verdigris.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Verdigris-keyed door with circular ring lock plate (shape code: ring).",
+      "bytes": 1824,
+      "sha256": "6419a0260a759327baf539673eef8646536e7968d76e3cb9cf6d08b23cdb44f1"
+    },
+    {
+      "path": "textures/doors/door_secret.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Hidden panel integrated into beacon brick with subtle seam, dust dither and tiny chevron sigil.",
+      "bytes": 2239,
+      "sha256": "da988d2f061553cd10e1363b41d0993866a8ae358178e95ed708e7931387a768"
+    },
+    {
+      "path": "textures/floors/floor_grate.png",
+      "kind": "texture.floor",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Steel floor grating with dark pit below and verdigris drips.",
+      "bytes": 1526,
+      "sha256": "456bd7995cf3e0a6e2d20198e336131429afb2917a1ddd294960476d0780bdd2"
+    },
+    {
+      "path": "textures/floors/floor_slate.png",
+      "kind": "texture.floor",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Dark slate flagstones with damp sheen and puddle dithers.",
+      "bytes": 2141,
+      "sha256": "9a4cd378b611b7778e22812fbc0534032259a857fd94fe001da606d73caf1d9a"
+    },
+    {
+      "path": "textures/floors/floor_steel_plate.png",
+      "kind": "texture.floor",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Riveted steel deck plates with raised diamond tread studs and rust wear.",
+      "bytes": 2104,
+      "sha256": "da49b4916d1f57bfdd69a4b4f6ce3fc77837ce996483539b0c6ee4a44bba5663"
+    },
+    {
+      "path": "textures/floors/floor_wet_stone.png",
+      "kind": "texture.floor",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Wet stone paving with reflective puddles and cool glints.",
+      "bytes": 2134,
+      "sha256": "8e0bb1dbe97aab7e5e2b80f2fa5e438476150bc11a18e94d8e88ad0d6bbe9aea"
+    },
+    {
+      "path": "textures/walls/wall_beacon_brick.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Chalk beacon-masonry brick wall; carved chevrons, damp streaks, lichen.",
+      "bytes": 2189,
+      "sha256": "18b12b8686ee4d1c09616d1847fbe120bcccc43019531b1012a5c510a69a29da"
+    },
+    {
+      "path": "textures/walls/wall_beacon_inset.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Carved stone niche with caged amber beacon lamp and chevron plaque.",
+      "bytes": 1870,
+      "sha256": "dd87c7a09f84026d6337ee556fca6784742f6222a28dd5f5f97f7ccde6aba773"
+    },
+    {
+      "path": "textures/walls/wall_moss_stone.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Weathered sea-wall fieldstone with heavy lichen and moss drape.",
+      "bytes": 2628,
+      "sha256": "0e250b5a57f5009cd629e2f1722dfc88fa447100bd25dd985b60b215d51d0d01"
+    },
+    {
+      "path": "textures/walls/wall_rust_plate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Riveted rusted iron bulkhead plates with patina and stamped centre recesses.",
+      "bytes": 1930,
+      "sha256": "012c3009fd230c0d32735bbfec366f993f18c4973fb09512c2ff26ff4aad157d"
+    },
+    {
+      "path": "textures/walls/wall_signal_panel.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Signal station control panel: gauge, indicator lamps, toggles, louvres, conduit.",
+      "bytes": 1732,
+      "sha256": "8b14e0e9c4e567413fbe342d91dbeb4d1f86ae67be1c4f8fd5e3011d976d43f6"
+    },
+    {
+      "path": "textures/walls/wall_slate_block.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Cold slate blocks with iron tie plates at seams and wet streaks.",
+      "bytes": 2243,
+      "sha256": "9e42ee2f101b967607f1901a1687a2bbc74bb4bee292aae7a35965b7cb980f1f"
+    },
+    {
+      "path": "textures/walls/wall_steel_grate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Steel ventilation grate with vertical bars, cross ties and dark interior.",
+      "bytes": 1434,
+      "sha256": "c94193369e136aa85538744c7b9ca9839a57f6effae24d196004630f03bef8b7"
+    },
+    {
+      "path": "textures/walls/wall_verdigris_tile.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Glazed verdigris ceramic tiles with grout, cracked tiles and glaze highlights.",
+      "bytes": 2242,
+      "sha256": "b58bb3c03790ba7fffe1ea69229b14166380438eb6d92db512192fbe47df7fff"
+    }
+  ]
+}

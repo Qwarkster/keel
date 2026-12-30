@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-label="Redoubt crosshair states">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ffc440"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#395063" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="100%" height="100%" fill="#0b0f14"/><text x="24" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#f2e8cc">CROSSHAIR STATES - 16x16 SPRITES</text><text x="24" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8ba0b3">Blit at (152, 76) =&gt; centre (160, 84), the playfield centre. Index 0 transparent; 1 px ink drop shadow (+1, +1).</text><line x1="24" y1="58" x2="856" y2="58" stroke="#395063" stroke-width="1"/>
+<rect x="28" y="74" width="160" height="250" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="38" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ffc440">NORMAL</text>
+<rect x="60" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="76" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="92" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="108" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="124" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="140" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="60" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="76" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="92" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="108" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="124" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="140" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="60" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="76" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="92" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="108" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="124" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="140" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="60" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="76" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="92" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="108" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="124" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="140" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="60" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="76" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="92" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="108" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="124" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="140" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="60" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="76" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="92" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="108" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="124" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="140" y="184" width="16" height="16" fill="#16232f"/>
+<image x="60" y="104" width="96" height="96" image-rendering="pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEUAAAD69uwICg4DBAby6Mz/xECocCDoSDiIICBYzIhoyOBIdLCUcLCAkKAYICzouFgHCxAMEhkRGSIWICobJzMkMj8sPEs0Rlc9UWNOYnRgdIZxhpeCl6icrry1xNDP2+QSEA4aFxQiHhorJiAzLSZCOjJQSD5eVkltY1V+dGSQhnSil4OzqJLGvKfZ0L3s5NIYDAgjEQsuFg45GxFEIBRSJxhhLhtwNh5+PSKOTCufXDSwazzAekXRk1/hrXjyxpIcEQQrGgY6IwhKLApZNQxsQg+AUBKTXRWmahi1eCDEhynTljLipDrsul/10YP/56gaBggoCgw3DhBGERRUFRhmGxx4IB+KJiKcLCasOC68QzXMTjzcWkTofWjzn4z/wrAGFRIKHxoOKSIRMysVPTMbSz8gWksmaFcsdmM7hnBKlnxYpolntpaEyaui3b+/8NQLEBYSGSAZIisgKzYnNEAyQE48TV1HWmxSZnpid4tyiJyDmKyTqb2rvs/D0uDb5/IMEAgSGAwYHw8fJhIlLhYvOho4Rh9CUyRMXyhabzBpgDl4kEKGoEqetWe3y4PP4KAYFA4jHhYuKB06MSRFOyxWSzloW0Z5a1OKe2Caim2qmnq5qojJuZXbza7t4cb/9d8DBw0FDBUIEhwKFyQMHCwPJDYSKz8VMkgYOlIhR2EqVHAzYn88b45VhqRtnbqGtNANCRYUDiAbEioiFzQpHD40JUo/LlZKN2JVQG5kTXxyWouBaJqQdainj76/qNTWwuoHBwcPDw4WFhYeHh0mJiQyMi8+PTpJSERVVE9jYlxxcGl/fXaNi4OenJOvrKLAvbIaDQkmFAwyGhA+IBRKJxdYMR1mPCJ0RiiCUC6QXjiea0KreEy5hlbMoHHguY3z06gEFA4GIhYILx4LPCcNSi8RWjgWakIaekweilUum2M+rHBOvn5ez4yI36uy78nc/+gLFBwTICoaKzgiNkYqQlQ2UWVCYHZOcIZaf5dtkqiApLqSt8ulyty/2uja6/P0+/+ogsaKAAAAAXRSTlMAQObYZgAAADFJREFUeNpjYCAWsLBgCDCRKsDAxIQkCTSRlRVCwwSYWFmZwDRUNVA9GKHoo647UAEAY/oAwzlk7MQAAAAASUVORK5CYII="/>
+<text x="38" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">4 ticks + amber dot</text>
+<text x="38" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">default aiming</text>
+<text x="38" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#58cc88">CREAM / AMBER</text>
+<text x="38" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">crosshair_normal_16x16.png</text>
+<text x="38" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">16x16 px, 4-6 colours</text>
+<rect x="210" y="74" width="160" height="250" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="220" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ffc440">FIRE</text>
+<rect x="242" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="258" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="274" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="290" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="306" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="322" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="242" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="258" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="274" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="290" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="306" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="322" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="242" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="258" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="274" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="290" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="306" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="322" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="242" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="258" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="274" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="290" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="306" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="322" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="242" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="258" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="274" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="290" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="306" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="322" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="242" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="258" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="274" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="290" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="306" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="322" y="184" width="16" height="16" fill="#16232f"/>
+<image x="242" y="104" width="96" height="96" image-rendering="pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEUAAAD69uwICg4DBAby6Mz/xECocCDoSDiIICBYzIhoyOBIdLCUcLCAkKAYICzouFgHCxAMEhkRGSIWICobJzMkMj8sPEs0Rlc9UWNOYnRgdIZxhpeCl6icrry1xNDP2+QSEA4aFxQiHhorJiAzLSZCOjJQSD5eVkltY1V+dGSQhnSil4OzqJLGvKfZ0L3s5NIYDAgjEQsuFg45GxFEIBRSJxhhLhtwNh5+PSKOTCufXDSwazzAekXRk1/hrXjyxpIcEQQrGgY6IwhKLApZNQxsQg+AUBKTXRWmahi1eCDEhynTljLipDrsul/10YP/56gaBggoCgw3DhBGERRUFRhmGxx4IB+KJiKcLCasOC68QzXMTjzcWkTofWjzn4z/wrAGFRIKHxoOKSIRMysVPTMbSz8gWksmaFcsdmM7hnBKlnxYpolntpaEyaui3b+/8NQLEBYSGSAZIisgKzYnNEAyQE48TV1HWmxSZnpid4tyiJyDmKyTqb2rvs/D0uDb5/IMEAgSGAwYHw8fJhIlLhYvOho4Rh9CUyRMXyhabzBpgDl4kEKGoEqetWe3y4PP4KAYFA4jHhYuKB06MSRFOyxWSzloW0Z5a1OKe2Caim2qmnq5qojJuZXbza7t4cb/9d8DBw0FDBUIEhwKFyQMHCwPJDYSKz8VMkgYOlIhR2EqVHAzYn88b45VhqRtnbqGtNANCRYUDiAbEioiFzQpHD40JUo/LlZKN2JVQG5kTXxyWouBaJqQdainj76/qNTWwuoHBwcPDw4WFhYeHh0mJiQyMi8+PTpJSERVVE9jYlxxcGl/fXaNi4OenJOvrKLAvbIaDQkmFAwyGhA+IBRKJxdYMR1mPCJ0RiiCUC6QXjiea0KreEy5hlbMoHHguY3z06gEFA4GIhYILx4LPCcNSi8RWjgWakIaekweilUum2M+rHBOvn5ez4yI36uy78nc/+gLFBwTICoaKzgiNkYqQlQ2UWVCYHZOcIZaf5dtkqiApLqSt8ulyty/2uja6/P0+/+ogsaKAAAAAXRSTlMAQObYZgAAAEJJREFUeNpjYMABWFgwBJjwCbBBBNgQIkBZJiYwhd18mA1QFohigguAWExMTFDNCBY6YIO4FMVasG4m4p0OsQFCAwBnGADJpziJ4AAAAABJRU5ErkJggg=="/>
+<text x="220" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">ticks pushed out</text>
+<text x="220" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">firing, 6 ticks</text>
+<text x="220" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#58cc88">CREAM / dim AMBER</text>
+<text x="220" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">crosshair_fire_16x16.png</text>
+<text x="220" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">16x16 px, 4-6 colours</text>
+<rect x="392" y="74" width="160" height="250" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="402" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ffc440">HIT</text>
+<rect x="424" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="440" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="456" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="472" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="488" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="504" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="424" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="440" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="456" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="472" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="488" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="504" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="424" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="440" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="456" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="472" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="488" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="504" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="424" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="440" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="456" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="472" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="488" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="504" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="424" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="440" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="456" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="472" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="488" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="504" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="424" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="440" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="456" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="472" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="488" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="504" y="184" width="16" height="16" fill="#16232f"/>
+<image x="424" y="104" width="96" height="96" image-rendering="pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEUAAAD69uwICg4DBAby6Mz/xECocCDoSDiIICBYzIhoyOBIdLCUcLCAkKAYICzouFgHCxAMEhkRGSIWICobJzMkMj8sPEs0Rlc9UWNOYnRgdIZxhpeCl6icrry1xNDP2+QSEA4aFxQiHhorJiAzLSZCOjJQSD5eVkltY1V+dGSQhnSil4OzqJLGvKfZ0L3s5NIYDAgjEQsuFg45GxFEIBRSJxhhLhtwNh5+PSKOTCufXDSwazzAekXRk1/hrXjyxpIcEQQrGgY6IwhKLApZNQxsQg+AUBKTXRWmahi1eCDEhynTljLipDrsul/10YP/56gaBggoCgw3DhBGERRUFRhmGxx4IB+KJiKcLCasOC68QzXMTjzcWkTofWjzn4z/wrAGFRIKHxoOKSIRMysVPTMbSz8gWksmaFcsdmM7hnBKlnxYpolntpaEyaui3b+/8NQLEBYSGSAZIisgKzYnNEAyQE48TV1HWmxSZnpid4tyiJyDmKyTqb2rvs/D0uDb5/IMEAgSGAwYHw8fJhIlLhYvOho4Rh9CUyRMXyhabzBpgDl4kEKGoEqetWe3y4PP4KAYFA4jHhYuKB06MSRFOyxWSzloW0Z5a1OKe2Caim2qmnq5qojJuZXbza7t4cb/9d8DBw0FDBUIEhwKFyQMHCwPJDYSKz8VMkgYOlIhR2EqVHAzYn88b45VhqRtnbqGtNANCRYUDiAbEioiFzQpHD40JUo/LlZKN2JVQG5kTXxyWouBaJqQdainj76/qNTWwuoHBwcPDw4WFhYeHh0mJiQyMi8+PTpJSERVVE9jYlxxcGl/fXaNi4OenJOvrKLAvbIaDQkmFAwyGhA+IBRKJxdYMR1mPCJ0RiiCUC6QXjiea0KreEy5hlbMoHHguY3z06gEFA4GIhYILx4LPCcNSi8RWjgWakIaekweilUum2M+rHBOvn5ez4yI36uy78nc/+gLFBwTICoaKzgiNkYqQlQ2UWVCYHZOcIZaf5dtkqiApLqSt8ulyty/2uja6/P0+/+ogsaKAAAAAXRSTlMAQObYZgAAAFJJREFUeNqNj8ENwDAIA+EEu3X/idrgQPqpVH8cWyRczP4qYo7XLpiApYqsUMpVZCdNweR4ZO7yLnCnXPOgK8vPo7VkMr12syAwGuyQvlDg45c3Et0CD/GFXq4AAAAASUVORK5CYII="/>
+<text x="402" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">ticks + X slashes</text>
+<text x="402" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">hit confirm, 8 ticks</text>
+<text x="402" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#58cc88">AMBER / WHITE</text>
+<text x="402" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">crosshair_hit_16x16.png</text>
+<text x="402" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">16x16 px, 4-6 colours</text>
+<rect x="574" y="74" width="160" height="250" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="584" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ffc440">USE</text>
+<rect x="606" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="622" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="638" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="654" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="670" y="104" width="16" height="16" fill="#16232f"/>
+<rect x="686" y="104" width="16" height="16" fill="#0f1821"/>
+<rect x="606" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="622" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="638" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="654" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="670" y="120" width="16" height="16" fill="#0f1821"/>
+<rect x="686" y="120" width="16" height="16" fill="#16232f"/>
+<rect x="606" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="622" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="638" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="654" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="670" y="136" width="16" height="16" fill="#16232f"/>
+<rect x="686" y="136" width="16" height="16" fill="#0f1821"/>
+<rect x="606" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="622" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="638" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="654" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="670" y="152" width="16" height="16" fill="#0f1821"/>
+<rect x="686" y="152" width="16" height="16" fill="#16232f"/>
+<rect x="606" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="622" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="638" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="654" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="670" y="168" width="16" height="16" fill="#16232f"/>
+<rect x="686" y="168" width="16" height="16" fill="#0f1821"/>
+<rect x="606" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="622" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="638" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="654" y="184" width="16" height="16" fill="#16232f"/>
+<rect x="670" y="184" width="16" height="16" fill="#0f1821"/>
+<rect x="686" y="184" width="16" height="16" fill="#16232f"/>
+<image x="606" y="104" width="96" height="96" image-rendering="pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEUAAAD69uwICg4DBAby6Mz/xECocCDoSDiIICBYzIhoyOBIdLCUcLCAkKAYICzouFgHCxAMEhkRGSIWICobJzMkMj8sPEs0Rlc9UWNOYnRgdIZxhpeCl6icrry1xNDP2+QSEA4aFxQiHhorJiAzLSZCOjJQSD5eVkltY1V+dGSQhnSil4OzqJLGvKfZ0L3s5NIYDAgjEQsuFg45GxFEIBRSJxhhLhtwNh5+PSKOTCufXDSwazzAekXRk1/hrXjyxpIcEQQrGgY6IwhKLApZNQxsQg+AUBKTXRWmahi1eCDEhynTljLipDrsul/10YP/56gaBggoCgw3DhBGERRUFRhmGxx4IB+KJiKcLCasOC68QzXMTjzcWkTofWjzn4z/wrAGFRIKHxoOKSIRMysVPTMbSz8gWksmaFcsdmM7hnBKlnxYpolntpaEyaui3b+/8NQLEBYSGSAZIisgKzYnNEAyQE48TV1HWmxSZnpid4tyiJyDmKyTqb2rvs/D0uDb5/IMEAgSGAwYHw8fJhIlLhYvOho4Rh9CUyRMXyhabzBpgDl4kEKGoEqetWe3y4PP4KAYFA4jHhYuKB06MSRFOyxWSzloW0Z5a1OKe2Caim2qmnq5qojJuZXbza7t4cb/9d8DBw0FDBUIEhwKFyQMHCwPJDYSKz8VMkgYOlIhR2EqVHAzYn88b45VhqRtnbqGtNANCRYUDiAbEioiFzQpHD40JUo/LlZKN2JVQG5kTXxyWouBaJqQdainj76/qNTWwuoHBwcPDw4WFhYeHh0mJiQyMi8+PTpJSERVVE9jYlxxcGl/fXaNi4OenJOvrKLAvbIaDQkmFAwyGhA+IBRKJxdYMR1mPCJ0RiiCUC6QXjiea0KreEy5hlbMoHHguY3z06gEFA4GIhYILx4LPCcNSi8RWjgWakIaekweilUum2M+rHBOvn5ez4yI36uy78nc/+gLFBwTICoaKzgiNkYqQlQ2UWVCYHZOcIZaf5dtkqiApLqSt8ulyty/2uja6/P0+/+ogsaKAAAAAXRSTlMAQObYZgAAAFFJREFUeNpljlEOwCAIQ5sGPjiZ97/RYhEHW2PwUYMU+Ml9TXSSZQiXWjMU4hgsTKXRxfFqiNB1DUbQ3rG9TWeMff5sWzKvjBF9lx5d6tFR+AC8IQNHosCHGgAAAABJRU5ErkJggg=="/>
+<text x="584" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">ticks + brackets</text>
+<text x="584" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">aiming at usable</text>
+<text x="584" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#58cc88">AMBER / GREEN</text>
+<text x="584" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">crosshair_use_16x16.png</text>
+<text x="584" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">16x16 px, 4-6 colours</text>
+<rect x="28" y="336" width="706" height="32" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="38" y="356" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">PRIORITY: hit &gt; use &gt; fire &gt; normal. Hidden while paused or dead. Each state changes shape and colour, never colour alone.</text>
+</svg>

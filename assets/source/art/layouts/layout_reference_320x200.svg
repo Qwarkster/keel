@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 580" width="880" height="580" role="img" aria-label="Redoubt 320x200 reference screen layout">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ffc440"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#395063" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="100%" height="100%" fill="#0b0f14"/><text x="24" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#f2e8cc">REDOUBT - 320x200 REFERENCE LAYOUT</text><text x="24" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8ba0b3">Logical pixels at 320x200 (16:10), nearest-neighbour scaled. All coordinates are source pixels, origin top-left.</text><line x1="24" y1="58" x2="856" y2="58" stroke="#395063" stroke-width="1"/>
+<rect x="80" y="78" width="640" height="400" fill="#0c1c2c" stroke="#ffc440" stroke-width="2"/>
+<rect x="80" y="78" width="640" height="336" fill="#0c1c2c"/>
+<rect x="88" y="414" width="624" height="56" fill="#182635" stroke="#395063" stroke-width="1"/>
+<rect x="96" y="94" width="608" height="368" fill="none" stroke="#8ba0b3" stroke-width="1" stroke-dasharray="6 5"/>
+<rect x="100" y="94" width="596" height="16" fill="none" stroke="#58cc88" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="88" y="94" width="4" height="16" fill="#ffc440"/>
+<rect x="384" y="230" width="32" height="32" fill="none" stroke="#68c8e0" stroke-width="1"/>
+<line x1="372" y1="246" x2="428" y2="246" stroke="#68c8e0" stroke-width="1"/>
+<line x1="400" y1="218" x2="400" y2="274" stroke="#68c8e0" stroke-width="1"/>
+<text x="422" y="226" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#68c8e0">crosshair centre (160, 84)</text>
+<text x="422" y="239" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">16x16 sprite at (152, 76)</text>
+<rect x="336" y="286" width="128" height="128" fill="none" stroke="#a87020" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="342" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#ffc440">weapon frame 64x64 @ (128, 104)</text>
+<text x="342" y="316" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">bottom-centre anchor (160, 168)</text>
+<text x="104" y="90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">message line: marker x4-5 y8-15, text x10 y8, max 36 chars</text>
+<text x="732" y="114" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f2e8cc">PLAYFIELD</text>
+<text x="732" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">x 0-319</text>
+<text x="732" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">y 0-167</text>
+<text x="732" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">320 x 168</text>
+<text x="732" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f2e8cc">STATUS BAR</text>
+<text x="732" y="456" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">y 168-199</text>
+<text x="732" y="470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">320 x 32</text>
+<line x1="80" y1="62" x2="720" y2="62" stroke="#ffc440" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="400" y="56" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#ffc440">320 px</text>
+<line x1="56" y1="78" x2="56" y2="478" stroke="#ffc440" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="48" y="278" text-anchor="middle" transform="rotate(-90 48 278)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#ffc440">200 px</text>
+<line x1="72" y1="78" x2="72" y2="414" stroke="#8ba0b3" stroke-width="1"/>
+<text x="66" y="246" text-anchor="middle" transform="rotate(-90 66 246)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">168</text>
+<line x1="72" y1="414" x2="72" y2="478" stroke="#8ba0b3" stroke-width="1"/>
+<text x="66" y="446" text-anchor="middle" transform="rotate(-90 66 446)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">32</text>
+<rect x="24" y="484" width="832" height="82" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="34" y="502" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">SCREEN</text>
+<text x="112" y="502" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">320x200 indexed framebuffer; 16:10; nearest-neighbour upscale (image-rendering: pixelated).</text>
+<text x="34" y="519" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">MARGIN</text>
+<text x="112" y="519" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">8 px safe area (x 8-311, y 8-191). HUD is the bottom 32 px; playfield is y 0-167.</text>
+<text x="34" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">FONT</text>
+<text x="112" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">font_ui_8x8.png: 8x8 cell, ink 5x7 (+row 7 descenders), 40 columns; HUD digits 2x = 16x16 cells.</text>
+<text x="34" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">LAYERING</text>
+<text x="112" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">playfield &gt; billboards &gt; weapon &gt; crosshair &gt; messages &gt; status bar; overlay dim = 50% checker.</text>
+</svg>
