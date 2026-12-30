@@ -273,11 +273,50 @@ fn print_runtime_fault(err: &keel_script::RuntimeError) {
     eprintln!("{}", err.format());
 }
 
+fn print_trace(sim: &Sim, tick: u32, with_ents: bool) {
+    println!(
+        "trace {tick} level={} screen={} x={:.3} y={:.3} yaw={:.2} pitch={:.2} hp={} ammo={} weapon={} score={} msg={:?}",
+        sim.level_id(),
+        sim.hud_screen(),
+        sim.player_x(),
+        sim.player_y(),
+        sim.player_yaw(),
+        sim.player_pitch(),
+        sim.player_health(),
+        sim.player_ammo(),
+        sim.player_weapon(),
+        sim.player_score(),
+        sim.hud_message(),
+    );
+    if with_ents {
+        let parts: Vec<String> = sim
+            .entities_snapshot()
+            .into_iter()
+            .filter(|(id, hp, _, _, _)| {
+                id.contains("sentinel")
+                    || id.contains("hound")
+                    || id.contains("exit")
+                    || id.contains("key")
+                    || id.contains("core")
+                    || id.contains("weapon")
+                    || id.contains("door")
+                    || *hp <= 0
+            })
+            .map(|(id, hp, x, y, frame)| format!("{id}:{hp}@{x:.2},{y:.2}#{frame}"))
+            .collect();
+        if !parts.is_empty() {
+            println!("ents {}", parts.join(" "));
+        }
+    }
+}
+
 fn cmd_run(args: &[String]) -> i32 {
     let mut pack_path: Option<String> = None;
     let mut replay_path: Option<String> = None;
     let mut hash_ticks_spec: Option<String> = None;
     let mut events = false;
+    let mut trace = false;
+    let mut trace_ents = false;
     let mut ppm_specs: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -304,6 +343,8 @@ fn cmd_run(args: &[String]) -> i32 {
                 hash_ticks_spec = Some(args[i].clone());
             }
             "--events" => events = true,
+            "--trace" => trace = true,
+            "--trace-ents" => trace_ents = true,
             "--ppm" => {
                 i += 1;
                 if i >= args.len() {
@@ -365,6 +406,9 @@ fn cmd_run(args: &[String]) -> i32 {
             println!("{}", format_event(ev));
         }
     }
+    if trace {
+        print_trace(&sim, 0, trace_ents);
+    }
     if hash_set.contains(&0) {
         println!(
             "tick 0 state {:016x} frame {:016x}",
@@ -394,6 +438,9 @@ fn cmd_run(args: &[String]) -> i32 {
             for ev in &tick_events {
                 println!("{}", format_event(ev));
             }
+        }
+        if trace {
+            print_trace(&sim, t, trace_ents);
         }
         if hash_set.contains(&t) {
             println!(

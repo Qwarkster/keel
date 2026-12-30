@@ -1,0 +1,58 @@
+kiln-golden 1
+pack_sha256 9c74e67e40b6a8d7f9d92e38bcee564c89ff0277fe7107d9085a3dc29bd83a0c
+replay_sha256 e3962fdb795c88a196f9d2b793083e055178f54fbe44f3620fd232689099b7b5
+seed 1337
+ticks 1860
+tick 0 state 9945a4ca33924beb frame 2b3a07606a61b7e3
+tick 60 state 5a497746d88d83e4 frame 17cdda8b4ef7d104
+tick 113 state 1c44e986e2bf7be9 frame a9e0d95f1a064e42
+tick 114 state 15caaa44197fab9c frame 917b8216acbc3e55
+tick 120 state d59822a930eee72a frame 8b5e0df1a62045a4
+tick 145 state de81fa2a7477c72f frame df0493704b0dc680
+tick 160 state 32b99216639b955c frame eec57d9ee8028948
+tick 180 state d059a93e2d01d514 frame c6257d0b16c56d2c
+tick 236 state 6b360a1d3dcf39ec frame f1b1b5038a3cc436
+tick 240 state 364f9d2b18bcd349 frame ecc21b3ce6736ad1
+tick 300 state 375b9007facdd38e frame 66d00f9834d9e27b
+tick 320 state 37b27fb97250f76b frame ac2cd8914fff85a8
+tick 360 state b64dabcdcaf9ec91 frame d5ee7fd3b3485468
+tick 420 state d912ed41f65d8da5 frame 748df6f657ba9dce
+tick 480 state 803061b4417a6c69 frame 61fa85855eebec7d
+tick 540 state 5cb39c2d8110c76d frame 199c5f4c4ab0b7c3
+tick 600 state 300978cf83647659 frame 14ae64421fa6a74c
+tick 601 state 999114b7fa93773d frame 14ae64421fa6a74c
+tick 660 state b16801d3c9e22099 frame 25f1d09bd2ee8c2e
+tick 720 state 0c2b078afaa4771b frame 6445b8471d4eb130
+tick 780 state f2b14f38dca1e3e0 frame 5cd4110368c4f862
+tick 840 state 4f9ac08cfa261325 frame c6ea571a97ed9d76
+tick 900 state ea10c99f873831ea frame a0dae5f819474b96
+tick 960 state 1df83b5d9d574675 frame 2e0b6d1f274a0605
+tick 1012 state 4aca13ef9e939cde frame 70e83c3461eca224
+tick 1020 state 2505351f6f93468a frame cc636911d4f237dc
+tick 1080 state c6591b80f5601cf8 frame dcf62b298072323a
+tick 1137 state acd68196fc6dcce7 frame 1ae0b811e9534d08
+tick 1140 state e917ffbf7ccfe126 frame 29cdceeca54f23f0
+tick 1200 state 9ba2a0225f3dc541 frame e844ff9274583e13
+tick 1201 state c9537c8280056fe9 frame 4807ea6dd91e8ba5
+tick 1260 state 3a77052846262077 frame 804573ab890273e9
+tick 1316 state cfba985b0f27b974 frame ccf2e371fdee6e61
+tick 1320 state cbc623df930be0a8 frame 51f0519640b56a4b
+tick 1335 state 3b1c73fa56e95da7 frame 18f35fbad1143f24
+tick 1380 state d49fe087417f8be5 frame 99d83ff20740f358
+tick 1440 state 8be7d2f020a85bb5 frame c9d4517375b2ee50
+tick 1480 state 093cc974fe055fb3 frame 9cf280ee9952b642
+tick 1500 state 3a9bdf573949ca1c frame 6b659f402924ceeb
+tick 1560 state 62b33ca55a2034a5 frame 2889d7788e04d6f3
+tick 1604 state 72221978a2e2b434 frame 2ab737efbc9708cc
+tick 1620 state f01ff74d7748ec6d frame c877f6aeff35c84d
+tick 1680 state 8d4ca63c2394a316 frame a70e622f1c1e3c68
+tick 1702 state f863dfd192d5487e frame e4a07b7c58eb0f9c
+tick 1740 state 1d2d02b7bdaa8fe5 frame 583fcd19d9737719
+tick 1800 state 745bd33d56a42f6f frame 41895273cd491a9c
+tick 1803 state 59eb1b56fe45fc97 frame 5bf34283f9fa26a8
+tick 1805 state 2befb124e4a8895b frame 5bf34283f9fa26a8
+tick 1817 state f147fe9f78ffcf73 frame 2b3a07606a61b7e3
+tick 1831 state 70b8f5859f6aa7f1 frame 869452374edd4ff0
+tick 1844 state 626f03721c8ba775 frame a3cb3acdb2e86c48
+tick 1855 state 11ac92e8d2a1867d frame 2b3a07606a61b7e3
+tick 1860 state 94356624c026a121 frame 2b3a07606a61b7e3

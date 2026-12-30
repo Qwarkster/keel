@@ -14,6 +14,9 @@ pub mod host;
 pub mod render;
 pub mod state;
 
+#[cfg(test)]
+mod tests;
+
 use render::is_printable_ascii;
 
 pub const FNV_OFFSET: u64 = 0xCBF2_9CE4_8422_2325;
@@ -269,6 +272,10 @@ pub struct Sim {
     pub(crate) fb: Framebuffer,
     pub(crate) state_hash: u64,
     pub(crate) frame_hash: u64,
+    // Render-only feedback timers (not part of the version 1 state hash).
+    pub(crate) fire_fx_ticks: u16,
+    pub(crate) hit_fx_ticks: u16,
+    pub(crate) aim_use: bool,
 }
 
 struct Callback {
@@ -328,6 +335,9 @@ impl Sim {
             fb: Framebuffer::new(VIEW_WIDTH, VIEW_HEIGHT),
             state_hash: 0,
             frame_hash: 0,
+            fire_fx_ticks: 0,
+            hit_fx_ticks: 0,
+            aim_use: false,
         };
         let fuel = sim.pkg.manifest.script_fuel as u64;
         let mut vm = sim.vm.take().expect("vm");
@@ -401,14 +411,43 @@ impl Sim {
     pub fn player_health(&self) -> i32 {
         self.player.health
     }
-    pub fn hud_screen(&self) -> &str {
-        &self.hud.screen
+    pub fn player_ammo(&self) -> i32 {
+        self.player.ammo
+    }
+    pub fn player_weapon(&self) -> i32 {
+        self.player.weapon
+    }
+    pub fn player_score(&self) -> i32 {
+        self.player.score
+    }
+    pub fn player_pitch(&self) -> f32 {
+        self.player.pitch
+    }
+    pub fn player_keys(&self) -> Vec<String> {
+        self.player.keys.iter().cloned().collect()
     }
     pub fn hud_message(&self) -> &str {
         &self.hud.message
     }
     pub fn hud_message_ticks(&self) -> u16 {
         self.hud.message_ticks
+    }
+    pub fn hud_prompt(&self) -> &str {
+        &self.hud.prompt
+    }
+    pub fn hud_flash_ticks(&self) -> u16 {
+        self.hud.flash_ticks
+    }
+    pub fn hud_screen(&self) -> &str {
+        &self.hud.screen
+    }
+    pub fn crosshair_state(&self) -> &'static str {
+        render::crosshair_state(self.hit_fx_ticks, self.aim_use, self.fire_fx_ticks)
+    }
+    /// Raw WAV bytes for a sound bank id, when present in the loaded pack.
+    pub fn sound_file_bytes(&self, id: &str) -> Option<&[u8]> {
+        let sound = self.pkg.sound(id)?;
+        self.pkg.files.get(&sound.path).map(Vec::as_slice)
     }
     pub fn audio_trace(&self) -> u64 {
         self.audio_trace
@@ -438,6 +477,20 @@ impl Sim {
             }
         }
         None
+    }
+
+    /// Snapshot of unremoved entity-kind records: id, hp, x, y, frame.
+    pub fn entities_snapshot(&self) -> Vec<(String, i32, f32, f32, u16)> {
+        self.level
+            .records
+            .iter()
+            .filter_map(|rec| match rec {
+                RuntimeRecord::Entity(e) if !e.removed => {
+                    Some((e.id.clone(), e.hp, e.x, e.y, e.frame))
+                }
+                _ => None,
+            })
+            .collect()
     }
 
     pub fn entity_hp(&self, id: &str) -> Option<i32> {
@@ -560,6 +613,12 @@ impl Sim {
         self.tick_audio_count = 0;
         self.message_updated = false;
         self.flash_updated = false;
+        if self.fire_fx_ticks > 0 {
+            self.fire_fx_ticks -= 1;
+        }
+        if self.hit_fx_ticks > 0 {
+            self.hit_fx_ticks -= 1;
+        }
 
         // 1. Input snapshot -> action held/pressed.
         self.held_actions.clear();
@@ -575,9 +634,14 @@ impl Sim {
 
         // 2. Player look and movement.
         self.apply_player_control();
+        self.aim_use = self.hud.screen == "play" && self.aim_target().is_some();
 
         // 3. Event collection.
-        let use_target = self.select_use_target();
+        let use_target = if self.pressed_actions.contains("use") {
+            self.aim_target()
+        } else {
+            None
+        };
         let callbacks = self.collect_callbacks();
 
         // 4. Script execution with one shared fuel budget.
@@ -639,6 +703,10 @@ impl Sim {
             &self.player,
             &self.hud,
             &mut self.fb,
+            self.tick,
+            self.fire_fx_ticks,
+            self.hit_fx_ticks,
+            self.aim_use,
         );
         self.frame_hash = fnv1a64(self.fb.pixels());
         self.state_hash = self.compute_state_hash_with(vm);
@@ -656,6 +724,9 @@ impl Sim {
         self.player.yaw = normalize_deg(spawn.2.yaw_degrees());
         self.player.pitch = 0.0;
         self.pending_level = None;
+        self.fire_fx_ticks = 0;
+        self.hit_fx_ticks = 0;
+        self.aim_use = false;
     }
 
     fn apply_player_control(&mut self) {
@@ -691,10 +762,7 @@ impl Sim {
         self.player.y = ny;
     }
 
-    fn select_use_target(&self) -> Option<String> {
-        if !self.pressed_actions.contains("use") {
-            return None;
-        }
+    fn aim_target(&self) -> Option<String> {
         let (dir_x, dir_y) = player_dir(self.player.yaw);
         let px = self.player.x;
         let py = self.player.y;
@@ -812,6 +880,10 @@ impl Sim {
             &self.player,
             &self.hud,
             &mut self.fb,
+            self.tick,
+            self.fire_fx_ticks,
+            self.hit_fx_ticks,
+            self.aim_use,
         );
         self.frame_hash = fnv1a64(self.fb.pixels());
         self.state_hash = self.compute_state_hash();
@@ -1245,7 +1317,7 @@ pub(crate) fn circle_overlaps_rect(
 pub(crate) fn valid_hud_screen(name: &str) -> bool {
     matches!(
         name,
-        "play" | "title" | "controls" | "credits" | "pause" | "death" | "win"
+        "play" | "title" | "controls" | "volume" | "credits" | "pause" | "death" | "win"
     )
 }
 

@@ -267,6 +267,9 @@ impl Host for Sim {
                 let new_hp = self.player.health.saturating_sub(amount).max(0);
                 let died = new_hp == 0;
                 self.player.health = new_hp;
+                if self.hud.flash_ticks < 8 {
+                    self.hud.flash_ticks = 8;
+                }
                 Ok(Value::Bool(died))
             }
             PlayerAlive => Ok(Value::Bool(self.player.health > 0)),
@@ -290,6 +293,9 @@ impl Host for Sim {
                 }
                 if self.player.ammo >= n {
                     self.player.ammo -= n;
+                    if n > 0 {
+                        self.fire_fx_ticks = 6;
+                    }
                     Ok(Value::Bool(true))
                 } else {
                     Ok(Value::Bool(false))
@@ -480,6 +486,9 @@ impl Host for Sim {
                     af(args, 3),
                     af(args, 4),
                 )?;
+                if handle != 0 {
+                    self.hit_fx_ticks = 8;
+                }
                 Ok(Value::Int(handle))
             }
             LevelLineOfSight => Ok(Value::Bool(self.line_of_sight(

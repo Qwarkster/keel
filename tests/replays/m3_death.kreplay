@@ -1,0 +1,44 @@
+kiln-replay 1
+; Redoubt lose/retry flow: locked door feedback, key+door, enemies attack until VIT 0 -> death screen -> retry -> pause -> quit to title.
+pack_sha256 = 9c74e67e40b6a8d7f9d92e38bcee564c89ff0277fe7107d9085a3dc29bd83a0c
+seed = 1337
+ticks = 969
+at 3 key Enter down
+at 4 key Enter up
+at 5 key KeyW down
+at 67 key KeyW up
+at 68 delta 357 0
+at 69 key KeyW down
+at 107 key KeyW up
+at 108 delta -357 0
+at 109 key KeyE down
+at 110 key KeyE up
+at 116 delta -711 0
+at 117 key KeyW down
+at 130 key KeyW up
+at 131 delta 355 0
+at 132 key KeyW down
+at 157 key KeyW up
+at 158 delta 356 0
+at 159 key KeyW down
+at 171 key KeyW up
+at 172 delta 355 0
+at 173 key KeyW down
+at 198 key KeyW up
+at 199 delta -355 0
+at 200 key KeyE down
+at 201 key KeyE up
+at 202 key KeyW down
+at 232 key KeyW up
+at 933 key Enter down
+at 934 key Enter up
+at 945 key Escape down
+at 946 key Escape up
+at 952 key ArrowDown down
+at 953 key ArrowDown up
+at 954 key ArrowDown down
+at 955 key ArrowDown up
+at 956 key ArrowDown down
+at 957 key ArrowDown up
+at 958 key Enter down
+at 959 key Enter up

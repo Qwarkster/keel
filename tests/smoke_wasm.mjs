@@ -35,6 +35,8 @@ const REQUIRED_FUNCTIONS = [
   "keel_audio_drain",
   "keel_hud_screen_ptr",
   "keel_hud_screen_len",
+  "keel_sound_file_ptr",
+  "keel_sound_file_len",
 ];
 
 const HUD_SCREENS = new Set(["play", "title", "controls", "credits", "pause", "death", "win"]);
@@ -183,8 +185,9 @@ async function loadInstance(wasmBytes, packBytes) {
   const initAudio = drainAudio(wasm, drainPtr);
   const initState = hex64(wasm.keel_state_hash());
   const initFrame = hex64(wasm.keel_frame_hash());
+  const initFrameBits = BigInt.asUintN(64, BigInt(wasm.keel_frame_hash()));
   const initFb = new Uint8Array(wasm.memory.buffer, fbPtr, 64000).slice();
-  return { wasm, keyPtr, drainPtr, initAudio, initState, initFrame, initFb };
+  return { wasm, keyPtr, drainPtr, initAudio, initState, initFrame, initFrameBits, initFb };
 }
 
 function applyEvents(wasm, keyPtr, events) {
@@ -214,11 +217,25 @@ async function runPlayback(wasmBytes, packBytes, replay) {
     }
     byTick.get(ev.at).push(ev);
   }
+  let frameChanged = false;
+  let fbChanged = false;
   for (let t = 1; t <= replay.ticks; t += 1) {
     applyEvents(wasm, keyPtr, byTick.get(t) || []);
     const rc = wasm.keel_step();
     expect(rc === 0, `keel_step failed at tick ${t}: ${readError(wasm)}`);
     expect(wasm.keel_tick() === t, `keel_tick mismatch at tick ${t}`);
+    if (BigInt.asUintN(64, BigInt(wasm.keel_frame_hash())) !== loaded.initFrameBits) {
+      frameChanged = true;
+    }
+    if (!fbChanged) {
+      const curFb = new Uint8Array(wasm.memory.buffer, wasm.keel_framebuffer(), 64000);
+      for (let i = 0; i < curFb.length; i += 1) {
+        if (curFb[i] !== loaded.initFb[i]) {
+          fbChanged = true;
+          break;
+        }
+      }
+    }
     allEvents.push(...drainAudio(wasm, drainPtr));
   }
   const state = hex64(wasm.keel_state_hash());
@@ -228,7 +245,7 @@ async function runPlayback(wasmBytes, packBytes, replay) {
   const fb = new Uint8Array(wasm.memory.buffer, fbPtr, 64000).slice();
   const pal = new Uint8Array(wasm.memory.buffer, palPtr, 768).slice();
   return {
-    state, frame, events: allEvents, fb, pal,
+    state, frame, events: allEvents, fb, pal, wasm, keyPtr, frameChanged, fbChanged,
     initState: loaded.initState, initFrame: loaded.initFrame, initFb: loaded.initFb,
   };
 }
@@ -268,28 +285,31 @@ async function main() {
     }
   }
   expect(first.pal.length === 768 && first.pal.some((v) => v !== 0), "palette is empty");
-  expect(first.events.length > 0, "expected at least one audio event from the scripted sample");
-  expect(
-    first.events.some((e) => e.tick === 0 && e.kind === 2 && e.name === "music_loop"),
-    "expected tick-0 music event from on_start",
-  );
-  for (const required of ["pickup_key", "door_open", "alert", "enemy_die", "exit"]) {
+  expect(first.events.length > 0, "expected at least one audio event from the scripted replay");
+  // Every play/music event must resolve to a canonical WAV file in the pack.
+  const soundEvent = first.events.find((e) => e.kind !== 3 && e.name.length > 0);
+  expect(soundEvent !== undefined, "expected at least one play/music event");
+  {
+    const enc = new TextEncoder().encode(soundEvent.name);
+    new Uint8Array(first.wasm.memory.buffer, first.keyPtr, Math.min(enc.length, 32))
+      .set(enc.subarray(0, 32));
+    const ptr = first.wasm.keel_sound_file_ptr(first.keyPtr, enc.length);
+    const len = first.wasm.keel_sound_file_len();
+    expect(ptr !== 0 && len > 44, `sound file missing for ${soundEvent.name}`);
+    const wav = new Uint8Array(first.wasm.memory.buffer, ptr, len).slice();
+    expect(String.fromCharCode(...wav.subarray(0, 4)) === "RIFF", "sound file is not RIFF");
+    expect(String.fromCharCode(...wav.subarray(8, 12)) === "WAVE", "sound file is not WAVE");
+    const missing = new TextEncoder().encode("missing_sound_id");
+    new Uint8Array(first.wasm.memory.buffer, first.keyPtr, missing.length).set(missing);
     expect(
-      first.events.some((e) => e.kind === 1 && e.name === required),
-      `expected scripted sample audio event ${required}`,
+      first.wasm.keel_sound_file_ptr(first.keyPtr, missing.length) === 0,
+      "unknown sound id unexpectedly resolved",
     );
+    expect(first.wasm.keel_sound_file_len() === 0, "unknown sound id left stale bytes");
   }
-  expect(first.events.some((e) => e.kind === 3), "expected stop-music event on win");
   expect(first.state !== first.initState, "state hash did not change from tick 0");
-  expect(first.frame !== first.initFrame, "frame hash did not change from tick 0");
-  let fbChanged = false;
-  for (let i = 0; i < first.fb.length; i += 1) {
-    if (first.fb[i] !== first.initFb[i]) {
-      fbChanged = true;
-      break;
-    }
-  }
-  expect(fbChanged, "framebuffer did not change from tick 0");
+  expect(first.frameChanged, "frame hash did not change at any tick from tick 0");
+  expect(first.fbChanged, "framebuffer did not change at any tick from tick 0");
   if (expectState !== null) {
     expect(first.state === expectState, `state hash ${first.state} != expected ${expectState}`);
   }

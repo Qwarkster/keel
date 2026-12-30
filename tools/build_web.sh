@@ -2,8 +2,9 @@
 # Build the browser bundle for Keel into dist/.
 #
 # Compiles the keel-web cdylib for wasm32-unknown-unknown, stages the static web
-# shell next to dist/keel.wasm and builds the deterministic example game pack
-# dist/game.kpak. No wasm-bindgen, wasm-pack, clang or npm.
+# shell next to dist/keel.wasm and builds the deterministic game pack
+# dist/game.kpak (content/redoubt by default; override with KEEL_PACK_ROOT for
+# fixture packs). No wasm-bindgen, wasm-pack, clang or npm.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -21,7 +22,8 @@ mkdir -p dist
 cp -R web/. dist/
 cp target/wasm32-unknown-unknown/release/keel_web.wasm dist/keel.wasm
 
-cargo run -q -p keel-cli -- pack --root content/examples --out dist/game.kpak
+PACK_ROOT="${KEEL_PACK_ROOT:-content/redoubt}"
+cargo run -q -p keel-cli -- pack --root "$PACK_ROOT" --out dist/game.kpak
 
 echo "built dist/keel.wasm ($(wc -c < dist/keel.wasm) bytes)"
 echo "built dist/game.kpak ($(wc -c < dist/game.kpak) bytes)"

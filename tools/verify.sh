@@ -49,7 +49,7 @@ fi
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-echo "==> content validation and deterministic pack sha256"
+echo "==> content validation and deterministic pack sha256 (example pack)"
 cargo build -q -p keel-cli
 KILN=target/debug/keel-cli
 "$KILN" validate --root content/examples
@@ -62,6 +62,14 @@ find "$TMP/copy" -type f -exec touch -d '2030-01-01 00:00:00 UTC' {} +
 cmp "$TMP/a.kpak" "$TMP/c.kpak"
 PACK_SHA=$(sha256sum "$TMP/a.kpak" | awk '{print $1}')
 echo "pack sha256: $PACK_SHA (identical across repeated builds and mtime changes)"
+
+echo "==> redoubt loop fixture pack determinism (frozen M3 regression pack)"
+"$KILN" validate --root tests/fixtures/redoubt_loop
+"$KILN" pack --root tests/fixtures/redoubt_loop --out "$TMP/m3_a.kpak"
+"$KILN" pack --root tests/fixtures/redoubt_loop --out "$TMP/m3_b.kpak"
+cmp "$TMP/m3_a.kpak" "$TMP/m3_b.kpak"
+M3_SHA=$(sha256sum "$TMP/m3_a.kpak" | awk '{print $1}')
+echo "m3 fixture pack sha256: $M3_SHA"
 
 echo "==> invalid input error gate (line-numbered diagnostics, no pack output)"
 mkdir -p "$TMP/bad"
@@ -85,31 +93,72 @@ fi
 test ! -e "$TMP/bad.kpak"
 echo "invalid input gate: OK"
 
-echo "==> golden-state test (example replay: wall slide, key, door, trigger, entity, fire, exit, win)"
+echo "==> golden-state tests (example; M3 full Redoubt loop; M3 death/retry/quit)"
 "$KILN" test --golden tests/goldens/example.kgolden --pack "$TMP/a.kpak" --replay tests/replays/example.kreplay
+"$KILN" test --golden tests/goldens/m3_loop.kgolden --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_loop.kreplay
+"$KILN" test --golden tests/goldens/m3_death.kgolden --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_death.kreplay
 
-echo "==> web build (wasm32-unknown-unknown + deterministic game.kpak)"
+echo "==> web build (wasm32-unknown-unknown + deterministic Redoubt game.kpak)"
 if ! rustup target list --installed | grep -qx 'wasm32-unknown-unknown'; then
   echo "error: Rust target wasm32-unknown-unknown is not installed." >&2
   echo "       Install it with: rustup target add wasm32-unknown-unknown" >&2
   exit 1
 fi
+"$KILN" validate --root content/redoubt
+"$KILN" pack --root content/redoubt --out "$TMP/redoubt.kpak"
 ./tools/build_web.sh
-cmp "$TMP/a.kpak" dist/game.kpak
+cmp "$TMP/redoubt.kpak" dist/game.kpak
 
 echo "==> node wasm smoke + bench (<=16.6 ms) + native==wasm golden hashes"
-NATIVE_OUT=$("$KILN" run --pack dist/game.kpak --replay tests/replays/example.kreplay --hash-ticks 0,60,120,180,240,300,327)
+NATIVE_OUT=$("$KILN" run --pack "$TMP/a.kpak" --replay tests/replays/example.kreplay --hash-ticks 0,60,120,180,240,300,327)
 FINAL_STATE=$(printf '%s\n' "$NATIVE_OUT" | awk '/^tick 327 state / {print $4}')
 FINAL_FRAME=$(printf '%s\n' "$NATIVE_OUT" | awk '/^tick 327 state / {print $6}')
 test -n "$FINAL_STATE"
 test -n "$FINAL_FRAME"
 GOLDEN_LINE=$(grep '^tick 327 ' tests/goldens/example.kgolden)
 test "$GOLDEN_LINE" = "tick 327 state $FINAL_STATE frame $FINAL_FRAME"
-node tests/smoke_wasm.mjs dist/keel.wasm dist/game.kpak tests/replays/example.kreplay \
+node tests/smoke_wasm.mjs dist/keel.wasm "$TMP/a.kpak" tests/replays/example.kreplay \
   --expect-state "$FINAL_STATE" --expect-frame "$FINAL_FRAME"
-echo "native==wasm: state=$FINAL_STATE frame=$FINAL_FRAME"
+echo "native==wasm example: state=$FINAL_STATE frame=$FINAL_FRAME"
+
+M3_TICKS=$(awk '/^ticks = / {print $3}' tests/replays/m3_loop.kreplay)
+NATIVE_M3=$("$KILN" run --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_loop.kreplay --hash-ticks "0,$M3_TICKS")
+M3_STATE=$(printf '%s\n' "$NATIVE_M3" | awk -v t="$M3_TICKS" '$1=="tick" && $2==t {print $4}')
+M3_FRAME=$(printf '%s\n' "$NATIVE_M3" | awk -v t="$M3_TICKS" '$1=="tick" && $2==t {print $6}')
+test -n "$M3_STATE"
+test -n "$M3_FRAME"
+M3_GOLDEN_LINE=$(awk -v t="$M3_TICKS" '$1=="tick" && $2==t' tests/goldens/m3_loop.kgolden)
+test "$M3_GOLDEN_LINE" = "tick $M3_TICKS state $M3_STATE frame $M3_FRAME"
+node tests/smoke_wasm.mjs dist/keel.wasm "$TMP/m3_a.kpak" tests/replays/m3_loop.kreplay \
+  --expect-state "$M3_STATE" --expect-frame "$M3_FRAME"
+echo "native==wasm m3 loop: state=$M3_STATE frame=$M3_FRAME"
+
+# The current content/redoubt pack (the playable demo bundle) must also
+# initialize, step and match native in wasm; only its pack sha varies as
+# content lands, so generate a small smoke replay from its digest.
+REDOUBT_SHA=$(sha256sum dist/game.kpak | awk '{print $1}')
+cat > "$TMP/redoubt_smoke.kreplay" <<EOF
+kiln-replay 1
+pack_sha256 = $REDOUBT_SHA
+seed = 1337
+ticks = 90
+at 5 key Enter down
+at 6 key Enter up
+at 10 key KeyW down
+at 50 key KeyW up
+EOF
+NATIVE_RD=$("$KILN" run --pack dist/game.kpak --replay "$TMP/redoubt_smoke.kreplay" --hash-ticks 0,90)
+RD_STATE=$(printf '%s\n' "$NATIVE_RD" | awk '/^tick 90 state / {print $4}')
+RD_FRAME=$(printf '%s\n' "$NATIVE_RD" | awk '/^tick 90 state / {print $6}')
+test -n "$RD_STATE"
+test -n "$RD_FRAME"
+node tests/smoke_wasm.mjs dist/keel.wasm dist/game.kpak "$TMP/redoubt_smoke.kreplay" \
+  --expect-state "$RD_STATE" --expect-frame "$RD_FRAME"
+echo "native==wasm Redoubt pack: state=$RD_STATE frame=$RD_FRAME"
 
 echo "==> native bench (<=16.6 ms frame budget)"
+"$KILN" bench --pack "$TMP/a.kpak" --ticks 600
 "$KILN" bench --pack dist/game.kpak --ticks 600
+"$KILN" bench --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_loop.kreplay
 
 echo "verify.sh: OK"

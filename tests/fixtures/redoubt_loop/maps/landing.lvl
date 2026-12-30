@@ -1,0 +1,48 @@
+kiln-level 1
+; Redoubt level 1 - Landing. Original content, MIT OR Apache-2.0.
+[level]
+name = "Redoubt Landing"
+size = 16 13
+[legend]
+# = wall wall_beacon_brick
+S = wall wall_slate_block
+R = wall wall_rust_plate
+V = wall wall_verdigris_tile
+. = floor 18 162
+, = floor 116 164
+D = floor 20 161
+[grid]
+################
+#......#.......#
+#..S...#..S....#
+#..S...#..S....#
+#......D.......#
+#......#.......#
+#......#.......#
+RRRRRRRR.RRRRRRR
+#......#.......#
+#..V...D....V..#
+#......#.......#
+#......#.......#
+################
+[records]
+spawn p1 1.5 1.5 east
+key amber_key 5.5 2.5 key=amber sprite=item_key_amber script=on_pickup_key
+item medkit_1 2.5 5.5 sprite=item_medkit script=on_pickup_medkit
+item rivets_1 5.5 5.5 sprite=item_ammo_rivet script=on_pickup_ammo
+door cargo_door 7 4 texture=door_key_amber key=amber
+door archive_door 7 9 texture=door_key_verdigris key=verdigris
+enemy sentinel_1 12.5 2.5 sprite=sentinel hp=30 radius=0.3 solid=no script=on_enemy_hit
+enemy hound_1 9.5 5.5 sprite=hound hp=20 radius=0.3 solid=no script=on_enemy_hit
+item breacher_1 13.5 2.5 sprite=item_weapon_breacher script=on_pickup_weapon
+key verdigris_key 13.5 5.5 key=verdigris sprite=item_key_verdigris script=on_pickup_key
+item shells_1 9.5 2.5 sprite=item_ammo_shell script=on_pickup_ammo
+item treasure_coins_1 12.5 4.5 sprite=item_treasure_coins script=on_pickup_treasure
+trigger ambush_landing 9 3 5 3 script=on_trigger_ambush once=yes
+enemy hound_2 10.5 9.5 sprite=hound hp=20 radius=0.3 solid=no script=on_enemy_hit
+item treasure_seal_1 13.5 8.5 sprite=item_treasure_seal script=on_pickup_treasure
+item medkit_2 9.5 10.5 sprite=item_medkit script=on_pickup_medkit
+item rivets_2 12.5 10.5 sprite=item_ammo_rivet script=on_pickup_ammo
+exit exit_a 2.5 9.5 script=on_exit
+item stim_1 5.5 8.5 sprite=item_stim script=on_pickup_stim
+item treasure_coins_2 5.5 10.5 sprite=item_treasure_coins script=on_pickup_treasure
