@@ -1,4 +1,4 @@
-# Redoubt content pack (Keel Wave 3 final)
+# Redoubt content pack (Keel phase 1 final)
 
 This is the final Redoubt demo content pack as a version 1 Keel pack root
 (`game.kiln` lives here). It implements the plan §3.4/§4.1 Redoubt rules in
@@ -6,7 +6,10 @@ scripts/content (the engine crates contain no demo-specific rules) and maps
 the W1C source art plus the original procedural audio bank into pack assets.
 It is validated both by the committed Python 3 standard-library checker
 (`check.py`) against `docs/FORMATS.md` and `docs/SCRIPTING.md`, and by the
-engine's `kiln validate`, `kiln pack` and headless `kiln run`.
+engine's `kiln validate`, `kiln pack` and headless `kiln run`. Wave 4
+(2026-12-31) did not change the pack: `check.py` reports 0 errors and the
+deterministic pack is 64 entries, 1444448 bytes with SHA-256
+`02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0`.
 
 ## Validate and pack
 
@@ -24,7 +27,7 @@ cargo build -q -p keel-cli
 target/debug/keel-cli validate --root content/redoubt
 # validate OK: 2 levels, 14 textures, 19 sprites, 24 sounds, 1 scripts
 target/debug/keel-cli pack --root content/redoubt --out /tmp/redoubt.kpak
-# pack OK: 64 entries, 1444448 bytes, sha256=...   (deterministic)
+# pack OK: 64 entries, 1444448 bytes, sha256=02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0 (deterministic)
 ```
 
 `check.py` implements the v1 format and scripting contracts (manifest, palette,

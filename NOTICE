@@ -13,9 +13,10 @@ browser first-person game.
 
 ## Third-party components
 
-None at M0 bootstrap. The phase-1 plan is zero third-party Rust crates and no
-external runtime libraries; any component added later must be recorded here
-with its licence and source.
+None in phase 1. The implementation uses zero third-party Rust crates, no
+external runtime libraries, no npm/bundler and no third-party art, audio or
+fonts; the wasm module has no host imports. Any component added later must be
+recorded here with its licence and source.
 
 ## Original assets
 

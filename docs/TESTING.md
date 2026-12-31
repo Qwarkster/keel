@@ -51,18 +51,22 @@ are in `docs/SCRIPTING.md` §3 and §8.7, so no NaN or infinity enters state.
 - `./tools/build_web.sh` builds `dist/keel.wasm` (wasm32-unknown-unknown
   cdylib, no wasm-bindgen/wasm-pack/npm) and copies the static shell
   (`web/index.html`, `web/style.css`, `web/glue.js`) and the built pack into
-  `dist/`.
-- Distribution layout:
+  `dist/`. It fails with a nonzero exit if any of the five required files
+  below is missing or empty.
+- Distribution layout (all five files must be present and non-empty):
   - `dist/index.html`
   - `dist/style.css`
   - `dist/glue.js`
   - `dist/keel.wasm`
   - `dist/game.kpak`
 - The runtime reads only `dist/game.kpak`; no source content file is fetched
-  at runtime.
-- `python3 tools/serve.py [--port N]` serves `dist/` (or `web/` when present)
-  with `application/wasm` for `.wasm`; no npm, bundler, service worker or
-  GitHub Actions workflow exists.
+  at runtime. The bundle is offline: `dist/index.html`, `dist/style.css` and
+  `dist/glue.js` contain no `http(s)://` remote URLs, third-party fonts,
+  imports, trackers or network requests.
+- `python3 tools/serve.py [--dir dist] [--bind ADDR] [--port N]` serves
+  `dist/` when built (default) or `web/` otherwise, with `application/wasm`
+  for `.wasm`, `text/javascript` for `.js` and `application/octet-stream` for
+  `.kpak`; no npm, bundler, service worker or GitHub Actions workflow exists.
 
 ## 3. Deterministic tick pipeline
 
@@ -431,6 +435,12 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
 | `keel_error_len` | `() -> u32` | Byte length of current diagnostic (0 if none). |
 | `keel_hud_screen_ptr` | `() -> u32` | Pointer to the current HUD screen name UTF-8 bytes (`docs/SCRIPTING.md` §8.5); 0 before successful init. Valid until next mutating export. |
 | `keel_hud_screen_len` | `() -> u32` | Byte length of the current HUD screen name (0 before successful init). |
+| `keel_menu_sel` | `() -> i32` | Read-only value of the script global `menu_sel` (title menu selection); 0 before successful init or when the global is absent. Does not mutate simulation state, hashes or the audio queue. |
+| `keel_pause_sel` | `() -> i32` | Read-only value of the script global `pause_sel`; 0 before successful init or when absent. |
+| `keel_death_sel` | `() -> i32` | Read-only value of the script global `death_sel`; 0 before successful init or when absent. |
+| `keel_win_sel` | `() -> i32` | Read-only value of the script global `win_sel`; 0 before successful init or when absent. |
+| `keel_sound_file_ptr` | `(name_ptr: u32, name_len: u32) -> u32` | Resolve sound-bank id `name` (1..=32 UTF-8 bytes) to its canonical WAV bytes in the pack and copy them into a guest buffer; returns its pointer or 0 when the id is invalid or unknown. Valid until the next call to this export or a mutating export. |
+| `keel_sound_file_len` | `() -> u32` | Byte length of the buffer returned by `keel_sound_file_ptr` (0 when unresolved). |
 | `keel_input_key` | `(code_ptr: u32, code_len: u32, down: u32) -> i32` | Update persistent key state for a DOM key code token (same allowed set as `docs/FORMATS.md` §3.3); `down` 1/0. Marks a pressed edge when up->down. Returns 0 ok, 1 invalid argument. Calls before `keel_init` are stored but reset by `keel_init`. |
 | `keel_input_mouse` | `(button: u32, down: u32) -> i32` | Same for mouse button `1=left, 2=right, 3=middle`; returns 0 ok, 1 invalid argument. |
 | `keel_input_delta` | `(dx: i32, dy: i32) -> void` | Add to the next step's accumulated mouse delta (clamped per §4). Reset to 0 after each `keel_step`. |
@@ -442,10 +452,17 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
   `keel_input_key`/`keel_input_mouse` on DOM events, accumulates pointer-lock
   movement into `keel_input_delta`, calls `keel_step` from its fixed-step
   accumulator at 60 Hz, blits `keel_framebuffer` using `keel_palette`, and
-  drains audio events each tick. When the presentation shell
+  drains audio events each tick. For each drained play/music event it resolves
+  the sound id with `keel_sound_file_ptr`/`keel_sound_file_len` and decodes
+  the returned WAV bytes with WebAudio; missing/blocked/undecodable audio
+  degrades without throwing into the frame loop. When the presentation shell
   (`docs/HUD.md` §7.9) is present, glue mirrors `keel_hud_screen_*` into
   `#shell[data-state]` (`play` → `playing`, `pause` → `paused`, other engine
-  screens unchanged) and sets `loading`/`error` itself.
+  screens unchanged) and sets `loading`/`error` itself. Glue also requires the
+  four menu-selection exports and mirrors their values into
+  `.menu-row.is-selected` plus `aria-current="true"` (modulo the row count)
+  for the title/pause/death/win screens on state entry and after each step,
+  moving focus to the synced button (`docs/HUD.md` §7.9).
 - Error string format is the §11 diagnostic without host absolute paths; for
   wasm it is `pack-relative-path:line:col: CODE: message` (plus tick/stack for
   runtime faults).
@@ -465,9 +482,12 @@ Contract:
 1. Read the wasm and pack bytes from the given paths; compile and instantiate
    with `WebAssembly.instantiate(bytes, {})`. Assert instantiation succeeds
    without imports and that every export in §7.1 is present with the right
-   kind.
+   kind (including the four menu-selection exports and the two sound-file
+   exports).
 2. Allocate `pack_len` bytes with `keel_alloc`, write the pack bytes into
-   linear memory, call `keel_init`; assert return 0 and empty error string.
+   linear memory, call `keel_init`; assert return 0 and empty error string,
+   and assert the four menu-selection exports return non-negative integers
+   after init.
 3. Parse the replay (same grammar §4; the committed smoke replay lives under
    `tests/`) and for each tick 1..=ticks apply its
    events by calling `keel_input_key`/`keel_input_mouse`/`keel_input_delta`
@@ -481,11 +501,30 @@ Contract:
    and frame hashes. Also verify the returned framebuffer pointer points to
    64000 readable bytes and the palette pointer to 768 readable bytes, and
    that `keel_audio_drain` yields valid 44-byte records when events occur.
+   Every play/music event name fired by the replay must resolve through
+   `keel_sound_file_ptr`/`keel_sound_file_len` to a RIFF/WAVE buffer; an
+   unknown sound id must return pointer 0 and length 0.
 5. Verify an invalid/truncated pack: `keel_init` returns nonzero, the error
    string is readable and contains `E_PACK_`, and no trap occurs.
-6. Print one summary line `smoke OK: ticks=<N> state=<hex> frame=<hex>` and
-   exit 0; on any failure print `smoke FAIL: <reason>` to stderr and exit 1.
-   No browser APIs, timers, network or third-party modules may be used.
+6. Run a 600-frame full-step benchmark on a fresh instance, requiring average
+   and p95 frame time at or below 16.6 ms, and print `smoke bench: <frames>
+   frames avg=<ms>ms p95=<ms>ms max=<ms>ms` and `smoke memory: <bytes> bytes`
+   (after the `smoke wasm:` header line). Print one summary line `smoke OK:
+   ticks=<N> state=<hex> frame=<hex>` and exit 0; on any failure print `smoke
+   FAIL: <reason>` to stderr and exit 1. No browser APIs, timers, network or
+   third-party modules may be used.
+
+`tests/sound_bank.mjs` (also run by `./tools/verify.sh`) is the companion
+coverage check for both the example and Redoubt packs:
+
+```text
+node tests/sound_bank.mjs <dist/keel.wasm> <pack> <bank.ksnd> [script.ks ...]
+```
+
+It opens the wasm ABI, validates that every sound id declared in the bank
+resolves via `keel_sound_file_ptr`/`_len` to valid RIFF/WAVE bytes in the pack,
+and that every `audio.play`/`audio.music` id referenced by the given scripts
+is declared in the bank.
 
 The native `kiln run` for the same pack/replay must produce identical
 `state`/`frame` hashes; `tools/verify.sh` runs both and compares.
@@ -536,8 +575,17 @@ kiln test --golden <file.kgolden> --pack <file.kpak> --replay <file.kreplay>
 - Implements the §6.2 golden comparison; exits 0 with `golden OK: <n> checkpoints`
   on success, 1 with mismatch/diagnostic lines on failure.
 - `./tools/verify.sh` invokes `kiln test` for every committed golden case, plus
-  `kiln validate` on `content/examples/`, deterministic `kiln pack` twice, and
-  the Node wasm smoke with native/wasm hash equality.
+  `kiln validate` on `content/examples/` and `content/redoubt/`, deterministic
+  `kiln pack` twice (including mtime-independence), the Node wasm smoke with
+  native/wasm hash equality for the example, M3 loop and current Redoubt
+  pack, and `tests/sound_bank.mjs` for example and Redoubt sound banks. Before
+  the smoke it asserts the W4 packaging contract: the five `dist/` files are
+  non-empty, no `dist` HTML/CSS/JS contains an `http(s)://` remote URL, and
+  `tools/serve.py` maps `.wasm` to `application/wasm` and `.js` to
+  `text/javascript`. `node --check` covers `web/glue.js`, `tests/smoke_wasm.mjs`,
+  `tests/sound_bank.mjs` and `tests/browser_probe.mjs`; the browser probe is
+  manual evidence only (needs a host Chromium/playwright-core) and is not
+  launched by the offline gate.
 
 ### 8.4 Pack digest
 
@@ -644,8 +692,8 @@ surface and a test obligation:
 | Level format (versioned `.lvl`, tiles/doors/keys/exit/spawn/entities/items/enemies/triggers) | `FORMATS.md` §4 | `content/examples/maps/room1.lvl` + `room2.lvl` validate and run; level-change golden. |
 | Sprites/textures (256 palette, 64×64 walls/doors, 32–64 px sprite frames, billboards, LUT shading, original CC0) | `FORMATS.md` §2, §5; provenance in `content/examples/README.md` | `content/examples/art/palette.kpal`, `textures/*.ktex`, `sprites/*.ktex`; frame-hash golden; pack determinism. |
 | HUD/flow (title/menu/controls/credits/pause, status bar, crosshair, messages, damage flash, death/win) | `SCRIPTING.md` §8.5; `FORMATS.md` §7 font | Example script uses `hud.screen`/`message`/`flash`; golden state checks `hud_*` fields; renderer golden for play/status text and font glyphs. |
-| Sound (original synthesized SFX + looping music, volume/mute, WebAudio unlock) | `FORMATS.md` §6; `SCRIPTING.md` §8.4; `TESTING.md` §5.3, §7 | `content/examples/audio/bank.ksnd` + WAVs; example script emits play/music/stop; audio trace hash in golden; wasm `keel_audio_drain` smoke. |
-| Packaging/serving (`dist/` static bundle, `game.kpak`, local server, no npm/Actions) | `FORMATS.md` §8; `TESTING.md` §2, §7, §8 | `kiln validate`/`kiln pack` deterministic sha; Node wasm smoke on `dist/`; `tools/verify.sh` gate (no workflows). |
+| Sound (original synthesized SFX + looping music, volume/mute, WebAudio unlock) | `FORMATS.md` §6; `SCRIPTING.md` §8.4; `TESTING.md` §5.3, §7 | `content/examples/audio/bank.ksnd` + WAVs; example script emits play/music/stop; audio trace hash in golden; wasm `keel_audio_drain` smoke; `tests/sound_bank.mjs` WAV resolution for example + Redoubt banks/scripts. |
+| Packaging/serving (`dist/` static bundle, `game.kpak`, local server, no npm/Actions) | `FORMATS.md` §8; `TESTING.md` §2, §7, §8 | `kiln validate`/`kiln pack` deterministic sha; Node wasm smoke on `dist/`; non-empty five-file `dist`, offline no-remote-URL and serve MIME checks; `tools/verify.sh` gate (no workflows); fresh-clone offline serve evidence in W4C artifacts. |
 | Script-driven gameplay rules (weapons/hitscan, enemies, doors/keys/triggers, pickups, scoring, win/lose) | `SCRIPTING.md` §7–§8 | `content/examples/scripts/main.ks` exercises all hooks, door/key/trigger/pickup/entity/HUD/audio/level-change; VM sandbox/budget tests. |
 
 ## 13. Versioning

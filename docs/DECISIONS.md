@@ -100,6 +100,63 @@ plan's direction is unchanged and `docs/PLAN.md` remains the bootstrap copy.
    optional evidence only, never a build dependency or merge gate. Manual or
    human browser QA remains the visual/feel gate.
 
+## DR-002 — M3 exit performance decision and Wave 4 contract deltas (2026-12-31) — accepted
+
+**Source:** W4C task `msg_17986772988870c0814` from `pm` (2026-12-31, plan
+§4 M3/M4 and §5.5), following merged W4A PR #12 and W4B PR #13 on `main`
+`a720ee6`. This records the M3 exit re-evaluation required by DR-001.
+
+**Decision — performance and freeze.** DR-001's architecture freeze stands
+and the documented fallback (grid column/portal renderer, or bringing the
+WebGL2 spike forward) is **not invoked**. At M3 exit the full Redoubt loop
+native `kiln bench` (m3-loop replay, 2785 ticks) measured **avg 3.248 ms,
+p95 4.748 ms, max 6.445 ms** per 320x200 frame, and the wasm smoke p95 was
+**0.275–0.297 ms**. Both are comfortably below DR-001's ~10 ms re-evaluation
+trigger and the 16.6 ms frame budget. A Wave 4 fresh-clone re-check at
+`a720ee6` measured native m3-loop avg 3.428 ms, p95 5.080 ms, max 6.894 ms
+(and wasm smoke p95 0.290 ms in W4A PR #12), still inside budget with no
+fallback trigger. Any future fallback still requires a new dated DR entry.
+
+**Wave 4 contract and plan deltas recorded with DR-002.** `docs/PLAN.md`
+remains the bootstrap verbatim copy and its direction is unchanged:
+
+1. **Hosting (DR-001 §4 confirmed):** phase 1 continues to serve locally with
+   the stdlib `python3 tools/serve.py` static server (`--dir dist` default
+   when built, `--bind`/`--port` options). The five-file `dist/` bundle is
+   offline (no `http(s)://` remote URLs, fonts, imports or trackers). No
+   GitHub Pages, Actions exception, Tailscale Serve or Cloudflare deployment
+   is activated in Wave 4; optional LAN/public hosting remains as recorded in
+   DR-001 §4. Fresh-clone offline serve evidence is in
+   `agents/generalist/artifacts/keel-w4/`.
+2. **Wasm ABI v1 additive menu-selection exports:** `keel_menu_sel`,
+   `keel_pause_sel`, `keel_death_sel` and `keel_win_sel` (`() -> i32`) return
+   the read-only script globals `menu_sel`/`pause_sel`/`death_sel`/`win_sel`
+   (0 before successful init or when absent) with no state/hash/audio-queue
+   change. Glue requires them and mirrors the value into
+   `.menu-row.is-selected` + `aria-current="true"` (modulo row count) and
+   focus on title/pause/death/win entry and after each step; smoke requires
+   them and validates all play/music WAV resolution via the also-documented
+   `keel_sound_file_ptr`/`keel_sound_file_len` exports. This is additive to
+   ABI version 1; no existing export was renamed or removed.
+3. **Packaging and verification gate:** `tools/build_web.sh` fails fast if any
+   of the five required `dist/` files is missing/empty; `tools/verify.sh`
+   additionally checks the five files, no remote URLs in `dist` HTML/CSS/JS,
+   `serve.py` `.wasm`/`.js` MIME mappings, sound-bank WAV coverage
+   (`tests/sound_bank.mjs` for example and Redoubt), `node --check` for
+   `web/glue.js` and the Node test files, and the existing golden/native==wasm
+   checks. No npm, bundler or third-party crates were added. The manual
+   browser probe (`tests/browser_probe.mjs`) stays optional evidence and is
+   not launched by the offline gate.
+4. **Documentation:** W4B adds `docs/QA.md` (human playthrough checklist not
+   claimed as executed, plus automated frontend QA evidence). W4C finalizes
+   `README.md`, `NOTICE`, `content/redoubt/README.md`, `docs/TESTING.md` and
+   this record. `assets/CREDITS.md` remains frontend-owned; the W4C audit
+   found missing rows for audio (`assets/source/audio/**`), Redoubt content
+   (`content/redoubt/**`) and example content (`content/examples/**`) and
+   records them for a frontend follow-up rather than editing that file.
+5. **Scope:** no phase-2 work (WebGL2, hi-res, editor, touch/gamepad, saves,
+   demo hosting hardening) before M4 sign-off.
+
 ## References
 
 - Approved plan: `docs/PLAN.md` (canonical copy in the agents repo:
@@ -111,3 +168,6 @@ plan's direction is unchanged and `docs/PLAN.md` remains the bootstrap copy.
 - Shared memory: `keel.architecture-freeze-2026-12-29`.
 - Contract specs: `docs/FORMATS.md`, `docs/SCRIPTING.md`, `docs/TESTING.md`.
 - Presentation specs: `docs/ART.md`, `docs/HUD.md`.
+- QA checklist and evidence: `docs/QA.md`.
+- W4C fresh-clone/actions audit artifacts:
+  `agents/generalist/artifacts/keel-w4/`.
