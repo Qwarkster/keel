@@ -194,9 +194,10 @@ in phase 1 is desktop keyboard and mouse.
 ## 4. Automated QA environment
 
 Recorded 2026-12-31 on host `home` (Linux) at shell/dist commit
-`538063742eee81c35eff9bf3edc357daf674f12b` (the commit this PR adds
-`docs/QA.md` on top of; `web/` and `dist/` bytes are unchanged by this
-docs-only PR). Artifact directory outside the repo:
+`538063742eee81c35eff9bf3edc357daf674f12b`, and re-run at PR commit
+`11fd8ee95579b43e8c9afe96318d1380222fb647` (the commit adding this file;
+`web/` and `dist/` bytes are unchanged by this docs-only PR, and `dist/`
+digests are identical). Artifact directory outside the repo:
 `agents/frontend/artifacts/keel-w4/` in the agents workspace.
 
 | Tool | Path / version |
@@ -377,31 +378,31 @@ written by the probe. The same list is in `screenshots.sha256`.
 
 ```text
 4c50b2aeb7c46c0b2370634159b178017d519e15b25d3bcc21423d1c6f706b5f  screenshots/loading.png
-1a0db9ce0d3a2c6205231abd8f125107492b59de174097a3d2a667ae0ba91c15  screenshots/title.png
-5325a3ed62b3a0a11e7c9861937fe5aa061a56f271d5a33bb768b026bd1a3186  screenshots/playing.png
-6e96425f8986e47eadc2a88ac70146206a438c786b0ed9a62f24e32220483382  screenshots/paused.png
-fd8f8e7fb7c8446282caba5a5680bb4d62f352ed6c4f8e1d1b6d16043c575c25  screenshots/controls.png
-aa2aa089a30783f8d69da6854b7f1a0cb8496642b8770cf6301c875506dd9fc6  screenshots/volume.png
-7d8545d1e45f97eab93bdf84a61895be3e30d6567ef69a48299ba215490644e1  screenshots/credits.png
+98b985c850412b59ab8fdd89320369afb76e5d81fe3574e3d3687cb979dd4064  screenshots/title.png
+9503f5d1a9c8c0cce0365cec119eef592cb50cd0693cf8917f80db2575501877  screenshots/playing.png
+fbc2b7c7d811490adc18e24f9aeaee2102c19493bc4aa1f96984d276626372b6  screenshots/paused.png
+b34814cc0a632df8c68b4df6354df85322dee90d409a35d0d9aff4f3a340758c  screenshots/controls.png
+3f426c2b1536547505de7310f122f9a1f2ecdf84007c1d9179a3a8ba3216ccf9  screenshots/volume.png
+30ee9d97eff5176e1d2fdadf5f3d3f123468e970a0d5621897035e7e3a6f79fe  screenshots/credits.png
 f3262f42f0cd6ff8002047b704045d2c53f73a462bf5200498fec1b67b63176a  screenshots/error.png
 de54f6ec16e2f82eb7eaf9bbe5bb423323ba3b359c208de318bcdbb0c011cb31  screenshots/win.png
 0ffa9b3a95c79e576873bcca6c16224bb93f3116708093d69721504ea959a384  screenshots/death.png
-57b36760b57a110b5bdaa68b7c5f6996f1b9b3cee25d6d5e75a7d2c31f4b749c  mobile/390x844-light-title.png
-f770bcdb365829994571e98a38ce104bb046d35e09315ee0c2c5bf957a83ebf6  mobile/390x844-light-controls.png
+362209462f83a749922877106fee24f4332d7a92ccfc9cdcb00b0070f3b7e5c0  mobile/390x844-light-title.png
+f6edf780bbe36298dd66e9c0e6f3e0082569f3db38521bff78a983b4bfb2f1d2  mobile/390x844-light-controls.png
 531a1c5b04ed24e35bb24ed030a96035f7bd2c91aab9ff826324d23aaa50b78e  mobile/390x844-light-volume.png
-17e34374c70bd1b7a6813de765cb7243eb56c055077fa87eb4fce49360d48eb6  mobile/390x844-light-credits.png
-e55ace09df855a16b39cf1803d315d05d9dc7a976d2e15b5af2a3e0085425778  mobile/390x844-light-playing.png
-f5b8e7dc42749031115a8c9da8899cbf511edf210f334bf1ec806b8c67f4f47c  mobile/390x844-light-paused.png
-477733531a788369e134a1b33e63fdde82bf84ec8785cb23317b9c672c9805e1  mobile/390x844-light-loading.png
-bf89f3187a084efec61a51991ba6d5aa5e0f4c55e4e9357f72cdc3c12501cff5  mobile/390x844-light-death.png
-d9af5486662bf0219c19f3c6107e820d7df7558fa18b8264802f247fc40bff53  mobile/390x844-light-win.png
-51879076e95c59b1401c154bb99fd13dace8bb67db8ffccaedc3c57d5b633658  mobile/390x844-light-error.png
-9caa2ca09bf6a898471e36a0f9d0c09edc07bec6aa4fe46f1d900933a255d8bd  mobile/390x844-dark-title.png
-bc8aae073edab02e8a45f7019725b97ade07b4f7433ce8578390e1535d256d08  mobile/390x844-dark-controls.png
-57d4e00919069bed4f3b1e8d02b662c25bbd6d983dd631a8949a88127deaf908  mobile/390x844-dark-win.png
+c647f827a96ea1ac2155072cab2752f9c0bedde4801c21b1c91c994ca308b1dd  mobile/390x844-light-credits.png
+5ba8a0aba445cfd90f06851301e9178965ba7c79d7352f902c3578b29dd1a85c  mobile/390x844-light-playing.png
+bbe9d733fb391a416e10508828dddc6e8f92070f8d27ab3cf0a489371216f154  mobile/390x844-light-paused.png
+106386eea606c83a84c587743d54d482ef12bf712cb8a98ec61e297f510a4ede  mobile/390x844-light-loading.png
+e3aa865d35f229a9ea619b893d1ea5ee2291e9886ab298f53895056b67086f90  mobile/390x844-light-death.png
+eff716f68fc7f5a3868e7dda0588dc798082495545b3e0b7e86b14843dd83f77  mobile/390x844-light-win.png
+d29dcaeeab1a22bff608ee89eb175fe198a972916428e0f1cf06295e9670c22d  mobile/390x844-light-error.png
+362209462f83a749922877106fee24f4332d7a92ccfc9cdcb00b0070f3b7e5c0  mobile/390x844-dark-title.png
+f6edf780bbe36298dd66e9c0e6f3e0082569f3db38521bff78a983b4bfb2f1d2  mobile/390x844-dark-controls.png
+eff716f68fc7f5a3868e7dda0588dc798082495545b3e0b7e86b14843dd83f77  mobile/390x844-dark-win.png
 d8a3216d6247470b430cf441179f7d1de55918c11110ac277150dd0047ac44cf  mobile/320x568-dark-title.png
 197f6008effb4befdd00005149eef7478bf7fae08549d8bcef12f85e9b02f865  mobile/320x568-dark-controls.png
-c5b96e66b87a582eb0f60bbfdba93bc6e9910b61b4a58cf790cb1a0f55943ee3  mobile/320x568-dark-win.png
+d5c8b0f84fc3470696fe8d73a43e47c6b8604d2142c994774a897ea88b8c35d1  mobile/320x568-dark-win.png
 ```
 
 ## 7. Known limits of the automated evidence
@@ -427,9 +428,11 @@ c5b96e66b87a582eb0f60bbfdba93bc6e9910b61b4a58cf790cb1a0f55943ee3  mobile/320x568
 - **axe-core reports 0 violations but does not grade aesthetics**, and
   contrast over layered CSS gradients can be reported as incomplete by axe
   rather than as violations; the human playthrough confirms readability.
-- **Screenshots are functional captures, not pixel baselines.** No golden
-  image diff is committed; the SHA-256 digests above identify the exact
-  artifacts captured for this run.
+- **Screenshots are functional captures, not pixel baselines.** Full-page
+  captures include the live status line, whose fps number changes between
+  runs; the SHA-256 digests above identify the exact artifacts captured for
+  this run (recomputed by `screenshots.sha256`), not a stable pixel baseline
+  across runs.
 - Background server logs are not part of the report; the probe fails on any
   console error, page error, failed request, >= 400 response (normal pages)
   or remote request, and the error state's expected 404 is recorded
