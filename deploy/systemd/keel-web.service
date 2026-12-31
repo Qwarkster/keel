@@ -1,0 +1,45 @@
+[Unit]
+Description=Keel M4 web build (home LAN)
+Documentation=https://github.com/Qwarkster/keel/blob/main/docs/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/dave/.local/share/keel-web/current
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/bin/mkdir -p /home/dave/.local/share/keel-web/logs
+ExecStart=/usr/bin/python3 -u /home/dave/.local/share/keel-web/current/serve.py --dir /home/dave/.local/share/keel-web/current/dist --bind 192.168.100.204 --port 8794
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/dave/.local/share/keel-web/logs
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+Nice=5
+StandardOutput=append:/home/dave/.local/share/keel-web/logs/keel-web.log
+StandardError=append:/home/dave/.local/share/keel-web/logs/keel-web.log
+
+[Install]
+WantedBy=default.target
