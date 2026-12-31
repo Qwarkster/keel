@@ -9,5 +9,7 @@ Keel is dual-licensed for code and separately licensed for original assets.
   generated asset files released with the demo): **CC0-1.0**. The full text is
   in `LICENSE-CC0`; provenance is recorded in `assets/CREDITS.md` and `NOTICE`.
 
-No third-party crates, art, audio or fonts are bundled in the M0 scaffold.
-See `NOTICE` for attribution and provenance statements.
+Zero third-party crates, art, audio or fonts are bundled in the phase-1
+engine or the Redoubt demo; everything bundled is original to this project
+unless `assets/CREDITS.md` records a permissively licensed source. See
+`assets/CREDITS.md` and `NOTICE` for provenance and attribution statements.
