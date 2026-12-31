@@ -183,6 +183,38 @@ pub extern "C" fn keel_hud_screen_len() -> u32 {
     })
 }
 
+fn script_int_global(state: &WebState, name: &str) -> i32 {
+    match state.sim.as_ref().and_then(|sim| sim.script_global(name)) {
+        Some(keel_script::Value::Int(value)) => value,
+        _ => 0,
+    }
+}
+
+/// Read-only title menu selection (`menu_sel` script global), 0 before init
+/// or when the script does not define the global.
+#[no_mangle]
+pub extern "C" fn keel_menu_sel() -> i32 {
+    with_state(|state| script_int_global(state, "menu_sel"))
+}
+
+/// Read-only pause menu selection (`pause_sel` script global).
+#[no_mangle]
+pub extern "C" fn keel_pause_sel() -> i32 {
+    with_state(|state| script_int_global(state, "pause_sel"))
+}
+
+/// Read-only death menu selection (`death_sel` script global).
+#[no_mangle]
+pub extern "C" fn keel_death_sel() -> i32 {
+    with_state(|state| script_int_global(state, "death_sel"))
+}
+
+/// Read-only win menu selection (`win_sel` script global).
+#[no_mangle]
+pub extern "C" fn keel_win_sel() -> i32 {
+    with_state(|state| script_int_global(state, "win_sel"))
+}
+
 #[no_mangle]
 pub extern "C" fn keel_error_ptr() -> u32 {
     with_state(|state| {
@@ -363,6 +395,11 @@ mod tests {
             0
         );
         assert_eq!(with_state(|state| state.sound_file.len()), 0);
+        // Menu selection exports are 0 when the example script has no globals.
+        assert_eq!(keel_menu_sel(), 0);
+        assert_eq!(keel_pause_sel(), 0);
+        assert_eq!(keel_death_sel(), 0);
+        assert_eq!(keel_win_sel(), 0);
         // Invalid pack returns nonzero with E_PACK_ code.
         let bad = b"not a pack file";
         let code = with_state(|state| init_from_bytes(state, bad));
@@ -370,5 +407,36 @@ mod tests {
         assert!(keel_error_len() > 0);
         let err = with_state(|state| String::from_utf8_lossy(&state.error).to_string());
         assert!(err.contains("E_PACK_"));
+    }
+
+    #[test]
+    fn menu_selection_exports_follow_redoubt_script_globals() {
+        let root =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/redoubt");
+        let (bytes, _, _) = keel_content::pack_root(&root).expect("redoubt pack");
+        assert_eq!(with_state(|state| init_from_bytes(state, &bytes)), 0);
+        assert_eq!(keel_menu_sel(), 0);
+        assert_eq!(keel_pause_sel(), 0);
+        assert_eq!(keel_death_sel(), 0);
+        assert_eq!(keel_win_sel(), 0);
+        let run_key = |code: &str, down: bool| {
+            with_state(|state| {
+                let sim = state.sim.as_mut().expect("sim");
+                assert!(sim.input_key(code, down));
+                sim.step().expect("step");
+            });
+        };
+        run_key("ArrowDown", true);
+        assert_eq!(keel_menu_sel(), 1);
+        run_key("ArrowDown", false);
+        run_key("ArrowUp", true);
+        assert_eq!(keel_menu_sel(), 0);
+        run_key("ArrowUp", false);
+        run_key("Enter", true);
+        assert_eq!(keel_step(), 0);
+        assert_eq!(keel_hud_screen_len() as usize, "play".len());
+        assert_eq!(keel_pause_sel(), 0);
+        assert_eq!(keel_death_sel(), 0);
+        assert_eq!(keel_win_sel(), 0);
     }
 }
