@@ -202,9 +202,10 @@ body {
 }
 
 /* The playing state shows the canvas only; the mute/status row stays in DOM. */
-/* Hidden screens are display:none (not focusable); .screen[inert] in the
-   markup keeps them out of the tab order even before the state routing above
-   applies, and the playing state legitimately leaves every overlay hidden. */
+/* Hidden screens are display:none, which removes their controls from the tab
+   order and the accessibility tree; the playing state leaves every overlay
+   hidden and shows the canvas only. No inert attributes: glue.js owns state
+   changes and does not toggle them. */
 
 /* -------------------------------------------------------------------------
    Shared components: emblems, panels, menu rows, headers and footers

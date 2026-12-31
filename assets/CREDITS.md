@@ -188,7 +188,7 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 
 | Path | Description | Author / tool | Date | Licence |
 |---|---|---|---|---|
-| `web/index.html` | Static accessible Redoubt shell markup: loading, title, controls, volume, credits, pause, death, win and error overlays; state hooks, static `inert` on hidden overlays (Wave 3), CSP meta, noscript fallback and non-affiliation/licence colophon. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original inline SVG emblems CC0-1.0 |
+| `web/index.html` | Static accessible Redoubt shell markup: loading, title, controls, volume, credits, pause, death, win and error overlays; state hooks, hidden overlays via `display: none`, CSP meta, noscript fallback and non-affiliation/licence colophon. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original inline SVG emblems CC0-1.0 |
 | `web/style.css` | Redoubt 256 palette shell presentation: nearest-neighbour 320x200 stage scaling, fullscreen layout, beveled panels, menu rows, volume meters, emblems, focus-visible outlines and reduced-motion styles; Wave 3 adds `--slate-5` and clipped tower vignettes. | frontend | 2026-12-30 | MIT OR Apache-2.0 (code); original CSS artwork CC0-1.0 |
 
 ## Wave 3 - Redoubt visual/HUD polish and source art finalization (2026-12-30)
@@ -199,10 +199,10 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
   `docs/ART.md`, `docs/HUD.md`, `assets/CREDITS.md`. No `web/glue.js`, engine,
   tool, test, content or audio file is changed.
 - **Changes:**
-  - `web/index.html`: every `.screen` overlay now carries the static `inert`
-    attribute so hidden overlays are removed from the tab order and the
-    accessibility tree; `glue.js` (implementer-owned) toggles the attribute on
-    the active screen per `docs/HUD.md` section 7.9.
+  - `web/index.html`: hidden overlays use `display: none` via the
+    `#shell[data-state]` rules, keeping hidden controls out of the tab order
+    and accessibility tree while the shown overlay stays interactive (no
+    `inert` attributes: `glue.js` owns state changes and does not toggle them).
   - `web/style.css`: adds the missing `--slate-5` palette token (used by the
     win-screen tower) and `overflow: clip` on the decorative tower vignettes.
   - `assets/source/art/tools/mockups.py`: the controls mockup now matches the
@@ -214,8 +214,8 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
   - `assets/source/art/tools/layouts.py`: `menu_flow.svg` input-binding note
     updated to the ten-row final copy.
   - `docs/HUD.md` sections 6/7.2/7.4/7.9 and `docs/ART.md` sections 7/8:
-    mockup copy, bindings reference (`content/redoubt/game.kiln`) and inert
-    focus routing documented.
+    mockup copy, bindings reference (`content/redoubt/game.kiln`) and focus
+    order documented (no `inert` attributes on `.screen`).
 - **Originality/licence:** unchanged — original work, CC0-1.0 for art/docs,
   MIT OR Apache-2.0 for the generator scripts and `web/index.html`/`style.css`
   code; no third-party assets, fonts or marks.
@@ -233,6 +233,14 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 | `assets/source/art/layouts/menu_flow.svg` | Screen state and menu flow diagram: title, sub-menus, playing, pause, death, win and HUD overlays (input-binding note updated to the final ten-row copy). | frontend / layouts.py + generate_art.py | 2026-12-30 | CC0-1.0 |
 | `assets/source/art/previews/overview.png` | Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (regenerated with the polished mockups). | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
 | `assets/source/art/manifest.json` | Machine-readable asset manifest (paths, kinds, dimensions, transparency, descriptions, SHA-256, animation groups, constraints) regenerated for the Wave 3 mockups. | frontend / generate_art.py | 2026-12-30 | CC0-1.0 |
+
+## Wave 3 follow-up - shell interactivity fix (2026-12-30)
+
+- Removed the Wave 3 `inert` attributes from `web/index.html`: `glue.js` owns
+  `#shell[data-state]` changes and does not toggle `inert`, so the engine-driven
+  title menu was visible but unclickable. Hidden overlays remain `display: none`
+  (not tabbable/exposed) and the shown overlay is fully interactive; `docs/HUD.md`
+  section 7.9 documents the focus order. Branch `agent/frontend/keel-w3-inert-fix`.
 
 ## Earlier scaffold (M0)
 

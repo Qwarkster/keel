@@ -29,13 +29,11 @@
         aria-valuenow and .volume-value text, toggle .seg.is-on, and add .is-muted
         on the master row (value text MUTE) while audio is muted.
       - #mute is already wired by glue.js (aria-pressed true/false).
-      - Every .screen carries the `inert` attribute in the markup, so hidden
-        overlays are not tabbable or exposed even before CSS state routing
-        applies (inert removes them from the tab order and the accessibility
-        tree). When glue.js switches #shell[data-state], it also toggles the
-        attribute on the active screen (false for the shown overlay, true for
-        the rest); see docs/HUD.md section 7.9. Intentional: glue.js is owned
-        by implementer and is not edited by the shell.
+      - Hidden overlays use `display: none` via the #shell[data-state] rules
+        above, which keeps their controls out of the tab order and the
+        accessibility tree while the shown overlay remains fully interactive
+        (no `inert` attributes: glue.js owns state changes and does not toggle
+        them). See docs/HUD.md section 7.9.
       - Fullscreen: requestFullscreen() on #shell or .stage; this stylesheet
         scales either target to the viewport with nearest-neighbour pixels.
       - #status (role=status) remains glue.js's live status/error line.
@@ -90,7 +88,7 @@
           aria-label="Redoubt game viewport"
         >Redoubt game viewport, 320 by 200 pixels. Requires a browser with canvas support.</canvas>
 
-        <section class="screen screen-loading" inert aria-labelledby="loading-heading">
+        <section class="screen screen-loading" aria-labelledby="loading-heading">
           <div class="loading-card">
             <svg class="emblem emblem-2x" aria-hidden="true" focusable="false">
               <use href="#emblem-idle"></use>
@@ -109,7 +107,7 @@
           </div>
         </section>
 
-        <section class="screen screen-title" inert aria-labelledby="title-heading">
+        <section class="screen screen-title" aria-labelledby="title-heading">
           <div class="title-vista" aria-hidden="true">
             <span class="title-tower"></span>
           </div>
@@ -140,7 +138,7 @@
           <p class="title-version">V0.1</p>
         </section>
 
-        <section class="screen screen-menu screen-controls" inert aria-labelledby="controls-heading">
+        <section class="screen screen-menu screen-controls" aria-labelledby="controls-heading">
           <div class="menu-header">
             <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
               <use href="#emblem-idle"></use>
@@ -208,7 +206,7 @@
           <p class="menu-footer"><span>Esc back</span></p>
         </section>
 
-        <section class="screen screen-menu screen-volume" inert aria-labelledby="volume-heading">
+        <section class="screen screen-menu screen-volume" aria-labelledby="volume-heading">
           <div class="menu-header">
             <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
               <use href="#emblem-idle"></use>
@@ -299,7 +297,7 @@
           <p class="menu-footer"><span>Left / right adjust    Esc back</span></p>
         </section>
 
-        <section class="screen screen-menu screen-credits" inert aria-labelledby="credits-heading">
+        <section class="screen screen-menu screen-credits" aria-labelledby="credits-heading">
           <div class="menu-header">
             <svg class="emblem emblem-header-left" aria-hidden="true" focusable="false">
               <use href="#emblem-idle"></use>
@@ -329,7 +327,7 @@
           <p class="menu-footer"><span>Esc back</span></p>
         </section>
 
-        <section class="screen screen-pause" inert role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+        <section class="screen screen-pause" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
           <div class="panel panel-pause">
             <h2 id="pause-heading" class="panel-heading">Paused</h2>
             <p class="chevron-rule pause-rule" aria-hidden="true"></p>
@@ -353,7 +351,7 @@
           <p class="pause-footer">Esc resume</p>
         </section>
 
-        <section class="screen screen-death" inert role="dialog" aria-modal="true" aria-labelledby="death-heading">
+        <section class="screen screen-death" role="dialog" aria-modal="true" aria-labelledby="death-heading">
           <div class="death-vista" aria-hidden="true"></div>
           <svg class="emblem emblem-death" aria-hidden="true" focusable="false">
             <use href="#emblem-alert"></use>
@@ -383,7 +381,7 @@
           <p class="death-footer">Enter confirm</p>
         </section>
 
-        <section class="screen screen-win" inert role="dialog" aria-modal="true" aria-labelledby="win-heading">
+        <section class="screen screen-win" role="dialog" aria-modal="true" aria-labelledby="win-heading">
           <div class="win-vista" aria-hidden="true">
             <span class="win-tower"></span>
           </div>
@@ -413,7 +411,7 @@
           <p class="win-footer">Enter confirm</p>
         </section>
 
-        <section class="screen screen-error" inert role="alert" aria-labelledby="error-heading">
+        <section class="screen screen-error" role="alert" aria-labelledby="error-heading">
           <div class="loading-card">
             <svg class="emblem emblem-2x" aria-hidden="true" focusable="false">
               <use href="#emblem-idle"></use>
