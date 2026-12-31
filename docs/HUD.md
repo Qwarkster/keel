@@ -375,18 +375,15 @@ to assistive technology. `playing` shows the canvas only. The pause overlay is
 `.screen-pause` while the state value is `paused`. The initial DOM state is
 `loading`.
 
-**Inert routing (focus order).** Every `.screen` carries the HTML `inert`
-attribute in the static markup, so hidden overlays stay out of the tab order
-and the accessibility tree even before the `display: none` routing applies.
-The visible overlay is left `inert` by the static markup until its state is
-applied: whichever element changes `#shell[data-state]` (today `glue.js`)
-must keep the attribute in sync — `inert = false` on the screen selected by
-the new state and `inert` on every other `.screen` (the `playing` state leaves
-all of them `inert`; the canvas is then the only in-stage tab stop). A
-menu shown by a state change while still `inert` keeps its rows visible but
-not tabbable until that sync runs. `glue.js` is implementer-owned and is not
-edited by the shell; with the attribute managed, the title Tab order is skip
-link, canvas, the four menu rows, mute button, then wrap.
+**Focus order.** Hidden overlays are `display: none` through the state rules
+above, which removes their controls from the tab order and the accessibility
+tree without extra attributes on the visible overlay. The shell deliberately
+does not put `inert` on `.screen` elements: `glue.js` owns state changes and
+does not toggle attributes, so a static `inert` would block clicks and focus on
+the shown menu (the Wave 3 W3C first cut made that mistake and the follow-up
+PR removed it). With the shown overlay interactive, the title Tab order is
+skip link, canvas, the four menu rows, mute button, then wrap; the `playing`
+state leaves only skip link, canvas and mute in the page tab order.
 
 **Wiring hooks (stable markup conventions):**
 
@@ -404,10 +401,10 @@ link, canvas, the four menu rows, mute button, then wrap.
 **Keyboard and focus.** Every menu row is a native `<button type="button">`;
 the canvas and mute button are in the tab order and all focusable elements
 have a `:focus-visible` outline. Menu screens use arrow/WASD selection and
-Enter confirmation per section 6. Hidden overlays are `inert` (see above) so
-inactive screens contribute no tab stops. `glue.js` scopes `Tab`/`Space`/
-arrow `preventDefault()` to gameplay/pointer-lock so native menu Tab/Space
-activation works in menus.
+Enter confirmation per section 6. Hidden overlays use `display: none` (see above) so
+inactive screens contribute no tab stops while the shown menu stays fully
+interactive. `glue.js` scopes `Tab`/`Space`/arrow `preventDefault()` to
+gameplay/pointer-lock so native menu Tab/Space activation works in menus.
 
 **Presentation and accessibility.** The stage is `min(960px, 100vw - 24px)`
 wide (3x at desktop, exactly 1:1 at a 320px viewport) and is authored from the
