@@ -20,8 +20,9 @@ cargo test --workspace
 echo "==> script syntax"
 bash -n tools/verify.sh tools/build_web.sh
 python3 -c 'import ast, pathlib; [ast.parse(pathlib.Path(p).read_text(encoding="utf-8")) for p in ("tools/serve.py", "tools/assets.py", "tests/test_assets.py")]'
-node --check web/glue.js
-node --check tests/smoke_wasm.mjs
+for f in web/glue.js tests/smoke_wasm.mjs tests/sound_bank.mjs tests/browser_probe.mjs; do
+  node --check "$f"
+done
 
 echo "==> asset tool tests and example asset validation"
 python3 tests/test_assets.py
@@ -109,6 +110,27 @@ fi
 ./tools/build_web.sh
 cmp "$TMP/redoubt.kpak" dist/game.kpak
 
+echo "==> dist packaging checks (required static files, offline shell, wasm MIME)"
+for f in index.html style.css glue.js keel.wasm game.kpak; do
+  if [ ! -s "dist/$f" ]; then
+    echo "error: dist/$f is missing or empty" >&2
+    exit 1
+  fi
+done
+if grep -REn 'https?://' dist/index.html dist/style.css dist/glue.js; then
+  echo "error: dist HTML/CSS/JS references a remote URL (offline bundle required)" >&2
+  exit 1
+fi
+python3 - <<'PY'
+import importlib.util
+spec = importlib.util.spec_from_file_location("keel_serve", "tools/serve.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+assert mod.Handler.extensions_map[".wasm"] == "application/wasm", mod.Handler.extensions_map[".wasm"]
+assert mod.Handler.extensions_map[".js"] == "text/javascript", mod.Handler.extensions_map[".js"]
+print("serve.py MIME: .wasm=application/wasm .js=text/javascript")
+PY
+
 echo "==> node wasm smoke + bench (<=16.6 ms) + native==wasm golden hashes"
 NATIVE_OUT=$("$KILN" run --pack "$TMP/a.kpak" --replay tests/replays/example.kreplay --hash-ticks 0,60,120,180,240,300,327)
 FINAL_STATE=$(printf '%s\n' "$NATIVE_OUT" | awk '/^tick 327 state / {print $4}')
@@ -155,6 +177,10 @@ test -n "$RD_FRAME"
 node tests/smoke_wasm.mjs dist/keel.wasm dist/game.kpak "$TMP/redoubt_smoke.kreplay" \
   --expect-state "$RD_STATE" --expect-frame "$RD_FRAME"
 echo "native==wasm Redoubt pack: state=$RD_STATE frame=$RD_FRAME"
+
+echo "==> sound bank coverage (all bank WAVs resolve; scripts only use declared ids)"
+node tests/sound_bank.mjs dist/keel.wasm "$TMP/a.kpak" content/examples/audio/bank.ksnd content/examples/scripts/main.ks
+node tests/sound_bank.mjs dist/keel.wasm dist/game.kpak content/redoubt/audio/bank.ksnd content/redoubt/scripts/redoubt.ks
 
 echo "==> native bench (<=16.6 ms frame budget)"
 "$KILN" bench --pack "$TMP/a.kpak" --ticks 600

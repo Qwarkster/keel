@@ -339,7 +339,8 @@ async function main() {
     "memory", "keel_alloc", "keel_init", "keel_step", "keel_tick",
     "keel_state_hash", "keel_frame_hash", "keel_framebuffer", "keel_palette",
     "keel_error_ptr", "keel_error_len", "keel_hud_screen_ptr",
-    "keel_hud_screen_len", "keel_input_key", "keel_input_mouse",
+    "keel_hud_screen_len", "keel_menu_sel", "keel_pause_sel",
+    "keel_death_sel", "keel_win_sel", "keel_input_key", "keel_input_mouse",
     "keel_input_delta", "keel_audio_drain", "keel_sound_file_ptr",
     "keel_sound_file_len",
   ];
@@ -385,15 +386,19 @@ async function main() {
     if (!audioCtx) {
       return;
     }
-    const now = audioCtx.currentTime;
-    if (masterGain) {
-      masterGain.gain.setValueAtTime(muted ? 0 : volumes.master / 100, now);
-    }
-    if (musicGain) {
-      musicGain.gain.setValueAtTime(muted ? 0 : volumes.music / 100, now);
-    }
-    if (sfxGain) {
-      sfxGain.gain.setValueAtTime(muted ? 0 : volumes.sfx / 100, now);
+    try {
+      const now = audioCtx.currentTime;
+      if (masterGain) {
+        masterGain.gain.setValueAtTime(muted ? 0 : volumes.master / 100, now);
+      }
+      if (musicGain) {
+        musicGain.gain.setValueAtTime(muted ? 0 : volumes.music / 100, now);
+      }
+      if (sfxGain) {
+        sfxGain.gain.setValueAtTime(muted ? 0 : volumes.sfx / 100, now);
+      }
+    } catch (err) {
+      // Audio context closed or unavailable; UI state still updates.
     }
   }
 
@@ -439,6 +444,7 @@ async function main() {
         const pending = pendingMusic;
         startMusic(pending.name, pending.gain);
       }
+      flushPendingSfx();
     };
     if (ctx.state === "suspended" && typeof ctx.resume === "function") {
       const result = ctx.resume();
@@ -453,6 +459,7 @@ async function main() {
   }
 
   audioSettingsChanged = updateGains;
+  window.addEventListener("pointerdown", unlockAudio, { passive: true });
 
   function soundBuffer(name) {
     const ctx = ensureAudio();
@@ -524,20 +531,26 @@ async function main() {
       if (!buffer || token !== musicToken || !audioCtx || audioCtx.state !== "running") {
         return;
       }
-      const source = audioCtx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      const gainNode = audioCtx.createGain();
-      gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
-      source.connect(gainNode);
-      gainNode.connect(musicGain);
-      source.start();
-      currentMusic = { source, name, gainNode };
-    });
+      try {
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
+        source.connect(gainNode);
+        gainNode.connect(musicGain);
+        source.start();
+        currentMusic = { source, name, gainNode };
+      } catch (err) {
+        currentMusic = null;
+      }
+    }).catch(() => {});
   }
 
-  function playSfx(name, gain) {
-    const ctx = ensureAudio();
+  const pendingSfx = [];
+
+  function startSfx(name, gain) {
+    const ctx = audioCtx;
     if (!ctx || ctx.state !== "running") {
       return;
     }
@@ -545,14 +558,42 @@ async function main() {
       if (!buffer || audioCtx !== ctx || ctx.state !== "running") {
         return;
       }
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      const gainNode = ctx.createGain();
-      gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
-      source.connect(gainNode);
-      gainNode.connect(sfxGain);
-      source.start();
-    });
+      try {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = Math.max(0, Math.min(1, gain / 100));
+        source.connect(gainNode);
+        gainNode.connect(sfxGain);
+        source.start();
+      } catch (err) {
+        // Audio output unavailable or context closed; drop the one-shot.
+      }
+    }).catch(() => {});
+  }
+
+  function flushPendingSfx() {
+    if (!audioCtx || audioCtx.state !== "running") {
+      return;
+    }
+    while (pendingSfx.length) {
+      const next = pendingSfx.shift();
+      startSfx(next.name, next.gain);
+    }
+  }
+
+  function playSfx(name, gain) {
+    const ctx = ensureAudio();
+    if (!ctx) {
+      return;
+    }
+    if (ctx.state !== "running") {
+      if (pendingSfx.length < 16) {
+        pendingSfx.push({ name, gain });
+      }
+      return;
+    }
+    startSfx(name, gain);
   }
 
   function playAudioEvent(event) {
@@ -646,6 +687,44 @@ async function main() {
     return decoder.decode(new Uint8Array(wasm.memory.buffer, ptr, len));
   }
 
+  function engineMenuSelection(state) {
+    let index = null;
+    try {
+      if (state === "title" || state === "controls" || state === "credits") {
+        index = wasm.keel_menu_sel();
+      } else if (state === "paused") {
+        index = wasm.keel_pause_sel();
+      } else if (state === "death") {
+        index = wasm.keel_death_sel();
+      } else if (state === "win") {
+        index = wasm.keel_win_sel();
+      }
+    } catch (err) {
+      return null;
+    }
+    return typeof index === "number" && Number.isFinite(index) ? index : null;
+  }
+
+  function syncMenuSelectionFromEngine(state) {
+    const current = state || currentShellState();
+    const index = engineMenuSelection(current);
+    if (index === null) {
+      return;
+    }
+    const screen = activeScreenForState(current);
+    const buttons = menuButtons(screen);
+    if (!buttons.length) {
+      return;
+    }
+    const target = buttons[((index % buttons.length) + buttons.length) % buttons.length];
+    const selected = buttons.filter((button) => button.classList.contains("is-selected"));
+    if (selected.length === 1 && selected[0] === target &&
+        target.getAttribute("aria-current") === "true") {
+      return;
+    }
+    selectMenuButton(target);
+  }
+
   function applyShellState(next) {
     if (!shellEl || !next) {
       return;
@@ -664,6 +743,7 @@ async function main() {
         canvas.focus({ preventScroll: true });
       }
     } else if (MENU_STATES.has(next)) {
+      syncMenuSelectionFromEngine(next);
       focusMenuTarget(next);
     }
   }
@@ -826,10 +906,26 @@ async function main() {
     if (event.code === "Enter" && !event.repeat) {
       enterPressedAt = performance.now();
     }
+    const hadSubScreen = Boolean(localSubScreen);
     handleMenuKey(event);
     if (localSubScreen) {
+      if (!hadSubScreen) {
+        return;
+      }
+      const engineSub = readHudScreen() === localSubScreen;
+      const isConfirm = event.code === "Enter" || event.code === "Space";
       if (event.code === "Escape") {
+        if (engineSub && KEYBOARD_TOKENS.has(event.code)) {
+          sendKey(event.code, true);
+        }
         leaveSubScreen();
+      } else if (isConfirm && localSubScreen !== "volume" && KEYBOARD_TOKENS.has(event.code)) {
+        if (engineSub) {
+          sendKey(event.code, true);
+        }
+        leaveSubScreen();
+      } else if (engineSub && KEYBOARD_TOKENS.has(event.code)) {
+        sendKey(event.code, true);
       }
       return;
     }
@@ -977,6 +1073,7 @@ async function main() {
           break;
         }
         syncEngineScreen();
+        syncMenuSelectionFromEngine();
       }
       drainAudio();
       present();
