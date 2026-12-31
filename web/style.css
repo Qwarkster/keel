@@ -24,6 +24,7 @@
   --slate-2: #111922;
   --slate-3: #16202a;
   --slate-4: #1b2733;
+  --slate-5: #24323f;
   --slate-6: #2c3c4b;
   --slate-8: #3d5163;
   --deep-0: #03070d;
@@ -201,6 +202,9 @@ body {
 }
 
 /* The playing state shows the canvas only; the mute/status row stays in DOM. */
+/* Hidden screens are display:none (not focusable); .screen[inert] in the
+   markup keeps them out of the tab order even before the state routing above
+   applies, and the playing state legitimately leaves every overlay hidden. */
 
 /* -------------------------------------------------------------------------
    Shared components: emblems, panels, menu rows, headers and footers
@@ -535,6 +539,7 @@ body {
   top: calc(62 * var(--u));
   width: calc(22 * var(--u));
   height: calc(72 * var(--u));
+  overflow: clip;
   background: linear-gradient(90deg, var(--deep-0) 0%, var(--slate-4) 45%, var(--slate-2) 100%);
   clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
 }
@@ -1074,6 +1079,7 @@ body {
   top: calc(52 * var(--u));
   width: calc(34 * var(--u));
   height: calc(84 * var(--u));
+  overflow: clip;
   background: linear-gradient(90deg, var(--slate-1) 0%, var(--slate-5) 45%, var(--slate-2) 100%);
   clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
 }

@@ -329,9 +329,9 @@ tooling for the gameplay mockup only, not engine code):
 | Mockup (`mockups/`) | Purpose |
 |---|---|
 | `title_320x200.png` | Title: dusk beacon-tower vista, logo lockup, Start/Controls/Volume/Credits menu, footer prompt. |
-| `menu_controls_320x200.png` | Controls: keycap/action rows reflecting plan defaults. |
+| `menu_controls_320x200.png` | Controls: ten-row keycap/action list matching `content/redoubt/game.kiln` `[bindings]` and the Wave 3 shell (`W A S D` .. `ENTER`, 12 px pitch). |
 | `menu_volume_320x200.png` | Volume: Master/Music/SFX 10-segment meters, selected-row state. |
-| `menu_credits_320x200.png` | Credits: original-work, licence and no-third-party copy. |
+| `menu_credits_320x200.png` | Credits: twelve-line original-work, licence, independence and no-third-party copy (10 px pitch), matching the shell credits screen. |
 | `gameplay_320x200.png` | Gameplay reference: room with source textures/sprites, weapon, crosshair, pickup message, populated status bar. |
 | `pause_320x200.png` | Pause: dim overlay + PAUSED panel and four rows. |
 | `death_320x200.png` | Death: SIGNAL LOST, alert emblem, stats, RETRY/TITLE. |
@@ -373,10 +373,11 @@ reversible default recorded here and in `manifest.json`:
    ring, crimson shield); secret door is a subtle beacon-brick panel.
 8. **Fonts:** 8x8 fixed UI cell (ASCII 32-126) with 2x HUD digits, original
    glyphs authored in `artlib.py`; uppercase menu copy.
-9. **Controls copy in the Controls mockup** mirrors plan section 4.1 defaults
-   (WASD, mouse look, LMB/Space fire, E use, 1/2 weapons, M mute, F fullscreen,
-   ESC pause, Enter confirm). Final bindings belong to `implementer`; update
-   the mockup copy if bindings change.
+9. **Controls copy in the Controls mockup** matches the Wave 3 bindings in
+   `content/redoubt/game.kiln`: WASD move/strafe, mouse look, LMB/Space fire,
+   E use, 1/2 weapons, P pause, Esc release/back, M mute, F fullscreen, Enter
+   confirm (ten rows, 12 px pitch). Final bindings belong to `implementer`;
+   update the mockup copy if bindings change.
 10. **Volume model:** Master / Music / SFX, 0-100 in 10-segment steps, audio
     unlocks on first click; no settings persistence in phase 1.
 11. **Source format:** indexed PNG (colour type 3, bit depth 8, `tRNS` index 0);

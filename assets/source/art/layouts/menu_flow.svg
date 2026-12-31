@@ -78,6 +78,6 @@
 <text x="512" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">pause: overlay_dim (50% checker) + panel</text>
 <text x="512" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">death: emblem_alert, crosshair hidden</text>
 <text x="512" y="418" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">win: emblem_ready, stats + CONTINUE</text>
-<text x="24" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Input bindings are owned by implementer; menu_controls mockup mirrors plan defaults (WASD, mouse, LMB/Space, E, 1/2, M, F, ESC, ENTER).</text>
+<text x="24" y="438" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Input bindings are owned by implementer (content/redoubt game.kiln); menu_controls mockup mirrors the final ten-row copy (WASD, MOUSE, LMB/SPACE, E, 1/2, P, ESC, M, F, ENTER).</text>
 <text x="24" y="454" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">All menu copy is ASCII using font_ui_8x8.png (no external fonts, images or tracking); no secrets or raw transcripts in screens.</text>
 </svg>

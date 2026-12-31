@@ -418,9 +418,10 @@ def mockup_controls():
         ("LMB / SPACE", "FIRE"),
         ("E", "USE / INTERACT"),
         ("1 / 2", "SWITCH WEAPON"),
+        ("P", "PAUSE"),
+        ("ESC", "RELEASE / BACK"),
         ("M", "MUTE AUDIO"),
         ("F", "FULLSCREEN"),
-        ("ESC", "PAUSE"),
         ("ENTER", "CONFIRM"),
     ]
     y = 50
@@ -440,7 +441,7 @@ def mockup_controls():
         cv.px(151, y + 4, ramp("amber", 8))
         cv.px(150, y + 5, ramp("amber", 7))
         cv.text(160, y, action, ramp("bone", 12), 1, shadow=INK, shadow_off=(1, 1))
-        y += 13
+        y += 12
     footer_text(cv, "ESC BACK", CREAM)
     return cv
 
@@ -499,15 +500,17 @@ def mockup_credits():
         ("ART & DESIGN - FRONTEND", ramp("bone", 12)),
         ("ORIGINAL PIXEL ART - CC0-1.0", ramp("steel", 9)),
         ("SOUND - GENERALIST", ramp("bone", 12)),
-        ("ORIGINAL SYNTHESIS - CC0-1.0", ramp("steel", 9)),
+        ("ORIGINAL AUDIO - CC0-1.0", ramp("steel", 9)),
         ("NO THIRD-PARTY ASSETS OR MARKS", ramp("amber", 8)),
+        ("AN INDEPENDENT PROJECT", ramp("amber", 8)),
+        ("NOT AFFILIATED WITH ID SOFTWARE", ramp("steel", 9)),
         ("THANK YOU FOR PLAYING", ramp("signal", 9)),
     ]
     y = 48
     for text, color in lines:
         if text:
             cv.text_centered(160, y, text, color, 1, shadow=INK, shadow_off=(1, 1))
-        y += 11
+        y += 10
     footer_text(cv, "ESC BACK", CREAM)
     return cv
 

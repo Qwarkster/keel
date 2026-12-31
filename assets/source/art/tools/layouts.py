@@ -292,7 +292,7 @@ def menu_flow():
     for i, line in enumerate(hud_lines):
         fill = C_TEXT if i % 2 == 0 else C_DIM
         parts.append(f'<text x="512" y="{334 + i * 12}" font-family="{FONT}" font-size="9" fill="{fill}">{escape(line)}</text>')
-    parts.append(f'<text x="24" y="438" font-family="{FONT}" font-size="10" fill="{C_DIM}">Input bindings are owned by implementer; menu_controls mockup mirrors plan defaults (WASD, mouse, LMB/Space, E, 1/2, M, F, ESC, ENTER).</text>')
+    parts.append(f'<text x="24" y="438" font-family="{FONT}" font-size="10" fill="{C_DIM}">Input bindings are owned by implementer (content/redoubt game.kiln); menu_controls mockup mirrors the final ten-row copy (WASD, MOUSE, LMB/SPACE, E, 1/2, P, ESC, M, F, ENTER).</text>')
     parts.append(f'<text x="24" y="454" font-family="{FONT}" font-size="10" fill="{C_DIM}">All menu copy is ASCII using font_ui_8x8.png (no external fonts, images or tracking); no secrets or raw transcripts in screens.</text>')
     parts.append('</svg>')
     return "\n".join(parts)
