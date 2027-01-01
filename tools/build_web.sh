@@ -25,6 +25,9 @@ cp target/wasm32-unknown-unknown/release/keel_web.wasm dist/keel.wasm
 PACK_ROOT="${KEEL_PACK_ROOT:-content/redoubt}"
 cargo run -q -p keel-cli -- pack --root "$PACK_ROOT" --out dist/game.kpak
 
+# Stable modes so a rebuild leaves a committed dist/ clean in git.
+find dist -type f -exec chmod 0644 {} +
+
 for f in index.html style.css glue.js keel.wasm game.kpak; do
   if [ ! -s "dist/$f" ]; then
     echo "error: dist/$f is missing or empty" >&2

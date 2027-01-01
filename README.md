@@ -62,8 +62,9 @@ python3 tools/serve.py --dir dist --port 8080
 Open `http://127.0.0.1:8080/` in a normal desktop browser tab. Do not open
 `dist/index.html` via `file://` (fetch and wasm need HTTP). The `dist/` bundle
 is completely offline: it contains no remote URLs, third-party fonts, scripts
-or trackers. A fresh clone of `main` builds and passes `./tools/verify.sh`
-with the commands above.
+or trackers. It is committed at release commits (see `docs/DEPLOY.md`) so
+static consumers can sync it without building. A fresh clone of `main` builds
+and passes `./tools/verify.sh` with the commands above.
 
 There is no GitHub Actions workflow: the org bans Actions, so
 `./tools/verify.sh` is the local merge gate and its output is the evidence
