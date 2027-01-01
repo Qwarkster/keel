@@ -14,6 +14,29 @@ symlink; rollback is a symlink flip plus a service restart. Served commit:
 `dist/game.kpak` sha256
 `02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0`).
 
+## Committed `dist/` release artifact
+
+The five-file browser bundle (`dist/index.html`, `dist/style.css`,
+`dist/glue.js`, `dist/keel.wasm`, `dist/game.kpak`, ~2.19 MiB total) is
+committed at release commits rather than gitignored, so static consumers can
+pin a commit SHA and sync `dist/` without building. The showcase sync
+(`sync.toml` `[repos.keel]` with `strip_prefix = "dist"`) pins such a release
+commit.
+
+`tools/build_web.sh` is deterministic at this toolchain: rebuilding from a
+release commit reproduces the committed bytes, matching the served `00341f2`
+digests above. Check with:
+
+```bash
+sha256sum dist/keel.wasm dist/game.kpak
+# e4ace1b47e7c54931072d46ab63b528d8f8ef843d3529938a7341b4f84ad9ef8  dist/keel.wasm
+# 02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0  dist/game.kpak
+```
+
+`dist/` contains no secrets or env files; after changing `web/` or engine code
+that should ship, run `./tools/build_web.sh`, commit the refreshed `dist/`
+with the change, and update the digests above if they moved.
+
 ## Host facts and port
 
 - Host: home host (`powerdesk`), user `dave`, LAN IP `192.168.100.204`,

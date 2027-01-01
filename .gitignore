@@ -1,6 +1,6 @@
 # Rust build output
 /target/
-/dist/
+# dist/ is committed at release commits; see docs/DEPLOY.md
 
 # Python
 __pycache__/

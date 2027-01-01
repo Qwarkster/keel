@@ -1,0 +1,1396 @@
+/* Redoubt — Keel engine demo static presentation shell.
+   Palette values are the Redoubt 256 source palette (assets/source/art/palette).
+   All in-stage dimensions use --u = one 320x200 logical pixel, so overlays
+   track the canvas at every scale with nearest-neighbour pixels. */
+
+:root {
+  color-scheme: dark;
+
+  /* System colours (palette indices 1-15) */
+  --void: #000000;
+  --ink: #080a0e;
+  --white: #faf6ec;
+  --cream: #f2e8cc;
+  --amber: #ffc440;
+  --amber-dim: #a87020;
+  --red: #e84838;
+  --red-dark: #882020;
+  --green: #58cc88;
+  --ui-steel: #8090a0;
+
+  /* Ramp steps used by the shell (step numbers follow Redoubt 256) */
+  --slate-0: #070b10;
+  --slate-1: #0c1219;
+  --slate-2: #111922;
+  --slate-3: #16202a;
+  --slate-4: #1b2733;
+  --slate-5: #24323f;
+  --slate-6: #2c3c4b;
+  --slate-8: #3d5163;
+  --deep-0: #03070d;
+  --deep-1: #050c15;
+  --deep-2: #08121c;
+  --deep-3: #0a1724;
+  --steel-0: #0b1016;
+  --steel-1: #121920;
+  --steel-2: #19222b;
+  --steel-3: #202b36;
+  --steel-4: #273440;
+  --steel-5: #32404e;
+  --steel-7: #475a6c;
+  --steel-8: #52667a;
+  --steel-9: #62778b;
+  --steel-10: #72889c;
+  --steel-11: #8398ac;
+  --amber-3: #4a2c0a;
+  --amber-4: #59350c;
+  --amber-5: #6c420f;
+  --amber-6: #805012;
+  --amber-7: #935d15;
+  --amber-8: #a66a18;
+  --amber-10: #c48729;
+  --amber-11: #d39632;
+  --amber-13: #ecba5f;
+  --amber-14: #f5d183;
+  --amber-15: #ffe7a8;
+  --rust-2: #2e160e;
+  --rust-4: #442014;
+  --rust-5: #522718;
+  --rust-6: #612e1b;
+  --crimson-2: #370e10;
+  --crimson-3: #461114;
+  --violet-4: #291c3e;
+  --bone-11: #b9aa88;
+  --bone-12: #c9b995;
+  --signal-12: #5ecf8c;
+
+  --font-ui: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--deep-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 28px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--deep-2) 0%, var(--deep-0) 62%),
+    var(--deep-0);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 20;
+  padding: 8px 12px;
+  background: var(--amber);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+:where(a, button, canvas, [tabindex]):focus-visible {
+  outline: 2px solid var(--amber-14);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   Shell and 320x200 stage
+   ------------------------------------------------------------------------- */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.stage {
+  --stage-w: min(960px, calc(100vw - 24px));
+  --u: calc(var(--stage-w) / 320);
+
+  position: relative;
+  width: var(--stage-w);
+  aspect-ratio: 320 / 200;
+  overflow: hidden;
+  background: var(--deep-0);
+  box-shadow:
+    0 0 0 1px var(--steel-5),
+    0 18px 48px rgb(0 0 0 / 55%);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.stage :where(button, canvas, [tabindex]):focus-visible {
+  outline: max(2px, calc(0.75 * var(--u))) solid var(--white);
+  outline-offset: max(2px, calc(0.5 * var(--u)));
+}
+
+/* Static screen-state routing: #shell[data-state] selects one overlay. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+#shell[data-state="loading"] .screen-loading,
+#shell[data-state="error"] .screen-error {
+  display: grid;
+  place-items: center;
+}
+
+#shell[data-state="title"] .screen-title,
+#shell[data-state="controls"] .screen-controls,
+#shell[data-state="volume"] .screen-volume,
+#shell[data-state="credits"] .screen-credits,
+#shell[data-state="paused"] .screen-pause,
+#shell[data-state="death"] .screen-death,
+#shell[data-state="win"] .screen-win {
+  display: block;
+}
+
+/* The playing state shows the canvas only; the mute/status row stays in DOM. */
+/* Hidden screens are display:none, which removes their controls from the tab
+   order and the accessibility tree; the playing state leaves every overlay
+   hidden and shows the canvas only. No inert attributes: glue.js owns state
+   changes and does not toggle them. */
+
+/* -------------------------------------------------------------------------
+   Shared components: emblems, panels, menu rows, headers and footers
+   ------------------------------------------------------------------------- */
+
+.emblem {
+  display: block;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+}
+
+.emblem-2x {
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+}
+
+.emblem-3x {
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+}
+
+.chevron-rule {
+  --rule-color: var(--amber-7);
+  position: absolute;
+  display: block;
+  height: calc(4 * var(--u));
+  margin: 0;
+}
+
+.chevron-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(2 * var(--u));
+  height: calc(1 * var(--u));
+  background: linear-gradient(
+    to right,
+    var(--rule-color) 0 calc(50% - calc(12 * var(--u))),
+    transparent calc(50% - calc(12 * var(--u))) calc(50% + calc(12 * var(--u))),
+    var(--rule-color) calc(50% + calc(12 * var(--u))) 100%
+  );
+}
+
+.chevron-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(10 * var(--u));
+  height: calc(4 * var(--u));
+  transform: translateX(-50%);
+  background: var(--rule-color);
+  clip-path: polygon(50% 0, 100% 100%, 75% 100%, 50% 45%, 25% 100%, 0 100%);
+}
+
+.panel {
+  position: absolute;
+  background-color: var(--slate-2);
+  border: calc(1 * var(--u)) solid var(--ink);
+  box-shadow:
+    inset calc(1 * var(--u)) calc(1 * var(--u)) 0 0 var(--steel-8),
+    inset calc(2 * var(--u)) calc(2 * var(--u)) 0 0 var(--steel-4),
+    inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 0 var(--steel-0),
+    inset calc(-2 * var(--u)) calc(-2 * var(--u)) 0 0 var(--deep-0);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: calc(3 * var(--u));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--amber-7), var(--amber-7)) left top / calc(5 * var(--u)) calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) left top / calc(1 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) right top / calc(5 * var(--u)) calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) right top / calc(1 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) left bottom / calc(5 * var(--u)) calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) left bottom / calc(1 * var(--u)) calc(5 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) right bottom / calc(5 * var(--u)) calc(1 * var(--u)) no-repeat,
+    linear-gradient(var(--amber-7), var(--amber-7)) right bottom / calc(1 * var(--u)) calc(5 * var(--u)) no-repeat;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+}
+
+.menu-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(12 * var(--u));
+  margin: 0;
+  padding: 0 calc(6 * var(--u)) 0 calc(16 * var(--u));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  cursor: pointer;
+}
+
+.menu-row:hover:not(.is-selected) {
+  color: var(--white);
+  background-color: var(--slate-3);
+}
+
+.menu-row.is-selected {
+  background-color: var(--rust-2);
+  color: var(--amber);
+  box-shadow:
+    inset 0 0 0 calc(1 * var(--u)) var(--amber-7),
+    inset 0 calc(1 * var(--u)) 0 var(--amber-5),
+    inset 0 calc(-1 * var(--u)) 0 var(--amber-3);
+}
+
+.menu-row.is-selected::before {
+  content: "";
+  position: absolute;
+  left: calc(6 * var(--u));
+  top: 50%;
+  width: calc(6 * var(--u));
+  height: calc(8 * var(--u));
+  transform: translateY(-50%);
+  background: var(--amber);
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+}
+
+/* Controls / Volume / Credits menu screens */
+
+.screen-menu {
+  overflow: hidden;
+  background-color: var(--deep-2);
+  background-image:
+    radial-gradient(ellipse at center, transparent 38%, rgb(8 10 14 / 72%) 100%),
+    linear-gradient(180deg, var(--deep-1) 0%, var(--deep-2) 40%, var(--slate-2) 78%, var(--deep-2) 100%);
+}
+
+.menu-header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(320 * var(--u));
+  height: calc(34 * var(--u));
+  background-color: var(--deep-0);
+  background-image:
+    repeating-linear-gradient(to right, var(--amber-6) 0 calc(1 * var(--u)), transparent calc(1 * var(--u)) calc(12 * var(--u))),
+    linear-gradient(to bottom, transparent calc(32 * var(--u)), var(--ink) calc(32 * var(--u)) calc(33 * var(--u)), var(--steel-4) calc(33 * var(--u)) calc(34 * var(--u)));
+  background-repeat: no-repeat;
+  background-position: calc(8 * var(--u)) calc(32 * var(--u)), 0 0;
+  background-size: calc(304 * var(--u)) calc(1 * var(--u)), 100% 100%;
+}
+
+.emblem-header-left,
+.emblem-header-right {
+  position: absolute;
+  top: calc(2 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+}
+
+.emblem-header-left {
+  left: calc(8 * var(--u));
+}
+
+.emblem-header-right {
+  left: calc(284 * var(--u));
+}
+
+.menu-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(9 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(16 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--ink);
+}
+
+.menu-chevron {
+  left: calc(68 * var(--u));
+  top: calc(25 * var(--u));
+  width: calc(184 * var(--u));
+}
+
+.menu-footer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(320 * var(--u));
+  height: calc(18 * var(--u));
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(4 * var(--u));
+  background-color: var(--deep-0);
+  background-image:
+    repeating-linear-gradient(to right, var(--amber-6) 0 calc(1 * var(--u)), transparent calc(1 * var(--u)) calc(12 * var(--u))),
+    linear-gradient(to bottom, var(--ink) 0 calc(1 * var(--u)), var(--steel-4) calc(1 * var(--u)) calc(2 * var(--u)));
+  background-repeat: no-repeat;
+  background-position: calc(8 * var(--u)) calc(1 * var(--u)), 0 0;
+  background-size: calc(304 * var(--u)) calc(1 * var(--u)), 100% 100%;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.menu-footer span {
+  display: block;
+}
+
+/* -------------------------------------------------------------------------
+   Loading and error states (docs/HUD.md section 7.8)
+   ------------------------------------------------------------------------- */
+
+.screen-loading,
+.screen-error {
+  background-color: var(--deep-1);
+  background-image:
+    radial-gradient(ellipse at center, transparent 30%, rgb(8 10 14 / 78%) 100%),
+    linear-gradient(180deg, var(--deep-1) 0%, var(--deep-2) 100%);
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  max-width: calc(300 * var(--u));
+  padding: calc(8 * var(--u));
+  text-align: center;
+}
+
+.screen-heading {
+  margin: 0;
+  font-size: calc(16 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--ink);
+}
+
+.progress {
+  width: calc(160 * var(--u));
+  height: calc(10 * var(--u));
+  padding: calc(1 * var(--u));
+  background: var(--deep-1);
+  box-shadow:
+    inset 0 0 0 calc(1 * var(--u)) var(--ink),
+    inset 0 0 0 calc(2 * var(--u)) var(--steel-4);
+}
+
+.progress-fill {
+  display: block;
+  width: 62%;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--amber-14) 0 calc(2 * var(--u)), var(--amber-10) calc(2 * var(--u)) calc(6 * var(--u)), var(--rust-5) calc(6 * var(--u)) 100%);
+}
+
+.loading-copy,
+.error-copy,
+.error-retry {
+  margin: 0;
+  font-size: calc(8 * var(--u));
+  line-height: calc(10 * var(--u));
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.loading-copy {
+  color: var(--cream);
+}
+
+.error-copy,
+.error-retry {
+  color: var(--amber);
+}
+
+/* -------------------------------------------------------------------------
+   Title screen (docs/HUD.md section 7.1)
+   ------------------------------------------------------------------------- */
+
+.screen-title {
+  overflow: hidden;
+  background: var(--deep-0);
+}
+
+.title-vista {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--deep-0);
+  background-image:
+    radial-gradient(circle at 78% 52%, var(--amber-15) 0 calc(1.2 * var(--u)), transparent calc(1.6 * var(--u))),
+    radial-gradient(circle at 78% 52%, rgb(255 196 64 / 38%) 0 calc(10 * var(--u)), transparent calc(30 * var(--u))),
+    linear-gradient(
+      180deg,
+      var(--deep-1) 0%,
+      var(--deep-2) 22%,
+      var(--slate-6) 38%,
+      var(--slate-8) 48%,
+      var(--rust-6) 56%,
+      var(--amber-4) 62%,
+      var(--deep-0) 66%,
+      var(--deep-1) 100%
+    );
+  box-shadow: inset 0 0 calc(70 * var(--u)) calc(18 * var(--u)) rgb(3 7 13 / 78%);
+}
+
+.title-tower {
+  position: absolute;
+  left: calc(52 * var(--u));
+  top: calc(62 * var(--u));
+  width: calc(22 * var(--u));
+  height: calc(72 * var(--u));
+  overflow: clip;
+  background: linear-gradient(90deg, var(--deep-0) 0%, var(--slate-4) 45%, var(--slate-2) 100%);
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+
+.title-tower::before {
+  content: "";
+  position: absolute;
+  left: calc(5 * var(--u));
+  top: calc(8 * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(14 * var(--u));
+  background: radial-gradient(circle, var(--amber-15) 0 calc(2 * var(--u)), var(--amber-10) calc(2.6 * var(--u)) calc(6 * var(--u)), transparent calc(7 * var(--u)));
+  box-shadow: 0 0 calc(26 * var(--u)) calc(12 * var(--u)) rgb(255 196 64 / 40%);
+}
+
+.title-tower::after {
+  content: "";
+  position: absolute;
+  left: calc(11 * var(--u));
+  top: calc(12 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(90 * var(--u));
+  background: linear-gradient(90deg, rgb(255 196 64 / 30%), rgb(255 196 64 / 0%) 85%);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+}
+
+.emblem-title {
+  position: absolute;
+  left: calc(16 * var(--u));
+  top: calc(18 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+}
+
+.title-logo {
+  position: absolute;
+  left: calc(50 * var(--u));
+  top: calc(20 * var(--u));
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  line-height: calc(24 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  text-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 var(--ink);
+}
+
+.title-underline {
+  position: absolute;
+  left: calc(52 * var(--u));
+  top: calc(46 * var(--u));
+  width: calc(158 * var(--u));
+  height: calc(2 * var(--u));
+  margin: 0;
+  background: linear-gradient(to bottom, var(--amber-7) 0 calc(1 * var(--u)), var(--amber-4) calc(1 * var(--u)) calc(2 * var(--u)));
+}
+
+.title-subtitle {
+  position: absolute;
+  left: calc(52 * var(--u));
+  top: calc(52 * var(--u));
+  margin: 0;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--amber);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.title-rule {
+  left: calc(52 * var(--u));
+  top: calc(66 * var(--u));
+  width: calc(158 * var(--u));
+}
+
+.title-menu {
+  left: calc(20 * var(--u));
+  top: calc(104 * var(--u));
+  width: calc(170 * var(--u));
+  height: calc(76 * var(--u));
+  padding: calc(7 * var(--u)) calc(8 * var(--u)) 0 calc(10 * var(--u));
+}
+
+.title-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(188 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.title-version {
+  position: absolute;
+  right: calc(8 * var(--u));
+  top: calc(188 * var(--u));
+  margin: 0;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--steel-11);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Controls screen (docs/HUD.md section 7.2)
+   ------------------------------------------------------------------------- */
+
+.panel-controls {
+  left: calc(24 * var(--u));
+  top: calc(42 * var(--u));
+  width: calc(272 * var(--u));
+  height: calc(135 * var(--u));
+  padding: calc(7 * var(--u)) calc(13 * var(--u)) 0;
+}
+
+.controls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: calc(110 * var(--u)) calc(12 * var(--u)) 1fr;
+  align-items: center;
+  height: calc(12 * var(--u));
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  height: calc(11 * var(--u));
+  padding: 0 calc(6 * var(--u));
+  background-color: var(--steel-3);
+  border-top: calc(1 * var(--u)) solid var(--steel-8);
+  border-left: calc(1 * var(--u)) solid var(--steel-7);
+  border-right: calc(1 * var(--u)) solid var(--steel-1);
+  border-bottom: calc(1 * var(--u)) solid var(--steel-1);
+  color: var(--cream);
+  font: inherit;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  letter-spacing: 0.04em;
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  white-space: nowrap;
+}
+
+.row-arrow {
+  justify-self: center;
+  width: calc(4 * var(--u));
+  height: calc(6 * var(--u));
+  background: var(--amber-7);
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+}
+
+.control-action {
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--bone-12);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   Volume screen (docs/HUD.md section 7.3)
+   ------------------------------------------------------------------------- */
+
+.panel-volume {
+  left: calc(48 * var(--u));
+  top: calc(46 * var(--u));
+  width: calc(224 * var(--u));
+  height: calc(103 * var(--u));
+}
+
+.volume-rows {
+  position: absolute;
+  left: calc(7 * var(--u));
+  top: calc(10 * var(--u));
+  width: calc(208 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+}
+
+.volume-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(58 * var(--u)) calc(100 * var(--u)) 1fr;
+  align-items: center;
+  height: calc(20 * var(--u));
+  padding: 0 calc(7 * var(--u)) calc(2 * var(--u)) calc(18 * var(--u));
+}
+
+.volume-row.is-selected {
+  background-color: var(--rust-2);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--amber-5);
+}
+
+.volume-row.is-selected::before {
+  content: "";
+  position: absolute;
+  left: calc(6 * var(--u));
+  top: calc(6 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(8 * var(--u));
+  background: var(--amber);
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+}
+
+.volume-label,
+.volume-value {
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  white-space: nowrap;
+}
+
+.volume-row.is-selected .volume-label,
+.volume-row.is-selected .volume-value,
+.volume-row.is-muted .volume-label,
+.volume-row.is-muted .volume-value {
+  color: var(--amber);
+}
+
+.volume-value {
+  text-align: right;
+}
+
+.meter {
+  display: flex;
+  gap: calc(2 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(9 * var(--u));
+}
+
+.seg {
+  display: block;
+  width: calc(8 * var(--u));
+  height: calc(9 * var(--u));
+  background-color: var(--deep-1);
+  box-shadow:
+    inset 0 calc(1 * var(--u)) 0 var(--steel-2),
+    inset 0 calc(-1 * var(--u)) 0 var(--steel-4),
+    inset calc(-1 * var(--u)) 0 0 var(--steel-3);
+}
+
+.seg.is-on {
+  background: linear-gradient(to bottom, var(--amber-11) 0 calc(1 * var(--u)), var(--amber-8) calc(1 * var(--u)) calc(8 * var(--u)), var(--rust-5) calc(8 * var(--u)) calc(9 * var(--u)));
+  box-shadow: inset calc(-1 * var(--u)) 0 0 var(--rust-4);
+}
+
+.volume-row.is-selected .seg.is-on {
+  background: linear-gradient(to bottom, var(--amber-14) 0 calc(1 * var(--u)), var(--amber-10) calc(1 * var(--u)) calc(8 * var(--u)), var(--rust-5) calc(8 * var(--u)) calc(9 * var(--u)));
+}
+
+.volume-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(81 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--steel-10);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Credits screen (docs/HUD.md section 7.4)
+   ------------------------------------------------------------------------- */
+
+.panel-credits {
+  left: calc(16 * var(--u));
+  top: calc(40 * var(--u));
+  width: calc(288 * var(--u));
+  height: calc(139 * var(--u));
+}
+
+.credits-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(7 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.credit-line {
+  font-size: calc(8 * var(--u));
+  line-height: calc(10 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  white-space: nowrap;
+}
+
+.credit-title {
+  color: var(--amber);
+}
+
+.credit-role {
+  color: var(--bone-12);
+}
+
+.credit-amber {
+  color: var(--amber);
+}
+
+.credit-thanks {
+  color: var(--signal-12);
+}
+
+/* -------------------------------------------------------------------------
+   Pause overlay (docs/HUD.md section 7.5)
+   ------------------------------------------------------------------------- */
+
+.screen-pause {
+  background-color: transparent;
+  background-image: conic-gradient(var(--ink) 25%, transparent 0 75%, var(--ink) 0);
+  background-size: calc(2 * var(--u)) calc(2 * var(--u));
+  background-position: 0 0;
+}
+
+.panel-pause {
+  left: calc(64 * var(--u));
+  top: calc(44 * var(--u));
+  width: calc(192 * var(--u));
+  height: calc(115 * var(--u));
+}
+
+.panel-heading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(9 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(16 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--ink);
+}
+
+.pause-rule {
+  left: calc(32 * var(--u));
+  top: calc(29 * var(--u));
+  width: calc(128 * var(--u));
+}
+
+.panel-pause nav {
+  position: absolute;
+  left: calc(11 * var(--u));
+  right: calc(10 * var(--u));
+  top: calc(40 * var(--u));
+}
+
+.panel-pause .menu-list {
+  gap: calc(4 * var(--u));
+}
+
+.pause-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(184 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Death screen (docs/HUD.md section 7.6)
+   ------------------------------------------------------------------------- */
+
+.screen-death {
+  overflow: hidden;
+  background: var(--deep-0);
+}
+
+.death-vista {
+  position: absolute;
+  inset: 0;
+  background-color: var(--deep-0);
+  background-image:
+    radial-gradient(ellipse at center, transparent 35%, rgb(8 10 14 / 82%) 100%),
+    linear-gradient(180deg, var(--deep-1) 0%, var(--crimson-2) 35%, var(--crimson-3) 72%, var(--deep-2) 100%);
+}
+
+.death-vista::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: conic-gradient(rgb(8 10 14 / 28%) 25%, transparent 0 75%, rgb(8 10 14 / 28%) 0);
+  background-size: calc(2 * var(--u)) calc(2 * var(--u));
+}
+
+.emblem-death {
+  position: absolute;
+  left: calc(118 * var(--u));
+  top: calc(8 * var(--u));
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+}
+
+.death-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(102 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(16 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 700;
+  color: var(--white);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--ink);
+}
+
+.death-subtitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(120 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--amber);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.death-stats {
+  left: calc(38 * var(--u));
+  top: calc(130 * var(--u));
+  width: calc(244 * var(--u));
+  height: calc(25 * var(--u));
+  padding: calc(3 * var(--u)) calc(7 * var(--u)) 0;
+}
+
+.death-stat-line {
+  display: flex;
+  justify-content: center;
+  gap: calc(24 * var(--u));
+  margin: 0;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+  white-space: nowrap;
+}
+
+.death-stat-line + .death-stat-line {
+  margin-top: calc(3 * var(--u));
+  color: var(--bone-11);
+}
+
+.stat-value {
+  color: inherit;
+}
+
+.death-menu {
+  position: absolute;
+  left: calc(108 * var(--u));
+  top: calc(161 * var(--u));
+  width: calc(104 * var(--u));
+}
+
+.death-menu .menu-list {
+  gap: calc(2 * var(--u));
+}
+
+.death-menu .menu-row {
+  padding-left: calc(14 * var(--u));
+}
+
+.death-menu li:nth-child(2) .menu-row {
+  padding-left: calc(38 * var(--u));
+}
+
+.death-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(189 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Win screen (docs/HUD.md section 7.7)
+   ------------------------------------------------------------------------- */
+
+.screen-win {
+  overflow: hidden;
+  background: var(--deep-0);
+}
+
+.win-vista {
+  position: absolute;
+  inset: 0;
+  background-color: var(--deep-0);
+  background-image:
+    radial-gradient(circle at 82% 42%, var(--amber-15) 0 calc(3 * var(--u)), var(--amber-14) calc(3 * var(--u)) calc(5 * var(--u)), transparent calc(10 * var(--u))),
+    radial-gradient(circle at 82% 42%, rgb(255 196 64 / 42%) 0 calc(18 * var(--u)), transparent calc(46 * var(--u))),
+    linear-gradient(
+      180deg,
+      var(--deep-2) 0%,
+      var(--deep-3) 18%,
+      var(--violet-4) 32%,
+      var(--rust-6) 42%,
+      var(--amber-8) 50%,
+      var(--amber-11) 54%,
+      var(--deep-2) 56%,
+      var(--deep-3) 100%
+    );
+}
+
+.win-tower {
+  position: absolute;
+  left: calc(34 * var(--u));
+  top: calc(52 * var(--u));
+  width: calc(34 * var(--u));
+  height: calc(84 * var(--u));
+  overflow: clip;
+  background: linear-gradient(90deg, var(--slate-1) 0%, var(--slate-5) 45%, var(--slate-2) 100%);
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+}
+
+.win-tower::before {
+  content: "";
+  position: absolute;
+  left: calc(10 * var(--u));
+  top: calc(8 * var(--u));
+  width: calc(14 * var(--u));
+  height: calc(16 * var(--u));
+  background: radial-gradient(circle, var(--white) 0 calc(2.2 * var(--u)), var(--amber-14) calc(2.8 * var(--u)) calc(6 * var(--u)), transparent calc(8 * var(--u)));
+  box-shadow: 0 0 calc(24 * var(--u)) calc(10 * var(--u)) rgb(255 196 64 / 45%);
+}
+
+.win-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(10 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(16 * var(--u));
+  line-height: calc(16 * var(--u));
+  font-weight: 700;
+  color: var(--white);
+  text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--ink);
+}
+
+.win-subtitle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(28 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--amber);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.panel-win {
+  left: calc(64 * var(--u));
+  top: calc(44 * var(--u));
+  width: calc(192 * var(--u));
+  height: calc(129 * var(--u));
+}
+
+.win-stats {
+  position: absolute;
+  left: calc(17 * var(--u));
+  right: calc(16 * var(--u));
+  top: calc(7 * var(--u));
+  margin: 0;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(12 * var(--u));
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  box-shadow: 0 calc(1 * var(--u)) 0 var(--deep-3);
+}
+
+.stat-row dt {
+  color: var(--steel-10);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.stat-row dd {
+  margin: 0;
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.win-divider {
+  position: absolute;
+  left: calc(9 * var(--u));
+  right: calc(10 * var(--u));
+  top: calc(67 * var(--u));
+  height: calc(1 * var(--u));
+  margin: 0;
+  background: var(--steel-3);
+}
+
+.win-menu {
+  position: absolute;
+  left: calc(15 * var(--u));
+  top: calc(74 * var(--u));
+  width: calc(161 * var(--u));
+}
+
+.win-menu .menu-list {
+  gap: calc(2 * var(--u));
+}
+
+.win-menu .menu-row {
+  padding-left: calc(16 * var(--u));
+}
+
+.win-menu li:nth-child(2) .menu-row {
+  padding-left: calc(42 * var(--u));
+}
+
+.win-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(109 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--steel-10);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+.win-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(184 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(8 * var(--u));
+  line-height: calc(8 * var(--u));
+  color: var(--cream);
+  text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 var(--ink);
+}
+
+/* -------------------------------------------------------------------------
+   Page chrome: status, mute, colophon, noscript
+   ------------------------------------------------------------------------- */
+
+.status-row {
+  width: min(960px, calc(100vw - 24px));
+  margin: 12px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+#status {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--steel-11);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 34px;
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--steel-7);
+  border-radius: 0;
+  background-color: var(--steel-3);
+  box-shadow:
+    inset 0 1px 0 var(--steel-8),
+    inset 0 -2px 0 var(--steel-0);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background-color: var(--steel-4);
+}
+
+.chip[aria-pressed="true"],
+#shell[data-muted="true"] #mute {
+  border-color: var(--amber);
+  background-color: var(--rust-2);
+  color: var(--amber);
+}
+
+.chip-key {
+  display: inline-block;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+}
+
+.colophon {
+  width: min(960px, calc(100vw - 24px));
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--steel-4);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--steel-11);
+  text-align: left;
+}
+
+.colophon-title {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+
+.colophon p {
+  max-width: 82ch;
+  margin: 0 0 6px;
+}
+
+.colophon code {
+  font: inherit;
+  color: var(--amber-14);
+}
+
+.colophon .lower {
+  text-transform: lowercase;
+}
+
+.noscript {
+  width: min(960px, calc(100vw - 24px));
+  margin: 16px auto 0;
+  padding: 10px 12px;
+  border: 1px solid var(--amber);
+  background: var(--rust-2);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------
+   Fullscreen and responsive presentation
+   ------------------------------------------------------------------------- */
+
+#shell:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  background: var(--deep-0);
+}
+
+#shell:fullscreen .stage {
+  --stage-w: min(100vw, 160vh);
+  --u: calc(var(--stage-w) / 320);
+  width: var(--stage-w);
+  box-shadow: none;
+}
+
+#shell:fullscreen .status-row,
+#shell:fullscreen .colophon {
+  display: none;
+}
+
+.stage:fullscreen {
+  --stage-w: min(100vw, 160vh);
+  --u: calc(var(--stage-w) / 320);
+  width: var(--stage-w);
+  height: auto;
+  aspect-ratio: 320 / 200;
+  margin: auto;
+  box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding-top: 8px;
+  }
+
+  .stage {
+    --stage-w: 100vw;
+    --u: calc(var(--stage-w) / 320);
+    width: var(--stage-w);
+    box-shadow: none;
+  }
+
+  .status-row,
+  .colophon,
+  .noscript {
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .colophon {
+    padding-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
