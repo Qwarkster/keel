@@ -28,74 +28,99 @@
 <text x="34" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">BASE</text>
 <text x="108" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">hud/status_bar_expanded_320x32.png</text>
 <text x="108" y="217" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Opaque 320x32, blit at (0,168). Static panels VIT 2-55, KEYS 58-151, ARSENAL 154-263, SCORE 266-317. No baked em</text>
-<text x="108" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">blem; optional emblem is a playfield sprite slot.</text>
-<line x1="32" y1="240" x2="828" y2="240" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 0</text>
-<text x="108" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">vital, right ink x=49 y=175 (screen)</text>
-<text x="108" y="263" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, 0-100, no leading zeros, text_cream; crimson step 10 when &lt;= 25. Icon icon_vital_16x16.png @ (5,178)</text>
-<text x="108" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">.</text>
-<text x="108" y="289" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">well x22-52 y178-194</text>
-<line x1="32" y1="299" x2="828" y2="299" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="307" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 1</text>
-<text x="108" y="307" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">weapon_name, x=158 y=171 (screen)</text>
-<text x="108" y="322" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Uppercase 8x8 text, max 10 chars: TIDECASTER, BREACHER, ARCLANCE, FLENSER, HAILCASTER. Pips at x 238/243/248/253</text>
-<text x="108" y="335" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">/258 y 3-9.</text>
-<text x="108" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">slot 0-4 order = WEAPON_ORDER</text>
-<line x1="32" y1="358" x2="828" y2="358" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 2</text>
-<text x="108" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_rivet, right ink x=180 y=188 (screen)</text>
-<text x="108" y="381" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 integer 0-999; label RIV @ (158,178). Crimson step 10 at 0. Well x157-181 y186-196.</text>
-<text x="108" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Tidecaster pool</text>
-<line x1="32" y1="404" x2="828" y2="404" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 3</text>
-<text x="108" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_shell, right ink x=206 y=188 (screen)</text>
-<text x="108" y="427" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 integer 0-999; label SHL @ (184,178). Crimson step 10 at 0. Well x183-207 y186-196.</text>
-<text x="108" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Breacher + Flenser pool</text>
-<line x1="32" y1="450" x2="828" y2="450" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 4</text>
-<text x="108" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_cell, right ink x=232 y=188 (screen)</text>
-<text x="108" y="473" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 integer 0-999; label CEL @ (210,178). Crimson step 10 at 0. Well x209-233 y186-196.</text>
-<text x="108" y="486" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Arc Lance pool</text>
-<line x1="32" y1="496" x2="828" y2="496" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="504" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 5</text>
-<text x="108" y="504" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_charge, right ink x=258 y=188 (screen)</text>
-<text x="108" y="519" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 integer 0-999; label CHG @ (236,178). Crimson step 10 at 0. Well x235-259 y186-196.</text>
-<text x="108" y="532" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Hailcaster pool</text>
-<line x1="32" y1="542" x2="828" y2="542" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 6</text>
-<text x="108" y="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">weapon_slot, int 0-4</text>
-<text x="108" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Highlights pip n+1 in the ARSENAL panel (amber pip); other pips steel step 4. Derived by scripts on player.set_w</text>
-<text x="108" y="578" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">eapon(index).</text>
-<text x="108" y="591" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">0=Tidecaster 1=Breacher 2=Arc Lance 3=Flenser 4=Hailcaster</text>
+<text x="108" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">blem.</text>
+<text x="108" y="243" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">docs/HUD.md section 10; FORMATS v2 section 13</text>
+<line x1="32" y1="253" x2="828" y2="253" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 0</text>
+<text x="108" y="261" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">vital, right ink x=49 y=183 (screen)</text>
+<text x="108" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=3, label="VIT" at (24,171); 0-100, text_cream, crimson step 10 when &lt;= 25. Icon icon_vital_16</text>
+<text x="108" y="289" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">x16.png @ (5,178).</text>
+<text x="108" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 section 6 field 0</text>
+<line x1="32" y1="312" x2="828" y2="312" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 1</text>
+<text x="108" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_rivet, right ink x=180 y=188</text>
+<text x="108" y="335" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=3, label="RIV" at (158,178); 0-999, crimson at 0. Renames the W1C magazine slot for the 4-amm</text>
+<text x="108" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">o model.</text>
+<text x="108" y="361" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Tidecaster pool; DESIGN-P2 field 1</text>
+<line x1="32" y1="371" x2="828" y2="371" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="379" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 2</text>
+<text x="108" y="379" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_shell, right ink x=206 y=188</text>
+<text x="108" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=3, label="SHL" at (184,178); 0-999. Renames the W1C reserve slot for the 4-ammo model.</text>
+<text x="108" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Breacher + Flenser pool; DESIGN-P2 field 2</text>
+<line x1="32" y1="417" x2="828" y2="417" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="425" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 12</text>
+<text x="108" y="425" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_cell, right ink x=232 y=188</text>
+<text x="108" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=3, label="CEL" at (210,178); 0-999, crimson at 0. Free slot in the 5A 0-15 map.</text>
+<text x="108" y="453" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Arc Lance pool; new Phase 2 field</text>
+<line x1="32" y1="463" x2="828" y2="463" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="471" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 13</text>
+<text x="108" y="471" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">ammo_charge, right ink x=258 y=188</text>
+<text x="108" y="486" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=3, label="CHG" at (236,178); 0-999, crimson at 0. Free slot in the 5A 0-15 map.</text>
+<text x="108" y="499" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">Hailcaster pool; new Phase 2 field</text>
+<line x1="32" y1="509" x2="828" y2="509" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="517" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 3</text>
+<text x="108" y="517" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">score, right ink x=313 y=183</text>
+<text x="108" y="532" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">8x8 digits, digits=6 (zero-padded), label="SCORE" at (270,171); 0-999999, text_cream.</text>
+<text x="108" y="545" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 field 3</text>
+<line x1="32" y1="555" x2="828" y2="555" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="563" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 4</text>
+<text x="108" y="563" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">weapon_name, x=158 y=171 (left)</text>
+<text x="108" y="578" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Uppercase 8x8 text, max 10 chars: TIDECASTER, BREACHER, ARCLANCE, FLENSER, HAILCASTER.</text>
+<text x="108" y="591" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 field 4</text>
 <line x1="32" y1="601" x2="828" y2="601" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="609" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 7</text>
-<text x="108" y="609" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">score, right ink x=313 y=183 (screen)</text>
-<text x="108" y="624" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Six zero-padded 8x8 digits, text_cream; well x268-315 y179-194; label SCORE @ (270,171).</text>
-<text x="108" y="637" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">0-999999</text>
-<line x1="32" y1="647" x2="828" y2="647" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 8</text>
-<text x="108" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">objective_level, right ink x=312 y=188 (screen)</text>
-<text x="108" y="670" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Playfield HUD field (not status bar): 8x8 uppercase text, max 24 chars, right-aligned, amber step 9 with ink sha</text>
-<text x="108" y="683" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">dow. Hidden when a boss bar replaces it.</text>
-<text x="108" y="696" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">e.g. SLUICE - VALVES 1/3</text>
-<line x1="32" y1="706" x2="828" y2="706" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="714" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">sprite 0-4</text>
-<text x="108" y="714" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">key slots amber/verdigris/crimson/cobalt/ivory</text>
-<text x="108" y="729" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Origins (62,180), (80,180), (98,180), (116,180), (134,180), 16x16. Frame 0 = icon_key_empty_16x16.png, frame 1 =</text>
-<text x="108" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3"> icon_key_&lt;colour&gt;_16x16.png. Draw every slot every frame.</text>
-<text x="108" y="755" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">shape codes: diamond / ring / shield / hex / star</text>
-<line x1="32" y1="765" x2="828" y2="765" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="773" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">screen</text>
-<text x="108" y="773" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">message line x10 y8; boss bar y6-30</text>
-<text x="108" y="788" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Message line stays x10 y8 max 36 chars. When the Warden boss bar is visible (playfield y 6-30), the message line</text>
-<text x="108" y="801" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3"> shifts to y 34 and objective_level to y 36.</text>
-<text x="108" y="814" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">hud.prompt cues for boss phases</text>
-<line x1="32" y1="824" x2="828" y2="824" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="34" y="832" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">overlay</text>
-<text x="108" y="832" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">weapon slot -&gt; overlay group</text>
-<text x="108" y="847" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Weapon overlay groups: 0 weapon_tidecaster, 1 weapon_breacher, 2 weapon_arclance, 3 weapon_flenser, 4 weapon_hai</text>
-<text x="108" y="860" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">lcaster; blit 64x64 at (128,104). Crosshair optional per .kui.</text>
-<text x="108" y="873" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">docs/ART.md section 10</text>
-<line x1="32" y1="883" x2="828" y2="883" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
-<text x="24" y="706" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">All coordinates are screen pixels (status-bar local y = screen y - 168). Slot names are the frontend proposal for generalist 5A FORMATS v2 and 6B ui.kui; no content/*.kui file is edited in Wave 5B.</text>
+<text x="34" y="609" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 5</text>
+<text x="108" y="609" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">objective_level, right ink x=312 y=188</text>
+<text x="108" y="624" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Playfield HUD field (not status bar): uppercase 8x8, max 24 chars, amber step 9 with ink shadow; e.g. SLUICE - V</text>
+<text x="108" y="637" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">ALVES 1/3.</text>
+<text x="108" y="650" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 field 5</text>
+<line x1="32" y1="660" x2="828" y2="660" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="668" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">field 11</text>
+<text x="108" y="668" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">chapter_level, x=10 y=188 (left)</text>
+<text x="108" y="683" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Optional playfield chapter/level label, max 18 chars, steel step 9 with ink shadow; e.g. CH2 - SLUICE. Shares sc</text>
+<text x="108" y="696" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">reen y with field 5 on the left side.</text>
+<text x="108" y="709" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 field 11</text>
+<line x1="32" y1="719" x2="828" y2="719" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="727" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">fields 6-10</text>
+<text x="108" y="727" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">key status text fallback</text>
+<text x="108" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Reserved by DESIGN-P2 section 6 for the five key status slots if a pack chooses text widgets; the frontend sourc</text>
+<text x="108" y="755" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">e plan uses sprite slots 0-4 instead.</text>
+<text x="108" y="768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">optional; no source changes needed</text>
+<line x1="32" y1="778" x2="828" y2="778" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="786" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">sprite 0-4</text>
+<text x="108" y="786" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">key slots amber/verdigris/crimson/cobalt/ivory</text>
+<text x="108" y="801" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Origins (62,180), (80,180), (98,180), (116,180), (134,180), 16x16. Each widget binds a 2-frame sprite_id (frame </text>
+<text x="108" y="814" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">0 empty silhouette, frame 1 held key) packed at import; W1C source PNGs stay separate 16x16 files.</text>
+<text x="108" y="827" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">hud.sprite(i, frame) per SCRIPTING section 8.5</text>
+<line x1="32" y1="837" x2="828" y2="837" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="845" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">sprite 5</text>
+<text x="108" y="845" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">optional weapon pips</text>
+<text x="108" y="860" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Optional 5-frame pips sprite at (238,171) where frame n highlights weapon slot n; if omitted the five pip wells </text>
+<text x="108" y="873" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">stay dark and field 4 carries the weapon identity.</text>
+<text x="108" y="886" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">optional; uses sprite slot 5</text>
+<line x1="32" y1="896" x2="828" y2="896" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="904" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">weapon</text>
+<text x="108" y="904" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">[weapon_overlay] slots 0-4</text>
+<text x="108" y="919" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">slot 0 weapon_tidecaster, 1 weapon_breacher, 2 weapon_arclance, 3 weapon_flenser, 4 weapon_hailcaster, all at (1</text>
+<text x="108" y="932" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">28,104). Frame order idle_00, fire_00, fire_01, recover_00 matches FORMATS section 13.4.</text>
+<text x="108" y="945" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">optional per pack</text>
+<line x1="32" y1="955" x2="828" y2="955" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">screens</text>
+<text x="108" y="963" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">play, title, chapters, controls, volume, credits, pause, death, win</text>
+<text x="108" y="978" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">chapters screen rows use ui_sel_chapters 0/1/2 plus BACK; message (10,8) max 36; prompt (10,154); flash over the</text>
+<text x="108" y="991" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3"> playfield; crosshair normal/fire/hit/use at (152,76).</text>
+<text x="108" y="1004" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">DESIGN-P2 section 6; FORMATS section 13</text>
+<line x1="32" y1="1014" x2="828" y2="1014" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="1022" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">boss</text>
+<text x="108" y="1022" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">boss bar y 6-30 (mockup variant)</text>
+<text x="108" y="1037" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Boss bar is a play-screen overlay: stage name, phase pips and segmented HP (thresholds 66%/33%). The boss mockup</text>
+<text x="108" y="1050" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3"> places its telegraph line at y 34 below the bar; the .kui prompt widget default remains (10,154).</text>
+<text x="108" y="1063" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">hud.prompt phase/telegraph cues</text>
+<line x1="32" y1="1073" x2="828" y2="1073" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="34" y="1081" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">anchors</text>
+<text x="108" y="1081" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">.kui text anchor math</text>
+<text x="108" y="1096" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">Art tables list ink edges. For .kui field widgets: right-aligned anchor x = ink edge + 3; left-aligned anchor x </text>
+<text x="108" y="1109" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">= ink left - 1 (8x8 font cell has 1 px left bearing and 2 px right bearing).</text>
+<text x="108" y="1122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#58cc88">FORMATS section 13.2</text>
+<line x1="32" y1="1132" x2="828" y2="1132" stroke="#395063" stroke-width="1" stroke-opacity="0.5"/>
+<text x="24" y="706" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8ba0b3">All coordinates are screen pixels (status-bar local y = screen y - 168). Field/sprite numbering follows generalist 5A docs/FORMATS.md v2 section 13 and content/redoubt/DESIGN-P2.md section 6; no content/*.kui file is edited in Wave 5B.</text>
 </svg>

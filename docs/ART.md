@@ -537,7 +537,10 @@ icons use the same five bow shapes as pickups and doors.
 
 The Phase 1 status bar (`hud/status_bar_320x32.png`), its coordinates and all
 Phase 1 assets are unchanged; the expanded bar is an additional source for the
-Wave 6A/7B `.kui` migration. Mockup copy stays ASCII and original.
+Wave 6A/7B `.kui` migration. Slot numbering and widget usage follow generalist
+5A `docs/FORMATS.md` v2 section 13 and `content/redoubt/DESIGN-P2.md` section 6;
+`docs/HUD.md` section 10 gives the exact field/sprite map. Mockup copy stays
+ASCII and original.
 
 ### 10.5 Wave 5B regeneration and verification
 

@@ -496,20 +496,24 @@ def layout_status_bar_expanded():
     parts.append(f'<rect x="24" y="{ty}" width="812" height="500" fill="{L.C_PANEL}" stroke="{L.C_STROKE}" stroke-width="1"/>')
     rows = [
         ("BASE", "hud/status_bar_expanded_320x32.png",
-         "Opaque 320x32, blit at (0,168). Static panels VIT 2-55, KEYS 58-151, ARSENAL 154-263, SCORE 266-317. No baked emblem; optional emblem is a playfield sprite slot.",
-         None),
-        ("field 0", "vital, right ink x=49 y=175 (screen)", "8x8 digits, 0-100, no leading zeros, text_cream; crimson step 10 when <= 25. Icon icon_vital_16x16.png @ (5,178).", "well x22-52 y178-194"),
-        ("field 1", "weapon_name, x=158 y=171 (screen)", "Uppercase 8x8 text, max 10 chars: TIDECASTER, BREACHER, ARCLANCE, FLENSER, HAILCASTER. Pips at x 238/243/248/253/258 y 3-9.", "slot 0-4 order = WEAPON_ORDER"),
-        ("field 2", "ammo_rivet, right ink x=180 y=188 (screen)", "8x8 integer 0-999; label RIV @ (158,178). Crimson step 10 at 0. Well x157-181 y186-196.", "Tidecaster pool"),
-        ("field 3", "ammo_shell, right ink x=206 y=188 (screen)", "8x8 integer 0-999; label SHL @ (184,178). Crimson step 10 at 0. Well x183-207 y186-196.", "Breacher + Flenser pool"),
-        ("field 4", "ammo_cell, right ink x=232 y=188 (screen)", "8x8 integer 0-999; label CEL @ (210,178). Crimson step 10 at 0. Well x209-233 y186-196.", "Arc Lance pool"),
-        ("field 5", "ammo_charge, right ink x=258 y=188 (screen)", "8x8 integer 0-999; label CHG @ (236,178). Crimson step 10 at 0. Well x235-259 y186-196.", "Hailcaster pool"),
-        ("field 6", "weapon_slot, int 0-4", "Highlights pip n+1 in the ARSENAL panel (amber pip); other pips steel step 4. Derived by scripts on player.set_weapon(index).", "0=Tidecaster 1=Breacher 2=Arc Lance 3=Flenser 4=Hailcaster"),
-        ("field 7", "score, right ink x=313 y=183 (screen)", "Six zero-padded 8x8 digits, text_cream; well x268-315 y179-194; label SCORE @ (270,171).", "0-999999"),
-        ("field 8", "objective_level, right ink x=312 y=188 (screen)", "Playfield HUD field (not status bar): 8x8 uppercase text, max 24 chars, right-aligned, amber step 9 with ink shadow. Hidden when a boss bar replaces it.", "e.g. SLUICE - VALVES 1/3"),
-        ("sprite 0-4", "key slots amber/verdigris/crimson/cobalt/ivory", "Origins (62,180), (80,180), (98,180), (116,180), (134,180), 16x16. Frame 0 = icon_key_empty_16x16.png, frame 1 = icon_key_<colour>_16x16.png. Draw every slot every frame.", "shape codes: diamond / ring / shield / hex / star"),
-        ("screen", "message line x10 y8; boss bar y6-30", "Message line stays x10 y8 max 36 chars. When the Warden boss bar is visible (playfield y 6-30), the message line shifts to y 34 and objective_level to y 36.", "hud.prompt cues for boss phases"),
-        ("overlay", "weapon slot -> overlay group", "Weapon overlay groups: 0 weapon_tidecaster, 1 weapon_breacher, 2 weapon_arclance, 3 weapon_flenser, 4 weapon_hailcaster; blit 64x64 at (128,104). Crosshair optional per .kui.", "docs/ART.md section 10"),
+         "Opaque 320x32, blit at (0,168). Static panels VIT 2-55, KEYS 58-151, ARSENAL 154-263, SCORE 266-317. No baked emblem.",
+         "docs/HUD.md section 10; FORMATS v2 section 13"),
+        ("field 0", "vital, right ink x=49 y=183 (screen)", "8x8 digits, digits=3, label=\"VIT\" at (24,171); 0-100, text_cream, crimson step 10 when <= 25. Icon icon_vital_16x16.png @ (5,178).", "DESIGN-P2 section 6 field 0"),
+        ("field 1", "ammo_rivet, right ink x=180 y=188", "8x8 digits, digits=3, label=\"RIV\" at (158,178); 0-999, crimson at 0. Renames the W1C magazine slot for the 4-ammo model.", "Tidecaster pool; DESIGN-P2 field 1"),
+        ("field 2", "ammo_shell, right ink x=206 y=188", "8x8 digits, digits=3, label=\"SHL\" at (184,178); 0-999. Renames the W1C reserve slot for the 4-ammo model.", "Breacher + Flenser pool; DESIGN-P2 field 2"),
+        ("field 12", "ammo_cell, right ink x=232 y=188", "8x8 digits, digits=3, label=\"CEL\" at (210,178); 0-999, crimson at 0. Free slot in the 5A 0-15 map.", "Arc Lance pool; new Phase 2 field"),
+        ("field 13", "ammo_charge, right ink x=258 y=188", "8x8 digits, digits=3, label=\"CHG\" at (236,178); 0-999, crimson at 0. Free slot in the 5A 0-15 map.", "Hailcaster pool; new Phase 2 field"),
+        ("field 3", "score, right ink x=313 y=183", "8x8 digits, digits=6 (zero-padded), label=\"SCORE\" at (270,171); 0-999999, text_cream.", "DESIGN-P2 field 3"),
+        ("field 4", "weapon_name, x=158 y=171 (left)", "Uppercase 8x8 text, max 10 chars: TIDECASTER, BREACHER, ARCLANCE, FLENSER, HAILCASTER.", "DESIGN-P2 field 4"),
+        ("field 5", "objective_level, right ink x=312 y=188", "Playfield HUD field (not status bar): uppercase 8x8, max 24 chars, amber step 9 with ink shadow; e.g. SLUICE - VALVES 1/3.", "DESIGN-P2 field 5"),
+        ("field 11", "chapter_level, x=10 y=188 (left)", "Optional playfield chapter/level label, max 18 chars, steel step 9 with ink shadow; e.g. CH2 - SLUICE. Shares screen y with field 5 on the left side.", "DESIGN-P2 field 11"),
+        ("fields 6-10", "key status text fallback", "Reserved by DESIGN-P2 section 6 for the five key status slots if a pack chooses text widgets; the frontend source plan uses sprite slots 0-4 instead.", "optional; no source changes needed"),
+        ("sprite 0-4", "key slots amber/verdigris/crimson/cobalt/ivory", "Origins (62,180), (80,180), (98,180), (116,180), (134,180), 16x16. Each widget binds a 2-frame sprite_id (frame 0 empty silhouette, frame 1 held key) packed at import; W1C source PNGs stay separate 16x16 files.", "hud.sprite(i, frame) per SCRIPTING section 8.5"),
+        ("sprite 5", "optional weapon pips", "Optional 5-frame pips sprite at (238,171) where frame n highlights weapon slot n; if omitted the five pip wells stay dark and field 4 carries the weapon identity.", "optional; uses sprite slot 5"),
+        ("weapon", "[weapon_overlay] slots 0-4", "slot 0 weapon_tidecaster, 1 weapon_breacher, 2 weapon_arclance, 3 weapon_flenser, 4 weapon_hailcaster, all at (128,104). Frame order idle_00, fire_00, fire_01, recover_00 matches FORMATS section 13.4.", "optional per pack"),
+        ("screens", "play, title, chapters, controls, volume, credits, pause, death, win", "chapters screen rows use ui_sel_chapters 0/1/2 plus BACK; message (10,8) max 36; prompt (10,154); flash over the playfield; crosshair normal/fire/hit/use at (152,76).", "DESIGN-P2 section 6; FORMATS section 13"),
+        ("boss", "boss bar y 6-30 (mockup variant)", "Boss bar is a play-screen overlay: stage name, phase pips and segmented HP (thresholds 66%/33%). The boss mockup places its telegraph line at y 34 below the bar; the .kui prompt widget default remains (10,154).", "hud.prompt phase/telegraph cues"),
+        ("anchors", ".kui text anchor math", "Art tables list ink edges. For .kui field widgets: right-aligned anchor x = ink edge + 3; left-aligned anchor x = ink left - 1 (8x8 font cell has 1 px left bearing and 2 px right bearing).", "FORMATS section 13.2"),
     ]
     y = ty + 22
     for name, left, dyn, note in rows:
@@ -525,7 +529,7 @@ def layout_status_bar_expanded():
             y += 13
         parts.append(f'<line x1="32" y1="{y - 3}" x2="828" y2="{y - 3}" stroke="{L.C_STROKE}" stroke-width="1" stroke-opacity="0.5"/>')
         y += 5
-    parts.append(f'<text x="24" y="706" font-family="{L.FONT}" font-size="10" fill="{L.C_DIM}">All coordinates are screen pixels (status-bar local y = screen y - 168). Slot names are the frontend proposal for generalist 5A FORMATS v2 and 6B ui.kui; no content/*.kui file is edited in Wave 5B.</text>')
+    parts.append(f'<text x="24" y="706" font-family="{L.FONT}" font-size="10" fill="{L.C_DIM}">All coordinates are screen pixels (status-bar local y = screen y - 168). Field/sprite numbering follows generalist 5A docs/FORMATS.md v2 section 13 and content/redoubt/DESIGN-P2.md section 6; no content/*.kui file is edited in Wave 5B.</text>')
     parts.append('</svg>')
     return "\n".join(parts)
 

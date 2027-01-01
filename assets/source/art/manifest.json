@@ -1340,8 +1340,8 @@
       "kind": "layout.svg",
       "format": "svg",
       "description": "Annotated Phase 2 expanded status bar: embedded example PNG, module boxes, and planned .kui field/sprite slots for 5 weapons, 4 ammo fields and 5 keys.",
-      "bytes": 20412,
-      "sha256": "6611536c381da9e695e92c5d9b84cc9b2188d6a9b480fefdbe73578852770ca1",
+      "bytes": 24761,
+      "sha256": "2b6f31b5aa5c18419c7bad708efddea53533ad26c0edea54afa1a00e7ddb1c6f",
       "self_contained": true
     },
     {
