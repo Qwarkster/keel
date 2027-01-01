@@ -181,9 +181,18 @@ def main():
         info = parsed.get(rel)
         if info:
             check(32 <= info["w"] <= 64 and 32 <= info["h"] <= 64, rel + ": sprite must be 32-64 px in both dimensions")
+    for rel in kinds.get("sprite.mechanism", []):
+        info = parsed.get(rel)
+        if info:
+            check(32 <= info["w"] <= 48 and 32 <= info["h"] <= 48,
+                  rel + ": mechanism sprite must be 32-48 px in both dimensions")
     for rel in kinds.get("sprite.fx", []):
         check_kind(rel, 16, 16, True)
+    for rel in kinds.get("sprite.fx.large", []):
+        check_kind(rel, 32, 32, True)
     for rel in kinds.get("hud.status_bar", []):
+        check_kind(rel, 320, 32, False)
+    for rel in kinds.get("hud.status_bar.expanded", []):
         check_kind(rel, 320, 32, False)
     for rel in kinds.get("hud.crosshair", []):
         check_kind(rel, 16, 16, True)
@@ -260,6 +269,100 @@ def main():
                    "crosshair_states_16x16.svg", "menu_flow.svg"):
         check(has("layouts/" + layout), "missing layout " + layout)
 
+    # ---- Phase 2 Wave 5B expansion coverage ----
+    exp_walls = (
+        "wall_forge_brick", "wall_undercroft_soot_brick", "wall_sluice_tile", "wall_canal_grille",
+        "wall_boiler_plate", "wall_furnace_grate", "wall_garrison_plaster", "wall_reliquary_brick",
+        "wall_spire_marble", "wall_spire_brick", "wall_observatory_panel", "wall_spire_window_slit",
+        "wall_warden_relief", "wall_reactor_pipework", "wall_catwalk_backwall", "wall_reactor_coil",
+    )
+    for req in exp_walls:
+        check(("textures/walls/%s.png" % req) in walls, "missing expansion wall texture " + req)
+    check(len(walls) >= 24, "need at least 24 wall textures after Phase 2 expansion")
+    for req in ("door_key_cobalt", "door_key_ivory", "door_beacon_shutter"):
+        check(("textures/doors/%s.png" % req) in doors, "missing expansion door texture " + req)
+    for wpn in ("arclance", "flenser", "hailcaster"):
+        for fr in ("idle_00", "fire_00", "fire_01", "recover_00"):
+            check(has("sprites/weapons/weapon_%s_%s.png" % (wpn, fr)),
+                  "missing expansion weapon frame %s %s" % (wpn, fr))
+    exp_enemy_frames = {
+        "emplacement": ["idle_00", "idle_01", "alert_00", "attack_00", "attack_01",
+                        "hurt_00", "death_00", "death_01", "death_02"],
+        "striker": ["idle_00", "walk_00", "walk_01", "alert_00", "attack_00", "attack_01",
+                    "hurt_00", "death_00", "death_01", "death_02"],
+        "mortar": ["idle_00", "idle_01", "alert_00", "telegraph_00", "telegraph_01",
+                   "attack_00", "attack_01", "hurt_00", "death_00", "death_01", "death_02"],
+        "warden": ["idle_00", "idle_01", "alert_00", "phase1_00", "phase2_00", "phase3_00",
+                   "telegraph_00", "telegraph_01", "attack_00", "attack_01", "sweep_00",
+                   "charge_00", "summon_00", "hurt_00", "death_00", "death_01", "death_02"],
+    }
+    for enemy, frames in exp_enemy_frames.items():
+        for fr in frames:
+            check(has("sprites/enemies/%s_%s.png" % (enemy, fr)),
+                  "missing expansion enemy frame %s_%s" % (enemy, fr))
+        check(has("sprites/enemies/%s_alert_00.png" % enemy), "missing alert frame for " + enemy)
+    for item in ("item_key_cobalt", "item_key_ivory", "item_ammo_cell", "item_ammo_charge",
+                 "item_weapon_arclance", "item_weapon_flenser", "item_weapon_hailcaster"):
+        for fr in ("00", "01"):
+            check(has("sprites/items/%s_%s.png" % (item, fr)),
+                  "missing expansion item frame %s_%s" % (item, fr))
+    exp_mechanisms = {
+        "mechanism_switch": 2, "mechanism_plate": 2, "mechanism_keg": 2, "mechanism_pylon": 2,
+        "mechanism_core": 3, "mechanism_valve": 2, "mechanism_gate": 2, "mechanism_shutter": 2,
+        "mechanism_vent": 3, "mechanism_cache": 2,
+    }
+    for mech, nframes in exp_mechanisms.items():
+        for fi in range(nframes):
+            check(has("sprites/mechanisms/%s_%02d.png" % (mech, fi)),
+                  "missing mechanism frame %s_%02d" % (mech, fi))
+    exp_fx = {"fx_arcbolt": 2, "fx_mortar_shell": 2, "fx_explosion": 4, "fx_steam": 2}
+    for fx, nframes in exp_fx.items():
+        for fi in range(nframes):
+            check(has("sprites/fx/%s_%02d.png" % (fx, fi)),
+                  "missing expansion fx frame %s_%02d" % (fx, fi))
+    for colour in ("amber", "verdigris", "crimson", "cobalt", "ivory"):
+        check(has("hud/icon_key_%s_16x16.png" % colour), "missing key HUD icon " + colour)
+    check(has("hud/status_bar_expanded_320x32.png"), "missing expanded status bar source")
+    for mock in ("chapter_select_320x200.png", "boss_arena_320x200.png", "gameplay_expanded_320x200.png"):
+        check(has("mockups/" + mock), "missing expansion mockup " + mock)
+    for layout in ("status_bar_expanded_320x32.svg", "loombright_art_direction.svg"):
+        check(has("layouts/" + layout), "missing expansion layout " + layout)
+
+    # count expansion sprite sets and frames from manifest groups
+    exp_asset_by_path = {a["path"]: a for a in assets}
+    exp_set_names = set()
+    exp_sprite_frames = 0
+    for rel in paths:
+        if not rel.startswith("sprites/") or not rel.endswith(".png"):
+            continue
+        is_exp = (rel.startswith("sprites/mechanisms/")
+                  or rel.startswith("sprites/weapons/weapon_arclance_")
+                  or rel.startswith("sprites/weapons/weapon_flenser_")
+                  or rel.startswith("sprites/weapons/weapon_hailcaster_")
+                  or rel.startswith("sprites/fx/fx_arcbolt_")
+                  or rel.startswith("sprites/fx/fx_mortar_shell_")
+                  or rel.startswith("sprites/fx/fx_explosion_")
+                  or rel.startswith("sprites/fx/fx_steam_")
+                  or rel.startswith("sprites/items/item_key_cobalt_")
+                  or rel.startswith("sprites/items/item_key_ivory_")
+                  or rel.startswith("sprites/items/item_ammo_cell_")
+                  or rel.startswith("sprites/items/item_ammo_charge_")
+                  or rel.startswith("sprites/items/item_weapon_arclance_")
+                  or rel.startswith("sprites/items/item_weapon_flenser_")
+                  or rel.startswith("sprites/items/item_weapon_hailcaster_")
+                  or rel.startswith("sprites/enemies/emplacement_")
+                  or rel.startswith("sprites/enemies/striker_")
+                  or rel.startswith("sprites/enemies/mortar_")
+                  or rel.startswith("sprites/enemies/warden_"))
+        if is_exp:
+            exp_sprite_frames += 1
+            grp = exp_asset_by_path.get(rel, {}).get("group")
+            check(bool(grp), rel + ": expansion sprite needs a manifest group")
+            if grp:
+                exp_set_names.add(grp)
+    check(len(exp_set_names) >= 28, "need at least 28 expansion sprite sets, got %d" % len(exp_set_names))
+    check(exp_sprite_frames >= 100, "need at least 100 expansion sprite frames, got %d" % exp_sprite_frames)
+
     # manifest groups: frames must exist on disk
     for g in manifest.get("groups", []):
         check(bool(g.get("name")) and bool(g.get("frames", g.get("states"))), "group missing frames")
@@ -292,14 +395,19 @@ def main():
         t = art_doc.read_text(encoding="utf-8")
         low = t.lower()
         for needle in ("256", "64", "320", "200", "wolfenstein", "cc0-1.0", "palette", "animation",
-                       "crosshair", "menu", "trademark", "no third-party", "32"):
+                       "crosshair", "menu", "trademark", "no third-party", "32",
+                       "arclance", "flenser", "hailcaster", "emplacement", "striker", "mortar",
+                       "warden", "cobalt", "ivory", "loombright", "kui", "expansion",
+                       "mechanism", "chapter select"):
             check(needle in low, "docs/ART.md missing required content: " + needle)
         check("TBD" not in t and "TODO" not in t, "docs/ART.md contains TBD/TODO")
     if hud_doc.exists():
         t = hud_doc.read_text(encoding="utf-8")
         low = t.lower()
         for needle in ("320", "200", "status bar", "crosshair", "pause", "death", "win", "credits",
-                       "controls", "volume", "message", "emblem", "title"):
+                       "controls", "volume", "message", "emblem", "title",
+                       "chapter select", "warden", "kui", "cobalt", "ivory", "expanded",
+                       "hud.field", "hud.sprite", "ammo", "boss"):
             check(needle in low, "docs/HUD.md missing required content: " + needle)
         check("TBD" not in t and "TODO" not in t, "docs/HUD.md contains TBD/TODO")
 

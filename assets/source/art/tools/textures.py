@@ -10,7 +10,7 @@ import math
 
 from artlib import (
     Canvas, INK, WHITE, CREAM, AMBER, RED, GREEN, STEEL, ramp, hash2, BAYER4,
-    clamp,
+    clamp, KEY_RAMP,
 )
 
 T = 64
@@ -712,7 +712,7 @@ def tex_door_iron():
 
 def _key_lock_shape(cv, kind):
     cx, cy = 32, 31
-    rn = kind
+    rn = KEY_RAMP[kind]
     if kind == "amber":
         # diamond plate
         pts = [(cx, cy - 12), (cx + 12, cy), (cx, cy + 12), (cx - 12, cy)]
@@ -720,6 +720,17 @@ def _key_lock_shape(cv, kind):
         # round plate
         pts = [(cx + 12 * math.cos(math.radians(a)), cy + 12 * math.sin(math.radians(a)))
                for a in range(0, 360, 10)]
+    elif kind == "cobalt":
+        # hexagonal plate
+        pts = [(cx + 12 * math.cos(math.radians(a)), cy + 12 * math.sin(math.radians(a)))
+               for a in range(30, 390, 60)]
+    elif kind == "ivory":
+        # four-point star plate
+        pts = []
+        for i in range(8):
+            a = math.radians(i * 45 - 90)
+            r = 13 if i % 2 == 0 else 6
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     else:
         # chevron/shield plate
         pts = [(cx, cy - 13), (cx + 12, cy - 5), (cx + 10, cy + 8),
@@ -751,6 +762,7 @@ def _key_lock_shape(cv, kind):
 
 def tex_door_keyed(kind):
     cv = Canvas(T, T)
+    rn = KEY_RAMP[kind]
     _door_jamb(cv, "steel")
     # slab in the key colour
     for y in range(8, 60):
@@ -762,14 +774,14 @@ def tex_door_keyed(kind):
                 step = 8
             if x == 57 or y == 59:
                 step = 2
-            cv.px(x, y, ramp(kind, clamp(step, 2, 10)))
+            cv.px(x, y, ramp(rn, clamp(step, 2, 10)))
     # raised edge frame and vertical ribs
     cv.frame(8, 10, 55, 57, ramp("steel", 4))
-    cv.frame(9, 11, 54, 56, ramp(kind, 8))
+    cv.frame(9, 11, 54, 56, ramp(rn, 8))
     for rx in (15, 46):
         for y in range(12, 56):
-            cv.px(rx, y, ramp(kind, 9))
-            cv.px(rx + 1, y, ramp(kind, 3))
+            cv.px(rx, y, ramp(rn, 9))
+            cv.px(rx + 1, y, ramp(rn, 3))
     # horizontal rivet bands
     for by in (13, 53):
         cv.hline(10, 53, by, ramp("steel", 4))
@@ -781,8 +793,8 @@ def tex_door_keyed(kind):
     # glowing slits at corners
     for y in range(14, 52):
         if y % 5 < 3:
-            cv.px(7, y, ramp(kind, 11))
-            cv.px(56, y, ramp(kind, 8))
+            cv.px(7, y, ramp(rn, 11))
+            cv.px(56, y, ramp(rn, 8))
     # wear
     for (x, y) in ((10, 58), (11, 58), (52, 58), (53, 58), (10, 57), (53, 57)):
         cv.px(x, y, ramp("rust", 4))

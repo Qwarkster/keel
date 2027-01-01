@@ -94,6 +94,21 @@ def ramp(name, step):
 
 RAMP_NAMES = [r[0] for r in RAMPS]
 
+# Key colours map onto the shared palette: the five keys reuse existing ramps
+# (cobalt = deep blue ramp, ivory = bone ivory ramp) so no palette change is
+# needed for the Phase 2 expansion.
+KEY_RAMP = {
+    "amber": "amber",
+    "verdigris": "verdigris",
+    "crimson": "crimson",
+    "cobalt": "deep",
+    "ivory": "bone",
+}
+
+
+def key_ramp(kind):
+    return KEY_RAMP[kind]
+
 # index -> (ramp_name, step) for darkening/lightening helpers
 INDEX_RAMP = {0: ("void", 0)}
 for _i in range(16, 256):

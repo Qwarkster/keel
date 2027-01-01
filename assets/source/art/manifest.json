@@ -1,8 +1,9 @@
 {
   "schema": "keel.art-manifest.v1",
-  "package": "Redoubt original source art, HUD and menu package (Keel W1C)",
-  "version": 1,
+  "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion",
+  "version": 2,
   "generated_on": "2026-12-30",
+  "expansion_on": "2027-01-01",
   "generated_by": "assets/source/art/tools/generate_art.py",
   "license": "CC0-1.0",
   "palette": "palette/palette.json",
@@ -21,6 +22,10 @@
       32,
       64
     ],
+    "mechanism_bounds_px": [
+      32,
+      48
+    ],
     "font_cell_ui": [
       8,
       8
@@ -30,6 +35,10 @@
       16
     ],
     "status_bar": [
+      320,
+      32
+    ],
+    "status_bar_expanded": [
       320,
       32
     ],
@@ -44,7 +53,53 @@
     "transparent_index": 0,
     "png_format": "indexed colour type 3, bit depth 8, shared 256-colour palette; tRNS index 0 for sprites/HUD",
     "svg_format": "SVG 1.1, self-contained inline CSS and data URIs, no external fonts or links",
-    "tick_rate_hz": 60
+    "tick_rate_hz": 60,
+    "expansion_wall_textures": 16,
+    "expansion_door_textures": 3,
+    "expansion_sprite_sets": 28,
+    "expansion_sprite_frames": 105,
+    "expansion_weapons": [
+      "arclance",
+      "flenser",
+      "hailcaster"
+    ],
+    "expansion_enemies": [
+      "emplacement",
+      "striker",
+      "mortar",
+      "warden"
+    ],
+    "expansion_mechanisms": [
+      "mechanism_cache",
+      "mechanism_core",
+      "mechanism_gate",
+      "mechanism_keg",
+      "mechanism_plate",
+      "mechanism_pylon",
+      "mechanism_shutter",
+      "mechanism_switch",
+      "mechanism_valve",
+      "mechanism_vent"
+    ],
+    "expansion_fx": [
+      "fx_arcbolt",
+      "fx_explosion",
+      "fx_mortar_shell",
+      "fx_steam"
+    ],
+    "expansion_key_order": [
+      "amber",
+      "verdigris",
+      "crimson",
+      "cobalt",
+      "ivory"
+    ],
+    "expansion_ammo_fields": [
+      "rivet",
+      "shell",
+      "cell",
+      "charge"
+    ]
   },
   "groups": [
     {
@@ -318,6 +373,638 @@
         "alert"
       ],
       "loop": "static state overlays; idle is baked into the status bar base and can be replaced."
+    },
+    {
+      "name": "weapon_arclance",
+      "category": "weapon",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_01",
+          "ticks": 8
+        },
+        {
+          "frame": "recover_00",
+          "ticks": 19
+        }
+      ],
+      "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (29 ticks total); mapped to weapon slots 2-4 by ui.kui."
+    },
+    {
+      "name": "weapon_flenser",
+      "category": "weapon",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_01",
+          "ticks": 8
+        },
+        {
+          "frame": "recover_00",
+          "ticks": 15
+        }
+      ],
+      "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (25 ticks total); mapped to weapon slots 2-4 by ui.kui."
+    },
+    {
+      "name": "weapon_hailcaster",
+      "category": "weapon",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_00",
+          "ticks": 1
+        },
+        {
+          "frame": "fire_01",
+          "ticks": 12
+        },
+        {
+          "frame": "recover_00",
+          "ticks": 23
+        }
+      ],
+      "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (37 ticks total); mapped to weapon slots 2-4 by ui.kui."
+    },
+    {
+      "name": "emplacement",
+      "category": "enemy",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame; floor anchor at the bottom edge",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "idle_01",
+          "ticks": 30
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 6
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 10
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 8
+        },
+        {
+          "frame": "death_01",
+          "ticks": 10
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "idle/walk and telegraph frames loop; alert, attack and hurt are one-shot; death_02 holds."
+    },
+    {
+      "name": "striker",
+      "category": "enemy",
+      "frame_size": [
+        48,
+        64
+      ],
+      "anchor": "bottom-center (24, 63) in frame; floor anchor at the bottom edge",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "walk_00",
+          "ticks": 7
+        },
+        {
+          "frame": "walk_01",
+          "ticks": 7
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 5
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 8
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 7
+        },
+        {
+          "frame": "death_01",
+          "ticks": 9
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "idle/walk and telegraph frames loop; alert, attack and hurt are one-shot; death_02 holds."
+    },
+    {
+      "name": "mortar",
+      "category": "enemy",
+      "frame_size": [
+        48,
+        56
+      ],
+      "anchor": "bottom-center (24, 55) in frame; floor anchor at the bottom edge",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "idle_01",
+          "ticks": 30
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "telegraph_00",
+          "ticks": 24
+        },
+        {
+          "frame": "telegraph_01",
+          "ticks": 21
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 8
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 12
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 8
+        },
+        {
+          "frame": "death_01",
+          "ticks": 10
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "idle/walk and telegraph frames loop; alert, attack and hurt are one-shot; death_02 holds."
+    },
+    {
+      "name": "warden",
+      "category": "enemy",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "bottom-center (32, 63) in frame; floor anchor at the bottom edge",
+      "frames": [
+        {
+          "frame": "idle_00",
+          "ticks": 30
+        },
+        {
+          "frame": "idle_01",
+          "ticks": 30
+        },
+        {
+          "frame": "alert_00",
+          "ticks": 12
+        },
+        {
+          "frame": "phase1_00",
+          "ticks": 30
+        },
+        {
+          "frame": "phase2_00",
+          "ticks": 30
+        },
+        {
+          "frame": "phase3_00",
+          "ticks": 30
+        },
+        {
+          "frame": "telegraph_00",
+          "ticks": 12
+        },
+        {
+          "frame": "telegraph_01",
+          "ticks": 12
+        },
+        {
+          "frame": "attack_00",
+          "ticks": 8
+        },
+        {
+          "frame": "attack_01",
+          "ticks": 8
+        },
+        {
+          "frame": "sweep_00",
+          "ticks": 10
+        },
+        {
+          "frame": "charge_00",
+          "ticks": 8
+        },
+        {
+          "frame": "summon_00",
+          "ticks": 12
+        },
+        {
+          "frame": "hurt_00",
+          "ticks": 6
+        },
+        {
+          "frame": "death_00",
+          "ticks": 8
+        },
+        {
+          "frame": "death_01",
+          "ticks": 10
+        },
+        {
+          "frame": "death_02",
+          "ticks": 0
+        }
+      ],
+      "loop": "phase stances hold; telegraph/attack/sweep/charge/summon are one-shot; death_02 holds."
+    },
+    {
+      "name": "expansion_items",
+      "category": "item",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame; billboards stand on the floor",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 20
+        },
+        {
+          "frame": "01",
+          "ticks": 20
+        }
+      ],
+      "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint; sets: item_ammo_cell, item_ammo_charge, item_key_cobalt, item_key_ivory, item_weapon_arclance, item_weapon_flenser, item_weapon_hailcaster"
+    },
+    {
+      "name": "mechanism_switch",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_plate",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_keg",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_pylon",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        48
+      ],
+      "anchor": "bottom-center (16, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_core",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        48
+      ],
+      "anchor": "bottom-center (16, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 24
+        },
+        {
+          "frame": "02",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_valve",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_gate",
+      "category": "mechanism",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_shutter",
+      "category": "mechanism",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_vent",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 24
+        },
+        {
+          "frame": "02",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "mechanism_cache",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 24
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; the final frame holds until state changes."
+    },
+    {
+      "name": "fx_arcbolt",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        }
+      ],
+      "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts."
+    },
+    {
+      "name": "fx_mortar_shell",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        }
+      ],
+      "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts."
+    },
+    {
+      "name": "fx_explosion",
+      "category": "fx",
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 3
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        },
+        {
+          "frame": "02",
+          "ticks": 6
+        },
+        {
+          "frame": "03",
+          "ticks": 8
+        }
+      ],
+      "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts."
+    },
+    {
+      "name": "fx_steam",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 5
+        },
+        {
+          "frame": "01",
+          "ticks": 7
+        }
+      ],
+      "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts."
     }
   ],
   "assets": [
@@ -474,6 +1161,19 @@
       "sha256": "0e8f625dbb72025f814652667abf09fff35a98ada334eb9f8d85f1b20cc67a68"
     },
     {
+      "path": "hud/icon_key_cobalt_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Cobalt key HUD icon (hex bow).",
+      "bytes": 948,
+      "sha256": "e36b8202e0d001987cbf7e32c94f9cc23760bf8c7523772c6b8270391320b439"
+    },
+    {
       "path": "hud/icon_key_crimson_16x16.png",
       "kind": "hud.icon",
       "format": "png-indexed",
@@ -498,6 +1198,19 @@
       "description": "Empty key slot silhouette icon.",
       "bytes": 924,
       "sha256": "4a9ed35e305f07aa247ddc189a339cbfd593504f62dd67e78d1621d029ab552a"
+    },
+    {
+      "path": "hud/icon_key_ivory_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Ivory key HUD icon (star bow).",
+      "bytes": 940,
+      "sha256": "10452527b5c0a0e061e54a4016f30d0865fa9e0ef1cb3a3d92d9c1c4d74feeb1"
     },
     {
       "path": "hud/icon_key_verdigris_16x16.png",
@@ -565,6 +1278,19 @@
       "sha256": "fbe2d6a923a654b99a63493f2017d3364adeff0a4baf99fd53dfe7048024bdf5"
     },
     {
+      "path": "hud/status_bar_expanded_320x32.png",
+      "kind": "hud.status_bar.expanded",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 32,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Expanded Phase 2 status bar base: vital, five key slots, weapon strip and four ammo fields, score; no baked emblem.",
+      "bytes": 2386,
+      "sha256": "d14e3a70975c8ac5168d68553f428f7eb954cf16706c7d3eb0f4274fbbe7024c"
+    },
+    {
       "path": "layouts/crosshair_states_16x16.svg",
       "kind": "layout.svg",
       "format": "svg",
@@ -580,6 +1306,15 @@
       "description": "Annotated 320x200 screen zone map: playfield, status bar, margins, message line, crosshair and weapon anchors.",
       "bytes": 6527,
       "sha256": "76b96fe6b41feb7be278c0c3718cf50bea2e27a644ba4d84edf407fb3a436826",
+      "self_contained": true
+    },
+    {
+      "path": "layouts/loombright_art_direction.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Loombright art-direction scaffolding board: direction notes, proposed 16-ramp palette stops and 8x8/16x16 font-cell plan for Wave 6C.",
+      "bytes": 33849,
+      "sha256": "dfd054d3c26e6bf09684d81640152ace459a0031d0269f9c89aafd6145fd359a",
       "self_contained": true
     },
     {
@@ -599,6 +1334,41 @@
       "bytes": 13299,
       "sha256": "bea46c8c744278c4f63d493f4953e1d4597e6b5b1138bd1824c07714ac027203",
       "self_contained": true
+    },
+    {
+      "path": "layouts/status_bar_expanded_320x32.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Annotated Phase 2 expanded status bar: embedded example PNG, module boxes, and planned .kui field/sprite slots for 5 weapons, 4 ammo fields and 5 keys.",
+      "bytes": 24761,
+      "sha256": "2b6f31b5aa5c18419c7bad708efddea53533ad26c0edea54afa1a00e7ddb1c6f",
+      "self_contained": true
+    },
+    {
+      "path": "mockups/boss_arena_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Boss arena mockup: The Warden phase 2 at the Beacon Spire reactor, boss phase bar, telegraph line, HAILCASTER overlay and expanded 5-weapon/4-ammo/5-key status bar.",
+      "bytes": 13773,
+      "sha256": "3df97334ae3216b86ea24949a6afe8e36eb1ed84e13dc912d00a30b942ed5b16"
+    },
+    {
+      "path": "mockups/chapter_select_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Chapter Select mockup: three chapter rows with level lists, selected row bar/cursor and lock glyphs.",
+      "bytes": 7509,
+      "sha256": "b32008be4f0f7b91a11b3f1f5a5791e349f24a5d7b3e462680cbfac854e47e5b"
     },
     {
       "path": "mockups/death_320x200.png",
@@ -625,6 +1395,19 @@
       "description": "Gameplay reference layout: mockup room with source textures/sprites, weapon, crosshair, pickup message and populated status bar.",
       "bytes": 12468,
       "sha256": "f217d605b78d1c525be6423bbb7d9842e54f9aa1dfbeb02928dc6a907654708a"
+    },
+    {
+      "path": "mockups/gameplay_expanded_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Expanded gameplay mockup: Undercroft sluice/forge scene with new enemies, mechanism and pickups, Arc Lance overlay and the expanded status bar.",
+      "bytes": 13458,
+      "sha256": "0314bfb41e09ea1f8ec20e675a5398a696025bb577950ba8ed82e843416437ec"
     },
     {
       "path": "mockups/menu_controls_320x200.png",
@@ -759,6 +1542,145 @@
       "description": "Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (not a runtime asset).",
       "bytes": 103991,
       "sha256": "5c0f684ea42e42c2a4543ce834211cb174ca96c15b0eb0c4364be797390c0167"
+    },
+    {
+      "path": "previews/overview_expansion.png",
+      "kind": "preview",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 960,
+      "h": 840,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Review contact sheet of Phase 2 expansion textures, doors, sprites, mechanisms, FX, expanded HUD and mockups (not a runtime asset).",
+      "bytes": 109072,
+      "sha256": "234f099aa501bb5de11c649acda12618d97f096d8e168fe31df1dc2f41a1a93b"
+    },
+    {
+      "path": "sprites/enemies/emplacement_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, alert frame (sensor bright, amber rays).",
+      "bytes": 1404,
+      "sha256": "ebe5a88e07f954d86e4cf60ee3a828776227766f8cec16193119b585c22b5c32",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, pre-burst charge rings at both muzzles.",
+      "bytes": 1405,
+      "sha256": "16c9b779fc0f6f611f29860001d200502754a5f4185ee55f4402ca4f5b08e232",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, burst discharge (twin muzzle stars and smoke).",
+      "bytes": 1444,
+      "sha256": "f154b280962c1885b1e07fd6e723400e462f84bfcead919b19f6774a021ffda6",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 0 (turret slumps, dead sensor).",
+      "bytes": 1372,
+      "sha256": "b582184855980ac42a88df72c7ffcf4767261a7e50baa96d914033318b08bcb8",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 1 (collapsed turret heap).",
+      "bytes": 1155,
+      "sha256": "731e6e3bd51162c50f434f3febbf057a63fd8a3c5c82b4fa729740ddca9bd0ed",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 2 (wreckage with embers and smoke).",
+      "bytes": 1184,
+      "sha256": "7a5e7e72ab0e2f999fe70f7fcbf38e051c46d2f617a45b38437f88181bdc26a9",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, hurt recoil (tilt, cracked plate, crimson sparks).",
+      "bytes": 1406,
+      "sha256": "8eafde1cfcd0bcf51665e3409d34ba2d66065868b792be11e3d276e70a5d9969",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, idle frame 0 (sensor dim).",
+      "bytes": 1367,
+      "sha256": "eeb21402c62951c27b4d648cba99a87eb4c71713a04b3666550e473c88cdcf2d",
+      "group": "emplacement"
+    },
+    {
+      "path": "sprites/enemies/emplacement_idle_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, idle frame 1 (sensor pulse +1 px).",
+      "bytes": 1367,
+      "sha256": "562d7a99502f9e8cdface03525763ac5066e4f06e9b4cd204dfff653a993b7f2",
+      "group": "emplacement"
     },
     {
       "path": "sprites/enemies/hound_alert_00.png",
@@ -899,6 +1821,160 @@
       "bytes": 1472,
       "sha256": "63bf5fab8f806f882b62f7356cfcc8ff65397af4d4e9c1f7603569d0e0c5b430",
       "group": "hound"
+    },
+    {
+      "path": "sprites/enemies/mortar_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, alert frame (sensor bright, charge pip).",
+      "bytes": 1340,
+      "sha256": "aa546ed5ea993ceb8196240758dc27f0ee59a864eb35a4ac416ff1d2b623d531",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, attack launch (muzzle star burst and smoke).",
+      "bytes": 1375,
+      "sha256": "660122df2ce901d17f9e3c957ef80d5885308a3e889303522922f04eb3d96cfc",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, attack recoil (smoke plume and settle).",
+      "bytes": 1343,
+      "sha256": "e32293538f30e2f42e66f06d1609b369582b5b5ec570ee73bda84af42092f4a4",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 0 (tube collapses).",
+      "bytes": 1277,
+      "sha256": "fa0a90d6639e8063b8386291958a623b9f2ce4ab303d3d2d369935f23c6615ff",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 1 (fallen tube heap).",
+      "bytes": 1164,
+      "sha256": "4c6ae592f8039292238efe88ae7016124cdd16a76909e4dd1660d30bb1de84dd",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 2 (wreckage with embers and smoke).",
+      "bytes": 1187,
+      "sha256": "94f0dd5823f14c375841c15869e9198f63002d2eaf0b7ec0780d006998535677",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, hurt recoil (bent strut, crimson sparks).",
+      "bytes": 1266,
+      "sha256": "d95eb41ed2e17638e1cb12d56c025f59165afa702e6080a09cdaba6971b32ab4",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, idle frame 0 (tube rest).",
+      "bytes": 1302,
+      "sha256": "33790b87400aab15a82df35f9eb8cbb267537402ddcdec73ebb5957329557eec",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_idle_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, idle frame 1 (settle).",
+      "bytes": 1289,
+      "sha256": "7df66f966c9a29ff85dbd48cd9ef59b89407e5d0debad3ea0c15ff6cac124716",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_telegraph_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, telegraph 0 (charging ring at muzzle).",
+      "bytes": 1330,
+      "sha256": "e6fda34154e519991b44289f2c836c31e67b89a54978f50717e65c7cac4e5cb4",
+      "group": "mortar"
+    },
+    {
+      "path": "sprites/enemies/mortar_telegraph_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 56,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, telegraph 1 (peak charge ring and rays).",
+      "bytes": 1351,
+      "sha256": "e278817edfe795c10aafd80b8f3122da35062ecc9e295b0c20283e21ead2bacd",
+      "group": "mortar"
     },
     {
       "path": "sprites/enemies/sentinel_alert_00.png",
@@ -1055,6 +2131,414 @@
       "group": "sentinel"
     },
     {
+      "path": "sprites/enemies/striker_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, alert frame (crimson visor flare, carbines raised).",
+      "bytes": 1530,
+      "sha256": "ba99eedf0817305c6b9fd0f71d6eda138e0f7edf7c6b953dd7d7e557778ef9ce",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, attack wind-up (muzzle glow).",
+      "bytes": 1476,
+      "sha256": "b61189c40c80ed64c962978df7dcefde7ee44dae3480b5979a3431bd4756ca8a",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, attack burst (twin carbine flashes and smoke).",
+      "bytes": 1575,
+      "sha256": "c1a74bda7f9c76d87ddc9b098f6d2163236cfbd08ce78f108321925d6c0ad64f",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 0 (buckling, carbine dropped).",
+      "bytes": 1462,
+      "sha256": "ed15906e57abe6a8fadfe3bfef054f1fb6e00fe2ce8b85827f3d82840e4e9446",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 1 (collapsed heap).",
+      "bytes": 1176,
+      "sha256": "b9415b36fcfefb9d7ed4bc43f7e655be61c408a5fd0f14946ab611e5fc6b685a",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 2 (wreckage with embers and smoke).",
+      "bytes": 1196,
+      "sha256": "12b3f5df753bba7e21d281f59db32c163253e12d2035c52d82167ea87c991792",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, hurt recoil (lean back, crimson sparks).",
+      "bytes": 1500,
+      "sha256": "c94f4afe73a4e0247f3fc31236cf5032afabd8fa5e717aafbbc2e9b86c60e7bf",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, idle frame 0 (standing).",
+      "bytes": 1472,
+      "sha256": "18d400478536e1d785cf2a38bcfea56c83f4cc5a9eded3cd973fec450f1ad7f9",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_walk_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, walk frame 0 (left stride).",
+      "bytes": 1479,
+      "sha256": "7716b8ca58d9651d0d624fe743e9debed26a6d5ef33c06864ce9776c83f4a635",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/striker_walk_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, walk frame 1 (right stride).",
+      "bytes": 1487,
+      "sha256": "d37944f3bb4382f92f72db5cfddba69dc371040465c1132ea6d84001de61c32e",
+      "group": "striker"
+    },
+    {
+      "path": "sprites/enemies/warden_alert_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, alert frame (crown flare, visor rays).",
+      "bytes": 2048,
+      "sha256": "06a8eb1defb2c6e6f11aa9c61d1a6a60cbc20ef4e204899089d4ff221f956088",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_attack_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, barrage cannon burst (triple muzzle stars and smoke).",
+      "bytes": 2110,
+      "sha256": "0092fbc5cf955f60d17e1495c60508738fa1c8b37eae40badb09a6f41f80313b",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_attack_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, cone sweep start (crimson arc slash).",
+      "bytes": 2092,
+      "sha256": "92a919ba5487d5c48cbef792370d0631c2ef47f88f07a7fc8d3ef7d412115a38",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_charge_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, enraged charge lunge with speed streaks.",
+      "bytes": 2095,
+      "sha256": "c2d9298298c1df05d2d1b439ddfd908b788d6ef02da29fc66e1e350bc6498b8b",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_death_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 0 (buckling to knees, crown fallen).",
+      "bytes": 1947,
+      "sha256": "9ed50b66796d04dc961418f4f06ef38b858daeda1ceeb72bfb95495119132ade",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_death_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 1 (collapsed heap).",
+      "bytes": 1338,
+      "sha256": "d218a535bd5f8fd3ab5bd345c6357a73f23ae7312c342d8951fa56502018c106",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_death_02.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 2 (wreckage with embers and smoke).",
+      "bytes": 1398,
+      "sha256": "94835e1175b2c5204bebe9bf2a568d09907fbb1d9d4b0679302a1e773edc049a",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_hurt_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, hurt recoil (core dim, crimson sparks).",
+      "bytes": 2023,
+      "sha256": "1eb73154600d4d076199961985b13c4b2bb9043457afb0b424efeda63b2ab65e",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_idle_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, idle frame 0 (phase 1 stance, amber core).",
+      "bytes": 2009,
+      "sha256": "61375c2db0253beca29fba73e9a0a36a53cd9d8ec7f70aa6637decd9d9390701",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_idle_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, idle frame 1 (core pulse, 1 px settle).",
+      "bytes": 2016,
+      "sha256": "4510cb0608e153e4ef5bcf0d0394cd8748ce841cb9af52cb50a6273f52f9f2d9",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_phase1_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 1 stance (barrage cannon raised, amber core).",
+      "bytes": 2042,
+      "sha256": "8c90d5b7312a6a10c067c45f100680eb6f53bcf6f694fba5651fcbf9750213b8",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_phase2_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 2 stance (sweep blade extended, crimson core).",
+      "bytes": 2045,
+      "sha256": "606a038866b553729c6e940863350f20a2938c633148fc123470597c011019f1",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_phase3_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 3 stance (exposed core, broken crown, enraged).",
+      "bytes": 2070,
+      "sha256": "957b85ffd8579c09bf8e74b6201a3c97bb24a90a31629ac16727b6e55589e6a4",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_summon_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, summon ring sigil and violet glyphs at the feet.",
+      "bytes": 2117,
+      "sha256": "f4c0f49376431b8955f711824bd03891024bc4adb68dfc968bb91666ed65f56f",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_sweep_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, cone sweep follow-through (wide arc slash).",
+      "bytes": 2079,
+      "sha256": "4085f70e393e89afb78f04d86feed0b745cc0b83d54de9dfb003e6af70ac38c2",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_telegraph_00.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss telegraph 0 (core charge ring, brace).",
+      "bytes": 2037,
+      "sha256": "bf561e07fa900c488739c1d8689efc1b94c68cdf9db86ec73a18b5447069d628",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/enemies/warden_telegraph_01.png",
+      "kind": "sprite.enemy",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss telegraph 1 (peak charge rings and rays).",
+      "bytes": 2102,
+      "sha256": "0ebea4711eff416b2acfd2fe4d8576ca4e122644960959b3141191f51d7f174c",
+      "group": "warden"
+    },
+    {
+      "path": "sprites/fx/fx_arcbolt_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc bolt projectile FX: 2-frame ice-blue arc burst and decay, bright arc burst.",
+      "bytes": 928,
+      "sha256": "d20e81ae6e3fbd356c09c3f265e7a3fc79f2ece8f65083479dd710bffec83026",
+      "group": "fx_arcbolt",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_arcbolt_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc bolt projectile FX: 2-frame ice-blue arc burst and decay, decayed arc trail.",
+      "bytes": 905,
+      "sha256": "5ece75b5a6dcb5da72a9537518cf2b6897b8783ed98d8740f2641d704af20cfe",
+      "group": "fx_arcbolt",
+      "frame": 1
+    },
+    {
       "path": "sprites/fx/fx_bolt_00.png",
       "kind": "sprite.fx",
       "format": "png-indexed",
@@ -1083,6 +2567,66 @@
       "sha256": "29f233d60ab678f33927a8907c9f4090777cdbefe7e3bfeea999c853e96cb010",
       "group": "fx_bolt",
       "frame": 1
+    },
+    {
+      "path": "sprites/fx/fx_explosion_00.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, flash burst.",
+      "bytes": 1061,
+      "sha256": "bb26ca787f61d365effef96751986d494736dae567a5feacef39de665dd93f14",
+      "group": "fx_explosion",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_explosion_01.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, expanding fireball.",
+      "bytes": 1068,
+      "sha256": "bdda85a7691bba32debd8fa332a2ca4b7879892597772fe56630b33596b2cfe3",
+      "group": "fx_explosion",
+      "frame": 1
+    },
+    {
+      "path": "sprites/fx/fx_explosion_02.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, crimson smoke ball.",
+      "bytes": 1101,
+      "sha256": "2c937453a9a012bf9618ebccaaedd64d1c3ae919aeceba31f61072002ba5726d",
+      "group": "fx_explosion",
+      "frame": 2
+    },
+    {
+      "path": "sprites/fx/fx_explosion_03.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, dissipating smoke with embers.",
+      "bytes": 1130,
+      "sha256": "79a3c7f001939773cb3ac46817d2008285a3cea9a0613db0562f1cbf29bf580d",
+      "group": "fx_explosion",
+      "frame": 3
     },
     {
       "path": "sprites/fx/fx_hitspark_00.png",
@@ -1115,6 +2659,36 @@
       "frame": 1
     },
     {
+      "path": "sprites/fx/fx_mortar_shell_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Mortar shell projectile FX: 2-frame finned shell with smoke trail, shell in flight with smoke.",
+      "bytes": 943,
+      "sha256": "bfe6c0099b1189305a3885bd3a6b17039c2aaa2fe4ff2f35de63957b4e83b6c5",
+      "group": "fx_mortar_shell",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_mortar_shell_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Mortar shell projectile FX: 2-frame finned shell with smoke trail, shell rotation frame.",
+      "bytes": 936,
+      "sha256": "b5bc6385d519dc6af4d100e84da5018f6061cae498e011368d8d929cb85ed990",
+      "group": "fx_mortar_shell",
+      "frame": 1
+    },
+    {
       "path": "sprites/fx/fx_puff_00.png",
       "kind": "sprite.fx",
       "format": "png-indexed",
@@ -1143,6 +2717,100 @@
       "sha256": "35518bbab1ee7602260e489a46d73cfc377b9f9161b5effaeed5516e60c0d70d",
       "group": "fx_puff",
       "frame": 1
+    },
+    {
+      "path": "sprites/fx/fx_steam_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Steam hazard FX: 2-frame 16x16 steam burst and decay, dense steam burst.",
+      "bytes": 930,
+      "sha256": "0deb5f182a5aa901943cf6dfff644474220b1efdea9383fba14f6c6d1011b961",
+      "group": "fx_steam",
+      "frame": 0
+    },
+    {
+      "path": "sprites/fx/fx_steam_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Steam hazard FX: 2-frame 16x16 steam burst and decay, dissipating steam.",
+      "bytes": 922,
+      "sha256": "755220366e849a394fafe99d58f4c211dd72c7a2e714f063b3bb0725a94f3317",
+      "group": "fx_steam",
+      "frame": 1
+    },
+    {
+      "path": "sprites/items/item_ammo_cell_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc cell tin: three glowing cobalt/ice cells in a steel tray (+Arc Lance ammo) idle frame.",
+      "bytes": 1069,
+      "sha256": "f1ce12c66ba693efe673b80d7b234fba13f534b1f4b70f90f298d9da6cf3d449",
+      "group": "item_item_ammo_cell",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_cell_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc cell tin: three glowing cobalt/ice cells in a steel tray (+Arc Lance ammo) hover (+1 px) and glint frame.",
+      "bytes": 1068,
+      "sha256": "efe594394111a9aba16e5c69384fb6a19a8fca8820b237247cd7728aa76eac25",
+      "group": "item_item_ammo_cell",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_charge_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster charge crate: three round fuzed charge shells on a leather crate (+Hailcaster ammo) idle frame.",
+      "bytes": 1007,
+      "sha256": "21bad7771fb5bf45be4f06a1e85d4af294af629c4f2ce2cf60ecda851e7b9b1a",
+      "group": "item_item_ammo_charge",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_ammo_charge_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster charge crate: three round fuzed charge shells on a leather crate (+Hailcaster ammo) hover (+1 px) and glint frame.",
+      "bytes": 1006,
+      "sha256": "ea4ffa08297d9f75d79f0722031151fcb8062f3345d24b21df46c0e3118d269e",
+      "group": "item_item_ammo_charge",
+      "frame": 1,
+      "frame_ticks": 20
     },
     {
       "path": "sprites/items/item_ammo_rivet_00.png",
@@ -1273,6 +2941,38 @@
       "frame_ticks": 20
     },
     {
+      "path": "sprites/items/item_key_cobalt_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Cobalt key pickup: hexagonal hex bow (shape code), cobalt-blue shaft and teeth idle frame.",
+      "bytes": 1024,
+      "sha256": "1c6d9d073675660805445fd490799fd123eda35df17ceda5731802b16d59e4e5",
+      "group": "item_item_key_cobalt",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_cobalt_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Cobalt key pickup: hexagonal hex bow (shape code), cobalt-blue shaft and teeth hover (+1 px) and glint frame.",
+      "bytes": 1026,
+      "sha256": "b7a00eb0ad7e47b4f5087398f0bf16ea7f9494ceade1dbe6468436f6a31488ed",
+      "group": "item_item_key_cobalt",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
       "path": "sprites/items/item_key_crimson_00.png",
       "kind": "sprite.item",
       "format": "png-indexed",
@@ -1301,6 +3001,38 @@
       "bytes": 1022,
       "sha256": "d643e9f34fe3158cfe2947c9ffd5b39fb7ac9779307b6dd872e5ac0f521f282b",
       "group": "item_item_key_crimson",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_ivory_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Ivory key pickup: four-point star bow (shape code), ivory shaft and teeth idle frame.",
+      "bytes": 1013,
+      "sha256": "45e89d76e39ba993ca7a803df7dca0740f67f761e54fe7d23d142623161d94c9",
+      "group": "item_item_key_ivory",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_key_ivory_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Ivory key pickup: four-point star bow (shape code), ivory shaft and teeth hover (+1 px) and glint frame.",
+      "bytes": 1014,
+      "sha256": "18111b17cee328871e69aaa6179533d4558e5139c113f0b951893d726fd76263",
+      "group": "item_item_key_ivory",
       "frame": 1,
       "frame_ticks": 20
     },
@@ -1465,6 +3197,38 @@
       "frame_ticks": 20
     },
     {
+      "path": "sprites/items/item_weapon_arclance_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance weapon pickup icon (diagonal mini rail projector with ice cell) idle frame.",
+      "bytes": 1076,
+      "sha256": "ff31fdf664d735bcb88cb6663e811f5274aca106a4a4f5d915ba9529f51d3c09",
+      "group": "item_item_weapon_arclance",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_arclance_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance weapon pickup icon (diagonal mini rail projector with ice cell) hover (+1 px) and glint frame.",
+      "bytes": 1077,
+      "sha256": "7aa9a0a43b92c148068c25596f17188866501326d1c04fd3ab33dbcae22042cf",
+      "group": "item_item_weapon_arclance",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
       "path": "sprites/items/item_weapon_breacher_00.png",
       "kind": "sprite.item",
       "format": "png-indexed",
@@ -1493,6 +3257,70 @@
       "bytes": 1069,
       "sha256": "0e14a29e333df94ddce5d8e8c9290ccb442f033cb205e69025cf9bfbb6f536cd",
       "group": "item_item_weapon_breacher",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_flenser_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser weapon pickup icon (five-prong fan projector) idle frame.",
+      "bytes": 1120,
+      "sha256": "5844b592399eab328c91bb461d9f79681d6f7743b37815088084dfc612b5d051",
+      "group": "item_item_weapon_flenser",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_flenser_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser weapon pickup icon (five-prong fan projector) hover (+1 px) and glint frame.",
+      "bytes": 1119,
+      "sha256": "a1426f1f0215a9199f27178b3334bfc10f00025b9965f475cac09d5396746de0",
+      "group": "item_item_weapon_flenser",
+      "frame": 1,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_hailcaster_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster weapon pickup icon (upright mortar tube with loaded shell) idle frame.",
+      "bytes": 1096,
+      "sha256": "a8c672b808599acb21670f81f2a2dc07c5716dddce67317a89d2def51ac18828",
+      "group": "item_item_weapon_hailcaster",
+      "frame": 0,
+      "frame_ticks": 20
+    },
+    {
+      "path": "sprites/items/item_weapon_hailcaster_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster weapon pickup icon (upright mortar tube with loaded shell) hover (+1 px) and glint frame.",
+      "bytes": 1095,
+      "sha256": "172406655d94b198f60089371b56bf788fbba93c827b6195c6a67286097ec6c5",
+      "group": "item_item_weapon_hailcaster",
       "frame": 1,
       "frame_ticks": 20
     },
@@ -1527,6 +3355,392 @@
       "group": "item_item_weapon_tidecaster",
       "frame": 1,
       "frame_ticks": 20
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_cache_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Secret cache strongbox mechanism: chest with closed/open treasure frames, closed strongbox frame.",
+      "bytes": 1015,
+      "sha256": "1cbc472155f4c0014784a8702b14137b33f2e5ce56e6380d77dfdf8c685262d2",
+      "group": "mechanism_cache",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_cache_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Secret cache strongbox mechanism: chest with closed/open treasure frames, open frame with treasure glint.",
+      "bytes": 1049,
+      "sha256": "cde691cda8ee3f5fb4b24bc62de4077f2567ecbfbe5752c6d4f8e646911eb8dd",
+      "group": "mechanism_cache",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_core_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, cold frame (dim steel orb).",
+      "bytes": 1075,
+      "sha256": "78936b418015e5ec14c7697ad5497c65d3eddec73064a0df83c0c5c42c63f14c",
+      "group": "mechanism_core",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_core_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, warming frame (amber orb).",
+      "bytes": 1077,
+      "sha256": "f1ea1f441e9f5d52fba9a34864a6d65397c4c238154b97218fee14abf1ac0da5",
+      "group": "mechanism_core",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_core_02.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, ready frame (white-hot orb, signal chevrons, halo).",
+      "bytes": 1094,
+      "sha256": "73f746f373d5f25e28085e22e7411cecc900e7a87e7348062bf1802cb7f7a50c",
+      "group": "mechanism_core",
+      "frame": 2
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_gate_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Switch-gated portcullis mechanism: stone frame and steel bars with closed/open frames, closed frame (bars down, crimson lamp).",
+      "bytes": 970,
+      "sha256": "42dd2d0d1d1fbf3ee2be81a3c230cc3e49f6511f4c0cfc1b56623691bfc75e26",
+      "group": "mechanism_gate",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_gate_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Switch-gated portcullis mechanism: stone frame and steel bars with closed/open frames, open frame (bars retracted, signal lamp).",
+      "bytes": 967,
+      "sha256": "6484c86d35265a3b5c4ffc47530683bb9e58b23a6c51bb65eff2995614186df5",
+      "group": "mechanism_gate",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_keg_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Powder keg mechanism: banded keg with fuse intact and lit frames, intact keg with fuse.",
+      "bytes": 1049,
+      "sha256": "a003e3248c72d867a340eca14f0403eef9385117a969f05a8eddcb0a12436a9a",
+      "group": "mechanism_keg",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_keg_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Powder keg mechanism: banded keg with fuse intact and lit frames, lit fuse spark frame.",
+      "bytes": 1061,
+      "sha256": "dc42d73878d9aa891b75f66d99ce2b75c0f5a1e259f70f8ee2b1fffc45cc5604",
+      "group": "mechanism_keg",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_plate_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Pressure plate mechanism: floor tread plate with raised/pressed frames and lamp, raised frame (unpressed).",
+      "bytes": 1053,
+      "sha256": "0ef871d267620bfbadd753ae3a5607a08d0238935313f54873343fd69d81082f",
+      "group": "mechanism_plate",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_plate_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Pressure plate mechanism: floor tread plate with raised/pressed frames and lamp, pressed frame (lamp lit).",
+      "bytes": 1034,
+      "sha256": "af9c44eefccd754d551a395884d97625bc601e102b215a40031f3565cd388b66",
+      "group": "mechanism_plate",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_pylon_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Alarm pylon mechanism: mast with horn dishes and idle/alarm frames, idle frame (amber lamp).",
+      "bytes": 1110,
+      "sha256": "51b0ebfaf6c84b3c793b5c85388ab7d99fb7fb975e00e0fbe878d7daf2a027a6",
+      "group": "mechanism_pylon",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_pylon_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Alarm pylon mechanism: mast with horn dishes and idle/alarm frames, alarm frame (crimson lamps and rays).",
+      "bytes": 1150,
+      "sha256": "540ccac3a290cd255bc214cd9ea6b948e47c6c2237d93e3111fc1e65e9a2a3b1",
+      "group": "mechanism_pylon",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_shutter_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Lockdown shutter mechanism: steel slatted shutter with closed/open frames, closed frame (slats down, crimson lamp).",
+      "bytes": 1005,
+      "sha256": "64ee1127164342edb9a63ec5328badacd74e3c8b498c30ac53e056655f4fab45",
+      "group": "mechanism_shutter",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_shutter_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Lockdown shutter mechanism: steel slatted shutter with closed/open frames, open frame (slats retracted, exposed interior, signal lamp).",
+      "bytes": 996,
+      "sha256": "d7387a764810a1c8556ab27635b690a94c41c2db60a3b61563ed938ec3210460",
+      "group": "mechanism_shutter",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_switch_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Toggle lever switch mechanism: wall plate and lever with off/on frames and status lamp, off frame (lever up, crimson lamp).",
+      "bytes": 995,
+      "sha256": "39690c5f9b50a3838678f559aeb25f2ef04dd239a731ef0b879cac2d79f3c0ca",
+      "group": "mechanism_switch",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_switch_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Toggle lever switch mechanism: wall plate and lever with off/on frames and status lamp, on frame (lever down, signal lamp).",
+      "bytes": 997,
+      "sha256": "5b766798698d803699dac645faa4b22a732a2d894c449890279b18318f98517b",
+      "group": "mechanism_switch",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_valve_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Toggle valve mechanism: pipe flange and crimson wheel with closed/open frames, closed frame (vertical spokes, crimson lamp).",
+      "bytes": 1101,
+      "sha256": "6adeeacd9f1468dabeabc931c26d73786be13458a90ad460b85a9bd52e19fd1d",
+      "group": "mechanism_valve",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_valve_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Toggle valve mechanism: pipe flange and crimson wheel with closed/open frames, open frame (rotated spokes, signal lamp).",
+      "bytes": 1114,
+      "sha256": "199d17d570f24b5a6d4e3bc8e39070e08afd9860fa3895e1dd18d1ad637c5b59",
+      "group": "mechanism_valve",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_vent_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, closed frame (grille shut).",
+      "bytes": 1038,
+      "sha256": "47d121b2e55caa29873823d1f58e4bcbffcf34f902a8871b28d7e4131a234c10",
+      "group": "mechanism_vent",
+      "frame": 0
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_vent_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, telegraph frame (amber pressure glow).",
+      "bytes": 1052,
+      "sha256": "61a52628a97296cca13d0ea66da7c17031179035ae944be34147a7e98f2881f7",
+      "group": "mechanism_vent",
+      "frame": 1
+    },
+    {
+      "path": "sprites/mechanisms/mechanism_vent_02.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, active frame (ice-white steam plume).",
+      "bytes": 1105,
+      "sha256": "1514ad4144266276a1234fea0157241a765ecf857d6bbe3853f7b966fa4af5c3",
+      "group": "mechanism_vent",
+      "frame": 2
+    },
+    {
+      "path": "sprites/weapons/weapon_arclance_fire_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, muzzle flash peak with recoil.",
+      "bytes": 1611,
+      "sha256": "bcc2cc4111906d0fe5f4a5060b10b99fa627551311b5c08fa8c50a270f72b622",
+      "group": "weapon_arclance"
+    },
+    {
+      "path": "sprites/weapons/weapon_arclance_fire_01.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, flash decay, smoke and ejected casing.",
+      "bytes": 1605,
+      "sha256": "42e12df1d1c930f4209f94dc439b0dbc00ad0fdd1d2667b389bc987cc9cb2cdf",
+      "group": "weapon_arclance"
+    },
+    {
+      "path": "sprites/weapons/weapon_arclance_idle_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, idle frame (muzzle at rest).",
+      "bytes": 1483,
+      "sha256": "4175e083c20fce58895b3571201d44673954e265f908f8827bda201fe06f72cf",
+      "group": "weapon_arclance"
+    },
+    {
+      "path": "sprites/weapons/weapon_arclance_recover_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, recoil settle with smoke wisps.",
+      "bytes": 1514,
+      "sha256": "81249884fbebd3ca8e1d59a163a1fe42c9818b55256e33913f1e23848b5d6fe1",
+      "group": "weapon_arclance"
     },
     {
       "path": "sprites/weapons/weapon_breacher_fire_00.png",
@@ -1583,6 +3797,118 @@
       "bytes": 1527,
       "sha256": "c5e70dd2f8aefa6baf9c0af885c1c3377887afa354a0583d583267f43b0c00f6",
       "group": "weapon_breacher"
+    },
+    {
+      "path": "sprites/weapons/weapon_flenser_fire_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser first-person five-prong close-cone scatter projector with crimson shell drum, muzzle flash peak with recoil.",
+      "bytes": 1721,
+      "sha256": "2651bfc1a2bb93280f1aa748c45f9b71a513b4326642bc6b94a80f1205c9aeb6",
+      "group": "weapon_flenser"
+    },
+    {
+      "path": "sprites/weapons/weapon_flenser_fire_01.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser first-person five-prong close-cone scatter projector with crimson shell drum, flash decay, smoke and ejected casing.",
+      "bytes": 1772,
+      "sha256": "c597f6ff68358e452176d9b338f3744be3fa91ad96e9f0b641b4e698a4c3294d",
+      "group": "weapon_flenser"
+    },
+    {
+      "path": "sprites/weapons/weapon_flenser_idle_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser first-person five-prong close-cone scatter projector with crimson shell drum, idle frame (muzzle at rest).",
+      "bytes": 1659,
+      "sha256": "76967fec6bb6eacb382d0f142b3a6355e487cd03414f08a5f1dd981dc545b723",
+      "group": "weapon_flenser"
+    },
+    {
+      "path": "sprites/weapons/weapon_flenser_recover_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Flenser first-person five-prong close-cone scatter projector with crimson shell drum, recoil settle with smoke wisps.",
+      "bytes": 1723,
+      "sha256": "8e9f27cf37ba784c6c6dc190019547acf18d784af416356b52bdd53b207e4611",
+      "group": "weapon_flenser"
+    },
+    {
+      "path": "sprites/weapons/weapon_hailcaster_fire_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, muzzle flash peak with recoil.",
+      "bytes": 1733,
+      "sha256": "b7aa2cf260639c837819532b567dbd112aca9108b1e8663a70ed9c8a99f7ee24",
+      "group": "weapon_hailcaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_hailcaster_fire_01.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, flash decay, smoke and ejected casing.",
+      "bytes": 1848,
+      "sha256": "62244155d54f4dd2e3089d4768a000ff091d3129700da25deff401f4276a04f5",
+      "group": "weapon_hailcaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_hailcaster_idle_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, idle frame (muzzle at rest).",
+      "bytes": 1517,
+      "sha256": "89a83d0e9bfaf6e571c3b05d43d4a236a89e31e884ca49515480a19e4b475c61",
+      "group": "weapon_hailcaster"
+    },
+    {
+      "path": "sprites/weapons/weapon_hailcaster_recover_00.png",
+      "kind": "sprite.weapon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "redoubt-256",
+      "description": "Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, recoil settle with smoke wisps.",
+      "bytes": 1621,
+      "sha256": "164e69eaeb89db14992adb5b34646d53bd7cc38f2e4443a4b5f261fbcc5baa4c",
+      "group": "weapon_hailcaster"
     },
     {
       "path": "sprites/weapons/weapon_tidecaster_fire_00.png",
@@ -1693,6 +4019,19 @@
       "sha256": "d5434aa94df78c2b783138f62b42ffb3ef79564e3811cfc0698beb45ef02c9e2"
     },
     {
+      "path": "textures/doors/door_beacon_shutter.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Beacon lockdown shutter: steel slats, beacon ring window, hazard chevron band, lock bars and red/amber lamps.",
+      "bytes": 1680,
+      "sha256": "abfd8b9bd80394679568f610e641e42de8a21a4a79c24de178a0b9a2e5186b0a"
+    },
+    {
       "path": "textures/doors/door_exit.png",
       "kind": "texture.door",
       "format": "png-indexed",
@@ -1732,6 +4071,19 @@
       "sha256": "72e2a84bc2fbbab52226dddbd317a499b8dc0abf3ea98d0e6fc7c34c864216a6"
     },
     {
+      "path": "textures/doors/door_key_cobalt.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Cobalt-keyed door with hexagonal hex lock plate and cobalt-blue slits (shape code: hex).",
+      "bytes": 1819,
+      "sha256": "909c0e29c56dcdc9bc7e66243d8ad84ad0bb1cc437ffd1c3bf038366d1b56ce1"
+    },
+    {
       "path": "textures/doors/door_key_crimson.png",
       "kind": "texture.door",
       "format": "png-indexed",
@@ -1743,6 +4095,19 @@
       "description": "Crimson-keyed door with chevron shield lock plate (shape code: shield/chevron).",
       "bytes": 1825,
       "sha256": "8a984a8ad085887dc1ae6783239a9d3f456cb903ba21ad24d80e7e6ba8883ab1"
+    },
+    {
+      "path": "textures/doors/door_key_ivory.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Ivory-keyed door with four-point star lock plate and ivory slits (shape code: star).",
+      "bytes": 1847,
+      "sha256": "c5766a646469ea1d09051a17eff599901421b541b887609979f9fcbe60c2589b"
     },
     {
       "path": "textures/doors/door_key_verdigris.png",
@@ -1849,6 +4214,84 @@
       "sha256": "dd87c7a09f84026d6337ee556fca6784742f6222a28dd5f5f97f7ccde6aba773"
     },
     {
+      "path": "textures/walls/wall_boiler_plate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Foundry boiler bulkhead: riveted steel plates with pressure seam, gauge dial and patina drips.",
+      "bytes": 1937,
+      "sha256": "220f7e4816bb27f2a971cdecfaed8ea8fec1bcb0e26ff707713a9c91d539693f"
+    },
+    {
+      "path": "textures/walls/wall_canal_grille.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Undercroft culvert arch in slate brick with barred iron grille and wet spill glints.",
+      "bytes": 1974,
+      "sha256": "4267ebea2643274ef64df411bae908401d1363c69ec127c5a68587e04b32d244"
+    },
+    {
+      "path": "textures/walls/wall_catwalk_backwall.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Spire Ramparts open catwalk backwall: storm sky above a slate parapet with iron rail and braces.",
+      "bytes": 1762,
+      "sha256": "7371f07db5433dbf92d242fce8c6ea69624e0741fc2e8e46061864c43bbaaffd"
+    },
+    {
+      "path": "textures/walls/wall_forge_brick.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Undercroft forge firebrick: soot-stained running bond with ember-glow cracks in the mortar.",
+      "bytes": 2490,
+      "sha256": "86ec14d97a2f515941ac0089c9c8456654bd38b35732630f7712b86abd2a950b"
+    },
+    {
+      "path": "textures/walls/wall_furnace_grate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Cast-iron furnace grate over a glowing amber ember bed with riveted bars and ash.",
+      "bytes": 1806,
+      "sha256": "48aaf2e3fba2b3e664e9267863c87a2ced297a9bc3746624ab781e4e51fe456c"
+    },
+    {
+      "path": "textures/walls/wall_garrison_plaster.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Garrison block cracked bone plaster over slate, flaked patches, timber lath and chevron mark.",
+      "bytes": 2067,
+      "sha256": "b88037e902fa128f466f1410ed38805c3c208373625457fe140de7df825b3137"
+    },
+    {
       "path": "textures/walls/wall_moss_stone.png",
       "kind": "texture.wall",
       "format": "png-indexed",
@@ -1860,6 +4303,58 @@
       "description": "Weathered sea-wall fieldstone with heavy lichen and moss drape.",
       "bytes": 2628,
       "sha256": "0e250b5a57f5009cd629e2f1722dfc88fa447100bd25dd985b60b215d51d0d01"
+    },
+    {
+      "path": "textures/walls/wall_observatory_panel.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Spire observatory instrument panel: brass dial, star-chart window, indicator lamps and toggles.",
+      "bytes": 1760,
+      "sha256": "d55bc1a7a71b4b74ee5521e8171b2bc4fab9cdffc622d0bb31b98dafa7278e8d"
+    },
+    {
+      "path": "textures/walls/wall_reactor_coil.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Beacon Works reactor coil: copper windings around a white-hot amber core rod with halo and signal lamps.",
+      "bytes": 1472,
+      "sha256": "677f02ce1e9754af7285f80c36c80ccbd6908a73b11c3988edc264519ecb213f"
+    },
+    {
+      "path": "textures/walls/wall_reactor_pipework.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Beacon Works reactor pipework: copper pipes, crimson valve wheel, pressure bands and patina.",
+      "bytes": 1852,
+      "sha256": "dac0dac54b08c85b718bda91934ed3282471bf0cc2f64dd8e719060508c953d9"
+    },
+    {
+      "path": "textures/walls/wall_reliquary_brick.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Reliquary vault brick with ivory chevron seal niche, amber votive glow and side lamps.",
+      "bytes": 1980,
+      "sha256": "6e25d50da293fb2bd83e661c98b268d3c35f2e0e934273040b164ee1e9d379ce"
     },
     {
       "path": "textures/walls/wall_rust_plate.png",
@@ -1901,6 +4396,58 @@
       "sha256": "9e42ee2f101b967607f1901a1687a2bbc74bb4bee292aae7a35965b7cb980f1f"
     },
     {
+      "path": "textures/walls/wall_sluice_tile.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Sluice Gallery damp verdigris canal tile: glazed 16 px tiles, waterline stain, algae and drips.",
+      "bytes": 1720,
+      "sha256": "79552fc29e3d4be814eb8ee464b8fefa9f02e773861d54287922647e903eb544"
+    },
+    {
+      "path": "textures/walls/wall_spire_brick.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Beacon Spire storm-washed slate brick with ice rain streaks, salt bloom and iron ties.",
+      "bytes": 2063,
+      "sha256": "6983ee4547bbc76ffa7a51bdf409530e59976d3c6f1594ea74407b55fe830a94"
+    },
+    {
+      "path": "textures/walls/wall_spire_marble.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Beacon Spire pale bone marble blocks with slate veins and verdigris inlay chevrons.",
+      "bytes": 1755,
+      "sha256": "f0d71a5393f3ee4ccee64ab4a59545369576b565388972a4dc0d1bdb80532569"
+    },
+    {
+      "path": "textures/walls/wall_spire_window_slit.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Stone arrow-slit embrasure with storm-sky glow, iron mullion bars and carved chevron sill.",
+      "bytes": 1759,
+      "sha256": "44a76a593b19b2e4a2bf2009c0858b222f45474a15a8484b0306e0db4bf8ab8c"
+    },
+    {
       "path": "textures/walls/wall_steel_grate.png",
       "kind": "texture.wall",
       "format": "png-indexed",
@@ -1914,6 +4461,19 @@
       "sha256": "c94193369e136aa85538744c7b9ca9839a57f6effae24d196004630f03bef8b7"
     },
     {
+      "path": "textures/walls/wall_undercroft_soot_brick.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Blackened Undercroft soot brick with slate flecks, iron tie plate and rust bleed.",
+      "bytes": 2077,
+      "sha256": "9eb79c79af42189a1eb8dee1893fc33aea493821f1a1719ec259dfb4b2daa38d"
+    },
+    {
       "path": "textures/walls/wall_verdigris_tile.png",
       "kind": "texture.wall",
       "format": "png-indexed",
@@ -1925,6 +4485,19 @@
       "description": "Glazed verdigris ceramic tiles with grout, cracked tiles and glaze highlights.",
       "bytes": 2242,
       "sha256": "b58bb3c03790ba7fffe1ea69229b14166380438eb6d92db512192fbe47df7fff"
+    },
+    {
+      "path": "textures/walls/wall_warden_relief.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "redoubt-256",
+      "description": "Warden's Crown carved stone mask relief: crown spikes, crimson/amber visor slit and chevron.",
+      "bytes": 1737,
+      "sha256": "f4074e2456896db17b2fdc83380dc45be432ad38cef89bdb5d8466c9a59daa22"
     }
   ]
 }
