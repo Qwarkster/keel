@@ -157,6 +157,74 @@ remains the bootstrap verbatim copy and its direction is unchanged:
 5. **Scope:** no phase-2 work (WebGL2, hi-res, editor, touch/gamepad, saves,
    demo hosting hardening) before M4 sign-off.
 
+## DR-003 — Content-defined UI/HUD/screens and additive ABI v2 (2027-01-01) — proposed
+
+**Decision.** UI/HUD/screen layout becomes content: a versioned `.kui` descriptor
+referenced by `game.kiln`, parsed/validated by `keel-content` and rendered by
+`keel-sim`; scripts drive named fields and sprite widgets (`hud.field`,
+`hud.sprite`) and content-declared screens (`hud.screen(id)`); crosshair and
+weapon-overlay regions and menu rows are declared in `.kui`. Build tooling emits
+`games.json` from `.kui` + pack bindings for the accessible DOM shell. ABI v2 is
+additive (generic UI selection/field accessors; legacy `keel_menu_sel`,
+`keel_pause_sel`, `keel_death_sel`, `keel_win_sel` preserved for v1 packs until
+migrated). Redoubt-specific title/controls/volume/credits/pause/death/win copy,
+status-bar slots, key slots, weapon-name drawing and crosshair are removed from
+`crates/keel-sim/src/render.rs` and `web/index.html` once migrated. Plan §3.2
+palette framebuffer / software renderer unchanged; `RendererBackend` boundary
+unchanged.
+
+**Rationale.** Two demos on one engine binary require the engine to stop
+hard-coding Redoubt's screens; the DOM shell must render accessible text derived
+from the same source as the framebuffer screens.
+
+**Evidence / exit.** `.kui` parser/validation tests with line-numbered errors;
+golden render tests; grep proves no Redoubt strings in `crates/**` and
+`web/**`; both packs validate and replay deterministically.
+
+## DR-004 — Script VM and content contract v2 (2027-01-01) — proposed
+
+**Decision.** Packages may split scripts across multiple `.ks` files via a
+manifest `[scripts]` list compiled into one flat-namespace program (deterministic
+order, per-file diagnostics). Limits raised: functions 64→256, globals
+128→512, bytecode 65,536→262,144 instructions, VM memory 128→512 KiB, source
+file 256→512 KiB, string pool 64→256 KiB. Entities gain 4 int + 4 float user
+vars (`entity.get_int/set_int/get_float/set_float`) and a bounded transient
+spawn pool (`entity.spawn/despawn/is_transient`, ≤ 64 live) with deterministic
+handles; both are serialized in the state hash (docs/TESTING v2), reset/cleared
+on level change. v1 packages remain valid (single entry script). Updated
+contracts: `docs/FORMATS.md`, `docs/SCRIPTING.md`, `docs/TESTING.md` v2.
+
+**Rationale.** Phase 1 Redoubt used one global per enemy (41 globals for 8
+enemies) and 42 functions for 2 levels; 9 levels, 6 enemy archetypes, 5 weapons
+and waves exceed 64 functions/128 globals; static records had no spawn API for
+projectiles, summons or waves. Sandbox/bounded execution properties unchanged.
+
+**Evidence / exit.** Boundary tests for each limit; multi-script compile and
+duplicate-name diagnostics; entity-var/spawn determinism (state hashes stable
+across replays, change when vars/spawns change, identical native vs wasm);
+existing replays pass with documented golden updates.
+
+## DR-005 — Player/weapon generalisation and multi-game packaging (2027-01-01) — proposed
+
+**Decision.** Weapon slots extend to `0..=7`; ammo pools are script-owned (the
+engine `player.ammo` remains for compatibility); `.kui` selects whether a
+weapon overlay and crosshair are drawn; pointer lock/mouse-look is optional per
+pack (`games.json` metadata). `dist/` becomes a two-game static bundle: shared
+`keel.wasm` + `dist/games/<slug>.kpak` + `dist/games.json` + generic shell with
+`?game=<slug>` selection and game picker; `dist/**` is implementer-owned and
+refreshed in dedicated release PRs, not every content PR. Home LAN `keel-web`
+serves the refreshed `dist/`. Mouse sensitivity (PR #19) is inherited. WebGL2,
+mid-run saves, touch/gamepad, GUI editor and public hosting remain deferred.
+
+**Rationale.** Redoubt needs 5 weapons and 4 ammo pools; the second demo needs
+no weapons/aim/mouse-look; one wasm binary must serve two packs without
+duplicating the engine, with an accessible shell generated from pack metadata.
+
+**Evidence / exit.** Grep proves no Redoubt/Loombright game rules in engine
+crates/glue; both packs build, validate, replay deterministically native==wasm;
+`verify.sh` covers both packs with deterministic pack sha; LAN service serves
+both games with matching sha256.
+
 ## References
 
 - Approved plan: `docs/PLAN.md` (canonical copy in the agents repo:
