@@ -579,7 +579,7 @@ formatting per `docs/FORMATS.md` section 13.2.
 | 12 | `ammo_cell` | right ink edge x = 232, y = 188 (8x8) | `digits=3`, `label="CEL"` at (210, 178); 0-999, crimson at 0; well x 209-233, y 186-196. Arc Lance pool. |
 | 13 | `ammo_charge` | right ink edge x = 258, y = 188 (8x8) | `digits=3`, `label="CHG"` at (236, 178); 0-999, crimson at 0; well x 235-259, y 186-196. Hailcaster pool. |
 | 6-10 | key status (text fallback) | reserved | DESIGN-P2 section 6 reserves fields 6-10 for the five key status slots. The source plan below uses sprite slots 0-4; a pack may mirror short text markers into these fields instead. |
-| 14-15 | spare | - | Free slots for pack-specific fields (for example boss stage name/phase); assign in Wave 7B. |
+| 14-15 | boss bar (section 10.3) | pinned in section 10.3 | Field 14 = boss/stage name; field 15 = boss HP percent. Both are empty outside boss encounters. Boss phase is sprite-addressed (slots 6 and 7), so no third field is used; fields 6-10 keep their key-text-fallback reservation. |
 
 The active weapon pip is optional in `.kui`: either sprite slot 5 is bound to
 a 5-frame pips sprite at (238, 171) where frame `n` highlights weapon slot
@@ -597,6 +597,7 @@ weapon identity. If sprite slot 5 is used, scripts update it with
 | 3 | cobalt | (116, 180), 16x16 | Frame 0 empty, frame 1 `icon_key_cobalt_16x16.png`. |
 | 4 | ivory | (134, 180), 16x16 | Frame 0 empty, frame 1 `icon_key_ivory_16x16.png`. |
 | 5 | weapon pips (optional) | (238, 171), 24x7 | Five frames, frame `n` highlights weapon slot `n`. |
+| 6-11 | boss bar (section 10.3) | see section 10.3 | Slot 6 bar frame/phase text (4 frames), slot 7 phase pips (4 frames), slots 8-10 phase-coloured HP fill (16 frames each), slot 11 optional boss-bar icon (2 frames). Slots 0-5 stay active during boss encounters; frame 0 hides boss-bar elements. |
 
 Each `sprite` widget binds one `index` to one fixed `sprite_id`; the W1C and
 Wave 5B source PNGs for a key are separate 16x16 files, and the content-side
@@ -611,10 +612,45 @@ characters, as in section 5.1.
 The `play` screen declares `message` at **(10, 8)** with `max=36`, `prompt` at
 **(10, 154)** and an optional `flash` widget covering the playfield, per
 `DESIGN-P2.md` section 6. Boss phase and telegraph cues use `hud.prompt`
-(`prompt` widget), e.g. `WARDEN TELEGRAPH - SEEK COVER` (max 36 chars); the
-boss bar adds field slots for stage name, phase and HP percent (spare fields
-14-15 or pack-assigned fields) and always changes shape cue via phase pips and
-threshold lines, never colour alone.
+(`prompt` widget), e.g. `WARDEN TELEGRAPH - SEEK COVER` (max 36 chars). The
+boss bar always changes shape cue via phase pips and threshold lines, never
+colour alone.
+
+**Pinned boss-bar index map (Wave 7B/7C contract).** Fields 0-13 and sprite
+slots 0-5 keep the section 10.2 assignments. Only fields 14-15 are spare, so
+those two slots hold the dynamic text values (boss/stage name and HP percent)
+and the boss phase is sprite-addressed by slots 6 and 7: scripts have no
+string concatenation (`docs/SCRIPTING.md` section 2), so phase and HP percent
+cannot be packed into one field string. The exact contract is:
+
+| Boss-bar value | Field / sprite slot | Encoding and rules |
+|---|---|---|
+| Boss/stage name | field 14 | `hud.field(14, text)` with a 1..=10 char uppercase literal, e.g. `THE WARDEN`. 7B declares `field 14 40 10 <font_id> <colour> left` (left-aligned anchor x 40, ink left x 41, y 10, 8x8) on `play`. Empty string outside the boss encounter hides it. |
+| HP percent | field 15 | `hud.field(15, to_string(hp_pct))` with integer `hp_pct` clamped to `0..=100`; no `digits=` (`62`, not `062`). 7B declares `field 15 276 10 <font_id> <colour> right` (right-aligned anchor x 276, digit ink right x 273, y 10) and bakes the static `%` glyph cell at x 276, y 10 into sprite slot 6 frames 1-3. Empty string outside the boss encounter hides it. |
+| Boss phase | no field slot; sprite slots 6 and 7 | `hud.sprite(6, phase)` and `hud.sprite(7, phase)` with `phase` in `1..=3`; frame `0` on both hides the phase readout and pips. Slot 6 frames 1-3 carry the phase text `BOSS PHASE 1 / 3`, `BOSS PHASE 2 / 3`, `BOSS PHASE 3 / 3` at (128, 10), the phase accent and the static `%` glyph; slot 7 carries the three 10x10 pips. |
+| Boss HP well fill | sprite slots 8-10 | 7C calls `hud.sprite(7 + phase, bucket)` and sets the other two slots to frame `0`; `bucket` is `0` when the boss is absent or `hp_pct == 0`, else `(hp_pct + 6) / 7` (`1..=15`, integer division). Each slot has 16 frames: frame `0` transparent, frames 1-15 one fill bucket. Slot 8 = phase 1 amber, slot 9 = phase 2 crimson, slot 10 = phase 3 ice. |
+| Boss-bar icon (optional) | sprite slot 11 | Optional; the mockup draws no icon. If declared, frames `0` transparent/hidden and `1` visible; 7C writes `hud.sprite(11, 0)` outside the encounter and `1` during it. Omit the widget when unused. |
+
+| Sprite slot | Boss-bar element | Origin (screen) | Frames |
+|---|---|---|---|
+| 0-4 | status-bar key icons (section 10.2) | (62/80/98/116/134, 180), 16x16 | Unchanged: frame 0 empty silhouette, frame 1 held key. Always drawn during boss encounters; the boss bar never reuses or hides slots 0-4. |
+| 5 | optional status-bar weapon pips (section 10.2) | (238, 171), 24x7 | Unchanged: frame `n` highlights weapon slot `n`. Independent of the boss bar; if declared it stays active during boss encounters. |
+| 6 | boss-bar frame, labels, phase text and `%` | (30, 5), 260x27 | 4 frames: frame 0 transparent/hidden; frames 1-3 = phase 1/2/3 (beveled panel frame, phase text, `%` cell, HP well track and the 66%/33% threshold lines at x 199/120). |
+| 7 | phase pips | (244, 9), 36x10 | 4 frames: frame 0 transparent/hidden; frames 1-3 = phase 1/2/3 with active/done/dormant pip states. |
+| 8 | boss HP fill, phase 1 amber | (40, 21), 242x7 | 16 frames: frame 0 transparent/hidden; frames 1-15 = HP bucket `1..=15`. Fill pixels only; threshold columns stay transparent so the slot 6 lines show through. |
+| 9 | boss HP fill, phase 2 crimson | (40, 21), 242x7 | Same 16-frame layout as slot 8. |
+| 10 | boss HP fill, phase 3 ice | (40, 21), 242x7 | Same 16-frame layout as slot 8. |
+| 11 | optional boss-bar icon | pack-chosen inside the bar | 2 frames: frame 0 transparent/hidden, frame 1 visible. Optional. |
+| 12-15 | unassigned | - | Reserved for later packs; the boss bar does not use them. |
+
+Because `docs/FORMATS.md` section 13.2 has no widget visibility flag, all
+boss-bar chrome and static text lives in the slot 6/8-10 sprite frames (frame
+0 transparent) rather than `panel`/`rect`/`text` widgets, which would stay
+drawn outside the encounter. The boss-bar sheets are pack sprites declared in
+manifest `[sprites]`; each stays within the 16-frame limit of
+`docs/FORMATS.md` section 5.1. Field slots are preserved across level changes
+(`docs/FORMATS.md` section 13.5), so Wave 7C must clear fields 14-15 to `""`
+and set sprite slots 6-11 to frame `0` on boss death, exit and level change.
 
 The boss bar source reference (`mockups/boss_arena_320x200.png`) draws the bar
 over the playfield at **x 30-289, y 5-31** (after the world, before the status
@@ -627,6 +663,11 @@ exposed). The mockup moves its telegraph line to **x 10, y 34** directly
 below the boss bar for readability; the `.kui` `prompt` widget default stays
 at (10, 154) and Wave 7B may choose either placement when the boss bar is
 visible. The boss bar and its fields are hidden outside boss encounters.
+
+`content/redoubt/ui.kui` (Wave 7B) must implement this map and Wave 7C
+Warden/boss scripts must read/write these exact indices: fields 14-15 and
+sprite slots 6-11 for the boss bar, leaving fields 0-13 and sprite slots 0-5
+untouched.
 
 ### 10.4 Chapter Select and Phase 2 mockups
 
