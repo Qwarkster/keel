@@ -80,6 +80,7 @@ by the shell controls screen (`web/index.html`, `docs/HUD.md` §7.2):
 |---|---|
 | `W` `A` `S` `D` | Move forward/back; strafe left/right (`move_forward`, `move_back`, `strafe_left`, `strafe_right`) |
 | Mouse | Look yaw/pitch while pointer-locked (click the viewport to lock) |
+| Mouse sensitivity | `Controls` screen slider 10-200% (default 100%, 10% steps; saved in browser `localStorage["keel.mouseSensitivity"]`); `ArrowLeft`/`ArrowRight` or drag the slider |
 | Left mouse button / `Space` | Fire (`fire` / `fire_alt`) |
 | `E` | Use / interact (`use`) |
 | `1` / `2` / `Q` | Switch weapon — Tidecaster / Breacher (`weapon_1`, `weapon_2`, `weapon_next` cycles) |

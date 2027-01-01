@@ -7,9 +7,12 @@
 // Phases:
 //   1. real-time DOM loop: title Start click -> playing, pointer lock, WASD,
 //      mouse look, fire, use, weapon switch, pause/resume/quit, volume/mute.
-//   2. deterministic full-loop replays driven through DOM events with a fake
+//   2. mouse sensitivity: fresh default 100%, Controls screen steps/clamping/
+//      persistence, reload + invalid storage fallback, storage-blocked pages,
+//      and deterministic 50% doubled-delta vs 100% scaling equivalence.
+//   3. deterministic full-loop replays driven through DOM events with a fake
 //      rAF clock: tests/replays/m3_loop.kreplay and m3_death.kreplay.
-//   3. audio unavailable/blocked pages: no console/page errors.
+//   4. audio unavailable/blocked pages: no console/page errors.
 //
 // Exit 0 with `browser probe OK: ...`, nonzero with `browser probe FAIL: ...`.
 
@@ -217,6 +220,28 @@ function installAudioThrowing() {
     }
   };
   window.webkitAudioContext = undefined;
+}
+
+function installStorageThrowingMethods() {
+  const proto = window.Storage && window.Storage.prototype;
+  if (!proto) {
+    return;
+  }
+  proto.getItem = function () {
+    throw new Error("localStorage.getItem blocked by probe");
+  };
+  proto.setItem = function () {
+    throw new Error("localStorage.setItem blocked by probe");
+  };
+}
+
+function installStorageThrowingProperty() {
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("window.localStorage blocked by probe");
+    },
+  });
 }
 
 function installFakeClock() {
@@ -522,6 +547,11 @@ async function openPage(browser, url, options = {}) {
   if (options.fakeClock) {
     await page.addInitScript(installFakeClock);
   }
+  if (options.storage === "methods") {
+    await page.addInitScript(installStorageThrowingMethods);
+  } else if (options.storage === "property") {
+    await page.addInitScript(installStorageThrowingProperty);
+  }
   await page.goto(url, { waitUntil: "load" });
   await waitState(page, "title", 10000);
   return { page, errors, warnings };
@@ -554,6 +584,71 @@ async function acquireQuietPointerLock(page) {
     3000,
   );
   await sleep(150);
+}
+
+async function readSensitivityUi(page) {
+  return page.evaluate(() => {
+    const row = document.querySelector("[data-keel-sensitivity]");
+    const input = document.getElementById("mouse-sensitivity");
+    const value = row ? row.querySelector("[data-keel-sensitivity-value]") : null;
+    let stored = null;
+    let storageError = null;
+    try {
+      stored = window.localStorage.getItem("keel.mouseSensitivity");
+    } catch (err) {
+      storageError = err.message;
+    }
+    return {
+      rowPresent: Boolean(row),
+      inputValue: input ? input.value : null,
+      ariaValuetext: input ? input.getAttribute("aria-valuetext") : null,
+      ariaLabel: input ? input.getAttribute("aria-label") : null,
+      min: input ? input.min : null,
+      max: input ? input.max : null,
+      step: input ? input.step : null,
+      type: input ? input.type : null,
+      valueText: value ? value.textContent : null,
+      stored,
+      storageError,
+    };
+  });
+}
+
+async function clearSensitivityStorage(page) {
+  try {
+    await page.evaluate(() => {
+      try {
+        window.localStorage.removeItem("keel.mouseSensitivity");
+      } catch (err) {
+        // storage blocked or page closing
+      }
+    });
+  } catch (err) {
+    // page already closed
+  }
+}
+
+async function runSensitivityScenario(page, dx, dy) {
+  const byTick = {
+    3: [{ kind: "key", code: "Enter", down: true }],
+    4: [{ kind: "key", code: "Enter", down: false }],
+    8: [{ kind: "delta", dx, dy }],
+  };
+  await page.evaluate((events) => window.__keelProbe.runRange(1, 4, events), byTick);
+  await waitState(page, "playing", 2000);
+  await acquireQuietPointerLock(page);
+  const final = await page.evaluate(
+    ([events]) => window.__keelProbe.runRange(5, 24, events),
+    [byTick],
+  );
+  const hash = await canvasHash(page);
+  return {
+    hash,
+    frames: final.frames,
+    state: final.state,
+    pointerLocked: final.pointerLocked,
+    anomalies: final.anomalies.length,
+  };
 }
 
 async function phaseRealtime(browser, url) {
@@ -710,11 +805,34 @@ async function phaseRealtime(browser, url) {
     await sleep(80);
     out.pause.afterTwoDowns = await menuSelection(page, ".screen-pause");
 
-    // Enter on Controls opens the controls overlay; Escape returns to paused
-    // with the engine-selected Controls row still highlighted.
+    // Enter on Controls opens the controls overlay; the shared Controls screen
+    // exposes mouse sensitivity from Pause -> Controls too. ArrowLeft/Right
+    // step it live; Escape returns to paused with the engine-selected Controls
+    // row still highlighted.
     await page.keyboard.press("Enter");
     await waitState(page, "controls", 2000);
     out.controlsOverlay = { state: "controls" };
+    out.controlsOverlay.sensitivity = await readSensitivityUi(page);
+    assert(out.controlsOverlay.sensitivity.rowPresent,
+      "Controls screen is missing [data-keel-sensitivity]");
+    assert(out.controlsOverlay.sensitivity.inputValue === "100" &&
+      out.controlsOverlay.sensitivity.valueText === "100%" &&
+      out.controlsOverlay.sensitivity.ariaValuetext === "100 percent",
+      `Pause -> Controls sensitivity default is not 100%: ${JSON.stringify(out.controlsOverlay.sensitivity)}`);
+    await page.keyboard.press("ArrowLeft");
+    out.controlsOverlay.sensitivityDown = await readSensitivityUi(page);
+    assert(out.controlsOverlay.sensitivityDown.inputValue === "90" &&
+      out.controlsOverlay.sensitivityDown.valueText === "90%" &&
+      out.controlsOverlay.sensitivityDown.ariaValuetext === "90 percent" &&
+      out.controlsOverlay.sensitivityDown.stored === "90",
+      `ArrowLeft on Pause -> Controls did not set 90%: ${JSON.stringify(out.controlsOverlay.sensitivityDown)}`);
+    await page.keyboard.press("ArrowRight");
+    out.controlsOverlay.sensitivityUp = await readSensitivityUi(page);
+    assert(out.controlsOverlay.sensitivityUp.inputValue === "100" &&
+      out.controlsOverlay.sensitivityUp.valueText === "100%" &&
+      out.controlsOverlay.sensitivityUp.ariaValuetext === "100 percent" &&
+      out.controlsOverlay.sensitivityUp.stored === "100",
+      `ArrowRight on Pause -> Controls did not restore 100%: ${JSON.stringify(out.controlsOverlay.sensitivityUp)}`);
     await page.keyboard.press("Escape");
     await waitState(page, "paused", 2000);
     out.controlsOverlay.backSelection = await menuSelection(page, ".screen-pause");
@@ -795,7 +913,238 @@ async function phaseRealtime(browser, url) {
     out.ok = false;
     out.error = err.message;
   } finally {
+    await clearSensitivityStorage(page);
     await page.close();
+  }
+  return out;
+}
+
+async function caseSensitivityDefault(browser, url) {
+  const { page, errors, warnings } = await openPage(browser, url, { fakeClock: true });
+  const out = { errors, warnings };
+  try {
+    await clearSensitivityStorage(page);
+    await page.reload({ waitUntil: "load" });
+    await waitState(page, "title", 10000);
+    out.ui = await readSensitivityUi(page);
+    assert(out.ui.rowPresent, "sensitivity row [data-keel-sensitivity] is missing");
+    assert(out.ui.type === "range" && out.ui.min === "10" && out.ui.max === "200" &&
+      out.ui.step === "10" && out.ui.ariaLabel === "Mouse sensitivity",
+      `sensitivity input markup mismatch: ${JSON.stringify(out.ui)}`);
+    assert(out.ui.inputValue === "100" && out.ui.valueText === "100%" &&
+      out.ui.ariaValuetext === "100 percent",
+      `fresh-profile sensitivity is not 100%: ${JSON.stringify(out.ui)}`);
+    out.run = await runSensitivityScenario(page, 360, 90);
+    assert(out.run.state === "playing" && out.run.pointerLocked === "screen" &&
+      out.run.frames === 24 && out.run.anomalies === 0,
+      `default scaling scenario problem: ${JSON.stringify(out.run)}`);
+    out.ok = errors.length === 0;
+    assert(errors.length === 0, `console/page errors: ${errors.join(" | ")}`);
+  } catch (err) {
+    out.ok = false;
+    out.error = err.message;
+  } finally {
+    await clearSensitivityStorage(page);
+    await page.close();
+  }
+  return out;
+}
+
+async function caseSensitivityControls(browser, url) {
+  const { page, errors, warnings } = await openPage(browser, url, { fakeClock: true });
+  const out = { errors, warnings };
+  try {
+    await clearSensitivityStorage(page);
+    await page.reload({ waitUntil: "load" });
+    await waitState(page, "title", 10000);
+    await page.click('button[data-keel-action="controls"]');
+    await waitState(page, "controls", 2000);
+    out.initial = await readSensitivityUi(page);
+    assert(out.initial.inputValue === "100" && out.initial.valueText === "100%" &&
+      out.initial.ariaValuetext === "100 percent",
+      `Title -> Controls initial sensitivity mismatch: ${JSON.stringify(out.initial)}`);
+    await page.focus("#mouse-sensitivity");
+    await page.keyboard.press("ArrowLeft");
+    out.afterLeft = await readSensitivityUi(page);
+    assert(out.afterLeft.inputValue === "90" && out.afterLeft.valueText === "90%" &&
+      out.afterLeft.ariaValuetext === "90 percent" && out.afterLeft.stored === "90",
+      `ArrowLeft did not step exactly once to 90%: ${JSON.stringify(out.afterLeft)}`);
+    await page.keyboard.press("ArrowRight");
+    out.afterRight = await readSensitivityUi(page);
+    assert(out.afterRight.inputValue === "100" && out.afterRight.valueText === "100%" &&
+      out.afterRight.ariaValuetext === "100 percent" && out.afterRight.stored === "100",
+      `ArrowRight did not restore 100%: ${JSON.stringify(out.afterRight)}`);
+    await page.keyboard.press("ArrowRight");
+    out.afterRightAgain = await readSensitivityUi(page);
+    assert(out.afterRightAgain.inputValue === "110" && out.afterRightAgain.valueText === "110%" &&
+      out.afterRightAgain.ariaValuetext === "110 percent" && out.afterRightAgain.stored === "110",
+      `ArrowRight did not step to 110%: ${JSON.stringify(out.afterRightAgain)}`);
+    for (let i = 0; i < 12; i += 1) {
+      await page.keyboard.press("ArrowLeft");
+    }
+    out.clampedLow = await readSensitivityUi(page);
+    assert(out.clampedLow.inputValue === "10" && out.clampedLow.valueText === "10%" &&
+      out.clampedLow.ariaValuetext === "10 percent" && out.clampedLow.stored === "10",
+      `ArrowLeft did not clamp at 10%: ${JSON.stringify(out.clampedLow)}`);
+    for (let i = 0; i < 25; i += 1) {
+      await page.keyboard.press("ArrowRight");
+    }
+    out.clampedHigh = await readSensitivityUi(page);
+    assert(out.clampedHigh.inputValue === "200" && out.clampedHigh.valueText === "200%" &&
+      out.clampedHigh.ariaValuetext === "200 percent" && out.clampedHigh.stored === "200",
+      `ArrowRight did not clamp at 200%: ${JSON.stringify(out.clampedHigh)}`);
+    // Real pointer click on the range track goes through the same update path.
+    const rangeBox = await page.locator("#mouse-sensitivity").boundingBox();
+    assert(rangeBox && rangeBox.width > 0 && rangeBox.height > 0, "sensitivity range has no clickable box");
+    await page.mouse.click(
+      rangeBox.x + rangeBox.width * 0.25,
+      rangeBox.y + rangeBox.height / 2,
+    );
+    out.afterPointerClick = await readSensitivityUi(page);
+    const pointerValue = Number(out.afterPointerClick.inputValue);
+    assert(Number.isInteger(pointerValue) && pointerValue >= 10 && pointerValue <= 200 &&
+      pointerValue % 10 === 0 && pointerValue < 200 &&
+      out.afterPointerClick.valueText === `${out.afterPointerClick.inputValue}%` &&
+      out.afterPointerClick.ariaValuetext === `${out.afterPointerClick.inputValue} percent` &&
+      out.afterPointerClick.stored === out.afterPointerClick.inputValue,
+      `pointer click on the range did not update/persist: ${JSON.stringify(out.afterPointerClick)}`);
+    // Programmatic input/change events (drag/click handler path) use the same path.
+    out.rangeEvents = await page.evaluate(() => {
+      const input = document.getElementById("mouse-sensitivity");
+      input.value = "50";
+      input.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true, cancelable: true }));
+      return { inputValue: input.value };
+    });
+    out.afterRange = await readSensitivityUi(page);
+    assert(out.rangeEvents.inputValue === "50" && out.afterRange.inputValue === "50" &&
+      out.afterRange.valueText === "50%" && out.afterRange.ariaValuetext === "50 percent" &&
+      out.afterRange.stored === "50",
+      `range input/change did not apply 50%: ${JSON.stringify(out.afterRange)}`);
+    // Esc still leaves Controls back to Title.
+    await page.keyboard.press("Escape");
+    await waitState(page, "title", 2000);
+    out.escapeState = await shellState(page);
+    // Reload restores the persisted setting and display.
+    await page.reload({ waitUntil: "load" });
+    await waitState(page, "title", 10000);
+    out.reloaded = await readSensitivityUi(page);
+    assert(out.reloaded.inputValue === "50" && out.reloaded.valueText === "50%" &&
+      out.reloaded.ariaValuetext === "50 percent" && out.reloaded.stored === "50",
+      `reload did not restore 50%: ${JSON.stringify(out.reloaded)}`);
+    // Invalid stored values fall back to 100%.
+    out.invalidCases = {};
+    for (const raw of ["abc", "5", "250", "105", "100.0", ""]) {
+      await page.evaluate((value) => {
+        window.localStorage.setItem("keel.mouseSensitivity", value);
+      }, raw);
+      await page.reload({ waitUntil: "load" });
+      await waitState(page, "title", 10000);
+      const ui = await readSensitivityUi(page);
+      assert(ui.inputValue === "100" && ui.valueText === "100%" &&
+        ui.ariaValuetext === "100 percent",
+        `invalid stored value ${JSON.stringify(raw)} did not fall back to 100%: ${JSON.stringify(ui)}`);
+      out.invalidCases[raw === "" ? "<empty>" : raw] = {
+        inputValue: ui.inputValue,
+        valueText: ui.valueText,
+        ariaValuetext: ui.ariaValuetext,
+      };
+    }
+    // Missing key falls back to 100%.
+    await clearSensitivityStorage(page);
+    await page.reload({ waitUntil: "load" });
+    await waitState(page, "title", 10000);
+    out.missingKey = await readSensitivityUi(page);
+    assert(out.missingKey.inputValue === "100" && out.missingKey.stored === null &&
+      out.missingKey.valueText === "100%" && out.missingKey.ariaValuetext === "100 percent",
+      `missing stored key did not fall back to 100%: ${JSON.stringify(out.missingKey)}`);
+    out.ok = errors.length === 0;
+    assert(errors.length === 0, `console/page errors: ${errors.join(" | ")}`);
+  } catch (err) {
+    out.ok = false;
+    out.error = err.message;
+  } finally {
+    await clearSensitivityStorage(page);
+    await page.close();
+  }
+  return out;
+}
+
+async function caseSensitivityStorageBlocked(browser, url, mode) {
+  const { page, errors, warnings } = await openPage(browser, url, { fakeClock: true, storage: mode });
+  const out = { mode, errors, warnings };
+  try {
+    out.initial = await readSensitivityUi(page);
+    assert(out.initial.inputValue === "100" && out.initial.valueText === "100%" &&
+      out.initial.ariaValuetext === "100 percent" && Boolean(out.initial.storageError),
+      `storage-blocked (${mode}) boot did not fall back to 100%: ${JSON.stringify(out.initial)}`);
+    await page.click('button[data-keel-action="controls"]');
+    await waitState(page, "controls", 2000);
+    await page.keyboard.press("ArrowLeft");
+    out.afterLeft = await readSensitivityUi(page);
+    assert(out.afterLeft.inputValue === "90" && out.afterLeft.valueText === "90%" &&
+      out.afterLeft.ariaValuetext === "90 percent" && Boolean(out.afterLeft.storageError),
+      `storage-blocked (${mode}) in-memory setting did not apply 90%: ${JSON.stringify(out.afterLeft)}`);
+    await page.keyboard.press("ArrowRight");
+    out.afterRight = await readSensitivityUi(page);
+    assert(out.afterRight.inputValue === "100" && out.afterRight.valueText === "100%" &&
+      out.afterRight.ariaValuetext === "100 percent",
+      `storage-blocked (${mode}) in-memory setting did not restore 100%: ${JSON.stringify(out.afterRight)}`);
+    out.ok = errors.length === 0;
+    assert(errors.length === 0, `console/page errors: ${errors.join(" | ")}`);
+  } catch (err) {
+    out.ok = false;
+    out.error = err.message;
+  } finally {
+    await clearSensitivityStorage(page);
+    await page.close();
+  }
+  return out;
+}
+
+async function caseSensitivityScaling(browser, url, baselineHash) {
+  const out = { baselineHash };
+  try {
+    const fifty = await openPage(browser, url, { fakeClock: true });
+    try {
+      await fifty.page.evaluate(() => {
+        window.localStorage.setItem("keel.mouseSensitivity", "50");
+      });
+      await fifty.page.reload({ waitUntil: "load" });
+      await waitState(fifty.page, "title", 10000);
+      out.ui50 = await readSensitivityUi(fifty.page);
+      assert(out.ui50.inputValue === "50" && out.ui50.valueText === "50%" &&
+        out.ui50.ariaValuetext === "50 percent",
+        `persisted 50% display mismatch: ${JSON.stringify(out.ui50)}`);
+      out.run50 = await runSensitivityScenario(fifty.page, 720, 180);
+      assert(out.run50.hash === baselineHash,
+        `50% with doubled delta hash ${out.run50.hash} != 100% single delta hash ${baselineHash}`);
+      assert(fifty.errors.length === 0, `console/page errors: ${fifty.errors.join(" | ")}`);
+    } finally {
+      await clearSensitivityStorage(fifty.page);
+      await fifty.page.close();
+    }
+    const hundred = await openPage(browser, url, { fakeClock: true });
+    try {
+      await clearSensitivityStorage(hundred.page);
+      await hundred.page.reload({ waitUntil: "load" });
+      await waitState(hundred.page, "title", 10000);
+      out.ui100 = await readSensitivityUi(hundred.page);
+      assert(out.ui100.inputValue === "100" && out.ui100.valueText === "100%" &&
+        out.ui100.ariaValuetext === "100 percent",
+        `100% display mismatch: ${JSON.stringify(out.ui100)}`);
+      out.run100Doubled = await runSensitivityScenario(hundred.page, 720, 180);
+      assert(out.run100Doubled.hash !== baselineHash,
+        `100% with doubled delta hash ${out.run100Doubled.hash} unexpectedly equals baseline ${baselineHash}`);
+      assert(hundred.errors.length === 0, `console/page errors: ${hundred.errors.join(" | ")}`);
+    } finally {
+      await clearSensitivityStorage(hundred.page);
+      await hundred.page.close();
+    }
+    out.ok = true;
+  } catch (err) {
+    out.ok = false;
+    out.error = err.message;
   }
   return out;
 }
@@ -810,6 +1159,11 @@ async function runDeterministicReplay(browser, url, replayPath, options) {
   };
   try {
     const replay = parseReplay(fs.readFileSync(replayPath, "utf8"));
+    out.sensitivityAtReplay = await readSensitivityUi(page);
+    assert(out.sensitivityAtReplay.inputValue === "100" &&
+      out.sensitivityAtReplay.valueText === "100%" &&
+      (out.sensitivityAtReplay.stored === null || out.sensitivityAtReplay.stored === "100"),
+      `replays must run at default 100% sensitivity: ${JSON.stringify(out.sensitivityAtReplay)}`);
     out.ticks = replay.ticks;
     out.replayPackSha = replay.fields.pack_sha256 || null;
     out.packShaMatch = replay.fields.pack_sha256 === options.distPackSha;
@@ -882,6 +1236,7 @@ async function runDeterministicReplay(browser, url, replayPath, options) {
     out.ok = false;
     out.error = err.message;
   } finally {
+    await clearSensitivityStorage(page);
     await page.close();
   }
   return out;
@@ -912,6 +1267,7 @@ async function phaseAudioBlocked(browser, url, mode) {
     out.ok = false;
     out.error = err.message;
   } finally {
+    await clearSensitivityStorage(page);
     await page.close();
   }
   return out;
@@ -963,7 +1319,49 @@ async function main() {
       console.log(`phase realtime: FAIL ${err.message}`);
     }
 
-    // Phase 2: deterministic full-loop replays through real DOM events.
+    // Phase 2: mouse sensitivity (deterministic fake-clock coverage).
+    report.phases.sensitivity = {};
+    let sensitivityDefaultHash = null;
+    const runSensitivityCase = async (name, fn) => {
+      try {
+        const result = await fn();
+        report.phases.sensitivity[name] = result;
+        if (result.ok) {
+          console.log(`phase sensitivity ${name}: OK`);
+        } else {
+          report.failures.push(`sensitivity ${name}: ${result.error}`);
+          console.log(`phase sensitivity ${name}: FAIL ${result.error}`);
+        }
+        return result;
+      } catch (err) {
+        report.failures.push(`sensitivity ${name}: ${err.message}`);
+        report.phases.sensitivity[name] = { ok: false, error: err.message };
+        console.log(`phase sensitivity ${name}: FAIL ${err.message}`);
+        return null;
+      }
+    };
+    const defaultSensitivity = await runSensitivityCase(
+      "default",
+      () => caseSensitivityDefault(browser, server.url),
+    );
+    if (defaultSensitivity && defaultSensitivity.ok) {
+      sensitivityDefaultHash = defaultSensitivity.run.hash;
+    }
+    await runSensitivityCase("controls", () => caseSensitivityControls(browser, server.url));
+    for (const mode of ["methods", "property"]) {
+      await runSensitivityCase(
+        `storageBlocked-${mode}`,
+        () => caseSensitivityStorageBlocked(browser, server.url, mode),
+      );
+    }
+    await runSensitivityCase("scaling", () => {
+      if (!sensitivityDefaultHash) {
+        throw new Error("default sensitivity baseline unavailable");
+      }
+      return caseSensitivityScaling(browser, server.url, sensitivityDefaultHash);
+    });
+
+    // Phase 3: deterministic full-loop replays through real DOM events.
     const replayCases = [
       {
         name: "m3_loop",
@@ -1022,7 +1420,7 @@ async function main() {
       }
     }
 
-    // Phase 3: audio unavailable / constructor throwing must not error.
+    // Phase 4: audio unavailable / constructor throwing must not error.
     report.phases.audioBlocked = {};
     for (const mode of ["unavailable", "throwing"]) {
       try {
@@ -1067,7 +1465,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    `browser probe OK: realtime+replays+audioBlocked; errors=0; ` +
+    `browser probe OK: realtime+sensitivity+replays+audioBlocked; errors=0; ` +
       `m3_loop=${report.phases.replays.m3_loop.frames} ticks; ` +
       `m3_death=${report.phases.replays.m3_death.frames} ticks`,
   );

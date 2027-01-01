@@ -219,10 +219,11 @@ All menu screens use the same components and palette (see
   or 8, top row highlight 14/11, bottom `rust` 5; empty segments `deep` 1 with
   steel top/bottom borders. Percentage right-aligned to ink x 257.
 - **Input contract:** Up/Down or W/S moves selection; Left/Right or A/D adjusts
-  volume; Enter/Space activates; Esc backs out. Menu screens are keyboard
-  driven in phase 1 (no mouse UI required). Wrap-around navigation is
-  encouraged; initial selection always matches the highlighted row in the
-  mockup (`START`, `RESUME`, `RETRY`, `CONTINUE`).
+  volume and the Controls mouse sensitivity row; Enter/Space activates; Esc
+  backs out. Menu screens remain keyboard driven in phase 1 (the Controls
+  sensitivity range input also accepts pointer drag/click). Wrap-around
+  navigation is encouraged; initial selection always matches the highlighted
+  row in the mockup (`START`, `RESUME`, `RETRY`, `CONTINUE`).
 
 ## 7. Screen states and layout
 
@@ -247,21 +248,40 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
 ### 7.2 Controls
 
 - Header `CONTROLS`; panel x 24-295, y 42-176; footer `ESC BACK` at y 188.
-- Wave 2 DOM shell rows (ten rows in the same panel, 12 px pitch from y 50,
-  keycap -> action): `W A S D` -> `MOVE / STRAFE`; `MOUSE` -> `LOOK`;
-  `LMB / SPACE` -> `FIRE (LEFT CLICK)`; `E` -> `USE / INTERACT`;
-  `1 / 2` -> `SWITCH WEAPON`; `P` -> `PAUSE`; `ESC` -> `RELEASE / BACK`;
-  `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`; `ENTER` -> `CONFIRM`.
+- Wave 2 DOM shell rows (ten binding rows in the same panel, 11 px pitch from
+  y 48, 10 px keycap plates, keycap -> action): `W A S D` ->
+  `MOVE / STRAFE`; `MOUSE` -> `LOOK`; `LMB / SPACE` -> `FIRE (LEFT CLICK)`;
+  `E` -> `USE / INTERACT`; `1 / 2` -> `SWITCH WEAPON`; `P` -> `PAUSE`;
+  `ESC` -> `RELEASE / BACK`; `M` -> `MUTE AUDIO`; `F` -> `FULLSCREEN`;
+  `ENTER` -> `CONFIRM`.
 - Copy mirrors the plan section 4.1 defaults and the Wave 2 `pm` direction
   (`P` pauses, `Esc` releases pointer lock during play and backs out of
   menus). Bindings are owned by `implementer` and are listed in
   `content/redoubt/game.kiln` `[bindings]` (`pause_alt = KeyP`,
   `fire_alt = Space`, `weapon_1`/`weapon_2`, `menu_mute = KeyM`).
-- The Wave 3 source mockup `mockups/menu_controls_320x200.png` matches these
-  ten rows (12 px pitch, first row y 50, last row y 158, keycap plate
-  `text x + 7`, chevron separator x 150-151, action label x 160).
-- This screen is read-only; Esc (or Enter) returns to the previous screen
-  (Title or Pause).
+- The Wave 3 source mockup `mockups/menu_controls_320x200.png` defines the
+  ten binding rows (keycap plate `text x + 7`, chevron separator x 150-151,
+  action label x 160); the DOM shell compresses their pitch to 11 px (first row
+  y 48, last row y 147) so the mouse sensitivity row fits inside the panel.
+- **Mouse sensitivity row:** eleventh row in the same panel at y 158-172
+  (`[data-keel-sensitivity]`), inside the same scroll-free 320x200 stage at
+  every scale. Visible label `MOUSE SENSITIVITY` at x 38; native range input
+  `<input id="mouse-sensitivity" type="range" min="10" max="200" step="10"
+  value="100" aria-label="Mouse sensitivity">` at x 140-252 with a 6 px steel
+  track and 7x10 px amber thumb; right-aligned percent text
+  `[data-keel-sensitivity-value]` showing `N%` to ink x 282. Default 100%
+  preserves the existing mouse-look feel exactly. While the Controls screen is
+  shown (`#shell[data-state="controls"]`), `ArrowLeft`/`ArrowRight` adjust by
+  10 clamped 10-200 with `preventDefault()` so the native slider and engine
+  forwarding do not double-step; pointer drag/click updates through the native
+  `input`/`change` events. Every change updates the input value, percent text
+  and `aria-valuetext` (`N percent`), applies live, and persists the canonical
+  integer percent string to `localStorage["keel.mouseSensitivity"]` inside
+  `try/catch` (storage errors are swallowed; the in-memory setting still
+  applies).
+- Binding rows are read-only and the sensitivity slider is the only interactive
+  control on this screen; Esc (or Enter) returns to the previous screen (Title
+  or Pause).
 
 ### 7.3 Volume
 
@@ -276,7 +296,9 @@ Annotated flow: `layouts/menu_flow.svg`. Reference screens: `mockups/*.png`.
   0-100. While muted (M toggles mute on any screen), the Master value shows
   `MUTE` (amber, right ink x 257) and sliders keep their stored values.
 - Explanatory line centered at (160, 128): `AUDIO STARTS ON YOUR FIRST CLICK`
-  (steel step 8). No settings persistence in phase 1.
+  (steel step 8). Volume levels are session-only in phase 1; the mouse
+  sensitivity preference is persisted in `localStorage["keel.mouseSensitivity"]`
+  (sections 7.2 and 7.9).
 - Esc returns to the previous screen (Title).
 
 ### 7.4 Credits
@@ -396,15 +418,20 @@ state leaves only skip link, canvas and mute in the page tab order.
 | `.menu-row.is-selected` + `aria-current="true"` | Selected row state (bar + chevron + amber text together, never colour alone). |
 | `[data-keel-stat]` | Run-stat values: `score`, `time`, `kills`, `treasure`, `secrets` (death and win panels). |
 | `[data-keel-volume]` | Volume rows `master`, `music`, `sfx`; update `.meter` `aria-valuenow`/`aria-valuetext`, the `.seg.is-on` classes and `.volume-value` text. Add `.is-muted` to the master row and set its value text to `MUTE` while muted. |
+| `[data-keel-sensitivity]` / `#mouse-sensitivity` / `[data-keel-sensitivity-value]` | Controls screen mouse sensitivity row: native range input 10-200%, step 10, default 100, `aria-label="Mouse sensitivity"`; `glue.js` updates the input value, `aria-valuetext` (`N percent`) and percent text `N%`, steps with `ArrowLeft`/`ArrowRight` while state is `controls`, applies pointer-lock mouse-delta scaling live, and persists the canonical integer percent string in `localStorage["keel.mouseSensitivity"]` (read at boot inside `try/catch`; missing/invalid/out-of-range or blocked storage falls back to 100). |
 | `#shell` / `.stage` | Either element may be passed to `requestFullscreen()`; CSS scales the stage with nearest-neighbour pixels and hides page chrome for `#shell:fullscreen`. |
 
 **Keyboard and focus.** Every menu row is a native `<button type="button">`;
-the canvas and mute button are in the tab order and all focusable elements
-have a `:focus-visible` outline. Menu screens use arrow/WASD selection and
-Enter confirmation per section 6. Hidden overlays use `display: none` (see above) so
-inactive screens contribute no tab stops while the shown menu stays fully
-interactive. `glue.js` scopes `Tab`/`Space`/arrow `preventDefault()` to
-gameplay/pointer-lock so native menu Tab/Space activation works in menus.
+the canvas, mute button and (while Controls is shown) `#mouse-sensitivity` are
+in the tab order and all focusable elements have a `:focus-visible` outline.
+Menu screens use arrow/WASD selection and Enter confirmation per section 6;
+while the Controls screen is shown, `ArrowLeft`/`ArrowRight` step the mouse
+sensitivity row by 10 (10-200) with `preventDefault()` and are not forwarded
+to the engine, while Esc/Enter return to Title/Pause unchanged. Hidden
+overlays use `display: none` (see above) so inactive screens contribute no tab
+stops while the shown menu stays fully interactive. `glue.js` scopes
+`Tab`/`Space`/arrow `preventDefault()` to gameplay/pointer-lock so native menu
+Tab/Space activation works in menus.
 
 **Presentation and accessibility.** The stage is `min(960px, 100vw - 24px)`
 wide (3x at desktop, exactly 1:1 at a 320px viewport) and is authored from the
