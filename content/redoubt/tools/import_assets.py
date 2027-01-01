@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""Convert W1C source art and the Wave 2 audio bank into Redoubt pack assets.
+"""Convert W1C + Wave 5B source art and the Wave 2 audio bank into Redoubt pack assets.
 
 Python 3 standard library only. Reads:
   - assets/source/art/palette/palette.json            -> art/palette.kpal
   - assets/source/art/fonts/font_ui_8x8.png           -> fonts/redoubt_ui.kfont
   - assets/source/art/textures/{walls,doors}/*.png    -> textures/*.ktex
   - assets/source/art/sprites/**/*.png                -> sprites/*.ktex
+  - assets/source/art/manifest.json (groups + shas)   -> Wave 5B walls, doors,
+    enemies, weapons, items, mechanisms and FX frames, plus the HUD key sheets
   - assets/source/audio/{bank.ksnd,sfx/*.wav,music/*.wav}
                                                       -> audio/ (byte-identical)
 into the Redoubt pack root (content/redoubt/). Generated pack assets are
 CC0-1.0 originals; this script is MIT OR Apache-2.0.
+
+Wave 5B entries are derived from the art manifest groups (not hand-listed)
+so the import cannot drift from assets/source/art. The HUD key sheets pack
+the six source key icons as 2-frame sheets (frame 0 empty silhouette, frame
+1 held key) per docs/HUD.md section 10.2. Sets over the FORMATS.md section
+5.1 16-frame .ktex cap are chunked (the 17-frame Warden becomes warden.ktex
+frames 0-15 plus warden_b.ktex frame 16). Boss-bar sheets (sprite slots
+6-11, docs/HUD.md section 10.3) are not generated yet; their pinned sizes
+exceed the .ktex 8..=128 size rule (see the note above read_indexed_png).
 
 Usage:
     python3 -B content/redoubt/tools/import_assets.py --write
@@ -96,6 +107,65 @@ ITEM_NAMES = (
 )
 
 FX_NAMES = ("fx_bolt", "fx_hitspark", "fx_puff")
+
+# Wave 5B expansion source art: every set below is derived from
+# assets/source/art/manifest.json groups (frame order = manifest group order)
+# so the import stays in lockstep with the source package.
+EXP_WALLS = (
+    "wall_forge_brick",
+    "wall_undercroft_soot_brick",
+    "wall_sluice_tile",
+    "wall_canal_grille",
+    "wall_boiler_plate",
+    "wall_furnace_grate",
+    "wall_garrison_plaster",
+    "wall_reliquary_brick",
+    "wall_spire_marble",
+    "wall_spire_brick",
+    "wall_observatory_panel",
+    "wall_spire_window_slit",
+    "wall_warden_relief",
+    "wall_reactor_pipework",
+    "wall_catwalk_backwall",
+    "wall_reactor_coil",
+)
+
+EXP_DOORS = ("door_key_cobalt", "door_key_ivory", "door_beacon_shutter")
+
+EXP_ENEMIES = ("emplacement", "striker", "mortar", "warden")
+
+EXP_WEAPONS = ("weapon_arclance", "weapon_flenser", "weapon_hailcaster")
+
+EXP_ITEMS = (
+    "item_key_cobalt",
+    "item_key_ivory",
+    "item_ammo_cell",
+    "item_ammo_charge",
+    "item_weapon_arclance",
+    "item_weapon_flenser",
+    "item_weapon_hailcaster",
+)
+
+EXP_FX = ("fx_arcbolt", "fx_mortar_shell", "fx_explosion", "fx_steam")
+
+# Key HUD icons (docs/HUD.md section 10.2): one 2-frame sheet per key colour,
+# frame 0 = empty silhouette, frame 1 = held key icon. Keeps the W1C
+# amber/verdigris/crimson sheets alongside the Wave 5B cobalt/ivory pair.
+KEY_HUD_SHEETS = (
+    ("key_slot_amber", "icon_key_empty_16x16.png", "icon_key_amber_16x16.png"),
+    ("key_slot_verdigris", "icon_key_empty_16x16.png", "icon_key_verdigris_16x16.png"),
+    ("key_slot_crimson", "icon_key_empty_16x16.png", "icon_key_crimson_16x16.png"),
+    ("key_slot_cobalt", "icon_key_empty_16x16.png", "icon_key_cobalt_16x16.png"),
+    ("key_slot_ivory", "icon_key_empty_16x16.png", "icon_key_ivory_16x16.png"),
+)
+
+# Pinned boss-bar index map (docs/HUD.md section 10.3, PR #22): sprite slots
+# 6-11. Boss-bar sheets are deferred to Wave 7B/7C: the pinned slot rectangle
+# sizes (slot 6 260x27, slot 7 36x10, slots 8-10 242x7) exceed the
+# docs/FORMATS.md section 5.1 .ktex size rule (8..=128 px per side, multiples
+# of 8) and cannot be one sprite_id per slot until docs/HUD.md section 10.3
+# re-pins legal sizes (see DESIGN-P2 section 6 and the PR note). The 16-frame
+# limit is respected by the pinned fill slots (16 frames each).
 
 
 def read_indexed_png(path: Path, expected_plte: bytes) -> tuple[int, int, list[list[int]]]:
@@ -245,11 +315,59 @@ def ktex_text(
     return "\n".join(lines) + "\n"
 
 
+def load_manifest() -> dict:
+    """Read assets/source/art/manifest.json (source package groups and frames).
+
+    Wave 5B sprite sets are grouped there, so frame lists and order come from
+    the source package rather than a copy that could drift.
+    """
+    return json.loads((ART_ROOT / "manifest.json").read_text(encoding="utf-8"))
+
+
+def manifest_group_sources(manifest: dict, groups: tuple[str, ...]) -> dict[str, list[str]]:
+    """Return {group: [source path relative to assets/source/art]} for groups.
+
+    Manifest groups list their frames in animation order; for groups whose
+    frames carry no explicit `frame` index (enemies, weapons) the per-asset
+    `group` membership order in manifest.json is the frame order, which the
+    generator writes in animation order.
+    """
+    by_group: dict[str, list[str]] = {}
+    for asset in manifest["assets"]:
+        rel = asset["path"]
+        group = asset.get("group")
+        if group in groups and rel.endswith(".png"):
+            by_group.setdefault(group, []).append(rel)
+    out: dict[str, list[str]] = {}
+    for name in groups:
+        rels = by_group.get(name, [])
+        if not rels:
+            raise ValueError(f"manifest group '{name}' has no source frames")
+        out[name] = rels
+    return out
+
+
+def decode_frame_sheet(rels: list[str], plte: bytes) -> list[list[list[int]]]:
+    frames: list[list[list[int]]] = []
+    size = None
+    for rel in rels:
+        w, h, rows = read_indexed_png(ART_ROOT / rel, plte)
+        if size is None:
+            size = (w, h)
+        elif size != (w, h):
+            raise ValueError(
+                f"{rel}: inconsistent frame size {w}x{h}, expected {size[0]}x{size[1]}"
+            )
+        frames.append(rows)
+    return frames
+
+
 def build_outputs() -> dict[str, bytes]:
     palette = json.loads((ART_ROOT / "palette" / "palette.json").read_text(encoding="utf-8"))
     if len(palette["entries"]) != 256:
         raise ValueError("source palette must contain 256 entries")
     plte = bytes(v for entry in palette["entries"] for v in entry["rgb"])
+    manifest = load_manifest()
 
     outputs: dict[str, bytes] = {}
     outputs["art/palette.kpal"] = kpal_text(palette).encode("utf-8")
@@ -323,6 +441,77 @@ def build_outputs() -> dict[str, bytes]:
         outputs[f"sprites/{fx}.ktex"] = ktex_text(fx, "sprite", decoded, 0).encode(
             "utf-8"
         )
+
+    # ---- Wave 5B expansion source art (derived from manifest groups) ----
+    for name in EXP_WALLS:
+        w, h, rows = read_indexed_png(
+            ART_ROOT / "textures" / "walls" / f"{name}.png", plte
+        )
+        if (w, h) != (64, 64):
+            raise ValueError(f"{name}: expected 64x64, got {w}x{h}")
+        outputs[f"textures/{name}.ktex"] = ktex_text(
+            name, "texture", [rows], -1
+        ).encode("utf-8")
+
+    for name in EXP_DOORS:
+        w, h, rows = read_indexed_png(
+            ART_ROOT / "textures" / "doors" / f"{name}.png", plte
+        )
+        if (w, h) != (64, 64):
+            raise ValueError(f"{name}: expected 64x64, got {w}x{h}")
+        outputs[f"textures/{name}.ktex"] = ktex_text(
+            name, "texture", [rows], -1
+        ).encode("utf-8")
+
+    # Manifest group name -> pack sprite id. Item groups are prefixed with
+    # "item_" in the manifest (`item_item_weapon_arclance`); the pack sprite
+    # id drops that prefix, matching the existing W1C item sprites.
+    group_map: dict[str, str] = {}
+    for name in EXP_ENEMIES + EXP_WEAPONS + EXP_FX:
+        group_map[name] = name
+    for name in EXP_ITEMS:
+        group_map[f"item_{name}"] = name
+    for name in (
+        "mechanism_switch",
+        "mechanism_plate",
+        "mechanism_keg",
+        "mechanism_pylon",
+        "mechanism_core",
+        "mechanism_valve",
+        "mechanism_gate",
+        "mechanism_shutter",
+        "mechanism_vent",
+        "mechanism_cache",
+    ):
+        group_map[name] = name
+    for group, rels in manifest_group_sources(manifest, tuple(group_map)).items():
+        name = group_map[group]
+        # docs/FORMATS.md section 5.1 caps a .ktex at 16 frames. The 17-frame
+        # Warden set is chunked: `warden.ktex` holds frames 0-15 (idle_00 ..
+        # death_01) and `warden_b.ktex` holds frame 16 (death_02); 7C picks
+        # the sheet with entity.sprite/set_frame.
+        chunks = [rels[i : i + 16] for i in range(0, len(rels), 16)]
+        for index, chunk in enumerate(chunks):
+            chunk_name = name if index == 0 else f"{name}_{chr(ord('b') + index - 1)}"
+            decoded = decode_frame_sheet(chunk, plte)
+            outputs[f"sprites/{chunk_name}.ktex"] = ktex_text(
+                chunk_name, "sprite", decoded, 0
+            ).encode("utf-8")
+
+    # Key HUD sheets (docs/HUD.md section 10.2): frame 0 empty silhouette,
+    # frame 1 held key icon, one 2-frame 16x16 sheet per key slot.
+    empty_w, empty_h, empty_rows = read_indexed_png(
+        ART_ROOT / "hud" / "icon_key_empty_16x16.png", plte
+    )
+    if (empty_w, empty_h) != (16, 16):
+        raise ValueError(f"icon_key_empty: expected 16x16, got {empty_w}x{empty_h}")
+    for sheet, _empty_file, colour_file in KEY_HUD_SHEETS:
+        cw, ch, colour_rows = read_indexed_png(ART_ROOT / "hud" / colour_file, plte)
+        if (cw, ch) != (16, 16):
+            raise ValueError(f"{colour_file}: expected 16x16, got {cw}x{ch}")
+        outputs[f"sprites/{sheet}.ktex"] = ktex_text(
+            sheet, "sprite", [empty_rows, colour_rows], 0
+        ).encode("utf-8")
 
     # The source bank is rooted at assets/source/audio (paths sfx/... and
     # music/...); the pack bank lives at audio/bank.ksnd inside content/redoubt,

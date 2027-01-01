@@ -394,7 +394,7 @@ python3 -B assets/source/art/tools/verify_art.py
 # VERIFY ART OK
 
 python3 -B content/redoubt/tools/import_assets.py --check
-# import_assets: OK (60 files byte-identical to source art/audio)
+# import_assets: OK (113 files byte-identical to source art/audio)
 
 python3 -B assets/source/audio/tools/generate_audio.py --check
 # generate_audio: OK (27 files byte-identical)

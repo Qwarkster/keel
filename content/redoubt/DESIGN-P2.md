@@ -420,17 +420,54 @@ the descriptor and the shell renders accessible DOM from `games.json`
   TITLE + end stats).
 - **Selection globals:** `ui_sel_title`, `ui_sel_chapters`, `ui_sel_pause`,
   `ui_sel_death`, `ui_sel_win` (row count modulo rule).
-- **Status bar fields:** field 0 vital (`digits=3`, label `VIT`), field 1
-  magazine (`digits=3`), field 2 reserve (`digits=3`, label `RES`), field 3
-  score (`digits=6`, label `SCORE`), field 4 weapon name, field 5
-  objective/level, fields 6–10 key status slots (text or sprite widgets 0–4
-  for the five key icons), field 11 chapter/level label.
-- **Sprites:** five key-slot sprite widgets (indices 0–4); `[crosshair]`
-  declares `normal`/`fire`/`hit`/`use` sprites; `[weapon_overlay]` maps slots
-  0–4 to `weapon_tidecaster`, `weapon_breacher`, `weapon_arclance`,
-  `weapon_flenser`, `weapon_hailcaster` at (128, 104).
-- **Messages/prompts/flash:** `message` at (10, 8), `prompt` at (10, 154),
-  `flash` overlay covering the playfield — declared as widgets on `play`.
+- **Field slots (0–15; `docs/HUD.md` §10.2–§10.3, `docs/FORMATS.md` v2 §13.5):**
+  field 0 `vital` (`digits=3`, label `VIT`), field 1 `ammo_rivet` (`digits=3`,
+  label `RIV`, Tidecaster pool), field 2 `ammo_shell` (`digits=3`, label
+  `SHL`, Breacher and Flenser pool), field 3 `score` (`digits=6`, label
+  `SCORE`), field 4 `weapon_name`, field 5 `objective_level`, fields 6–10
+  reserved for key-status text fallback (the source plan uses sprite slots
+  0–4 instead), field 11 `chapter_level`, field 12 `ammo_cell` (`digits=3`,
+  label `CEL`, Arc Lance pool), field 13 `ammo_charge` (`digits=3`, label
+  `CHG`, Hailcaster pool), field 14 boss/stage name, field 15 boss HP
+  percent. The W1C names magazine/reserve are gone; RIV/SHL rename fields 1/2
+  for the 4-ammo model.
+- **Sprite slots (0–15; `docs/HUD.md` §10.2–§10.3):** slots 0–4 key icons
+  (amber, verdigris, crimson, cobalt, ivory; 2-frame sheets, frame 0 empty
+  silhouette, frame 1 held); slot 5 optional 5-frame weapon-pips sheet (frame
+  `n` highlights weapon slot `n`); slots 6–11 the pinned boss bar below;
+  slots 12–15 unassigned. `[crosshair]` declares `normal`/`fire`/`hit`/`use`
+  sprites; `[weapon_overlay]` maps slots 0–4 to `weapon_tidecaster`,
+  `weapon_breacher`, `weapon_arclance`, `weapon_flenser`,
+  `weapon_hailcaster` at (128, 104).
+- **Pinned boss bar (`docs/HUD.md` §10.3, PR #22):** field 14 = boss/stage
+  name (1–10 char uppercase literal, e.g. `THE WARDEN`, empty outside the
+  encounter); field 15 = HP percent (`to_string(hp_pct)`, `0..=100`, no
+  `digits=`); phase is sprite-addressed, not a field: `hud.sprite(6, phase)`
+  (bar frame + `BOSS PHASE n / 3` text + static `%` cell) and
+  `hud.sprite(7, phase)` (three phase pips), frames 0 hidden and 1–3 for
+  phases 1–3; HP well fill uses `hud.sprite(7 + phase, bucket)` on slots 8–10
+  (phase 1 amber, phase 2 crimson, phase 3 ice; 16 frames each, frame 0
+  hidden, frames 1–15 one bucket, `bucket = 0` when absent/0% else
+  `(hp_pct + 6) / 7` for `1..=15`; the other two slots set to frame 0);
+  optional icon slot 11 frames 0 hidden/1 visible. Slots 0–5 stay active
+  during boss encounters. 7C clears fields 14–15 to `""` and sets sprite
+  slots 6–11 to frame 0 on boss death, exit and level change (field/sprite
+  slots persist across levels per `docs/FORMATS.md` §13.5). Boss-bar chrome
+  and static text live in the slot 6/8–10 sprite frames because
+  `docs/FORMATS.md` §13.2 has no widget visibility flag.
+- **Implementation note for 7B/7C (import constraint):** the pinned boss-bar
+  rectangle sizes in `docs/HUD.md` §10.3 (slot 6 260×27, slot 7 36×10, slots
+  8–10 242×7) exceed the `docs/FORMATS.md` §5.1 `.ktex` size rule (8..=128 px
+  per side, multiples of 8) and one `sprite` index can name only one
+  `sprite_id`, so 7B must re-pin legal sheet sizes or compose the bar from
+  several slots before those sheets can be packed; the 16-frame limit is met
+  by the pinned 16-frame fill slots. Likewise the Warden's 17-frame source set
+  is imported as `warden.ktex` (frames 0–15) plus `warden_b.ktex` (frame 16,
+  `death_02`) per the same 16-frame cap.
+- **Messages/prompts/flash:** `message` at (10, 8) (`max=36`), `prompt` at
+  (10, 154), optional `flash` overlay covering the playfield — declared as
+  widgets on `play`; boss phase and telegraph cues use `hud.prompt` (e.g.
+  `WARDEN TELEGRAPH - SEEK COVER`, max 36 chars).
 - **No Redoubt copy/layout outside content:** after Wave 7B, no Redoubt string
   or layout remains in `crates/**` or `web/**`.
 
@@ -527,7 +564,15 @@ event beats; deterministic pack sha; zero errors.
   pylon/core/valve; FX arc bolt, mortar shell, explosion, steam) with ≥ 100
   total frames; 5 key HUD icons; chapter-select and boss/status mockups.
   Palette stays 256-indexed `.kpal`. All original, CC0-1.0, every source and
-  imported asset credited in `assets/CREDITS.md`.
+  imported asset credited in `assets/CREDITS.md`. `content/redoubt/tools/
+  import_assets.py` derives every Wave 5B set from the manifest groups (16
+  walls, 3 doors, 28 sprite sets / 105 frames) and packs the key HUD icons as
+  five 2-frame 16×16 sheets (`key_slot_amber`, `key_slot_verdigris`,
+  `key_slot_crimson`, `key_slot_cobalt`, `key_slot_ivory`). The Warden's
+  17-frame set is split at the `.ktex` 16-frame limit: `warden.ktex` holds
+  frames 0–15 and `warden_b.ktex` holds frame 16 (`death_02`). Boss-bar
+  sheets (slots 6–11) are not packed yet: the pinned sizes in `docs/HUD.md`
+  §10.3 exceed the `.ktex` 8..=128 size rule and must be re-pinned by 7B.
 - **Audio (generalist-owned, deterministic generator):** ≥ 28 new SFX (3 new
   weapon shots, explosion, emplacement/striker/mortar/warden alert+attack+
   death, switch, plate, gate, alarm, steam, keg explode, warm-up, objective,

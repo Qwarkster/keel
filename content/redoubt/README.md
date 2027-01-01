@@ -11,6 +11,17 @@ engine's `kiln validate`, `kiln pack` and headless `kiln run`. Wave 4
 deterministic pack is 64 entries, 1444448 bytes with SHA-256
 `02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0`.
 
+Wave 5B pre-work (2027-01-01): `tools/import_assets.py` also derives every
+Wave 5B source set from `assets/source/art/manifest.json` groups (16 walls, 3
+doors, 28 sprite sets / 105 frames) and packs the five key HUD icon pairs as
+2-frame 16x16 sheets (`sprites/key_slot_*.ktex`); the Warden 17-frame set is
+split at the `.ktex` 16-frame limit into `sprites/warden.ktex` (frames 0-15)
+and `sprites/warden_b.ktex` (frame 16, `death_02`). These imported files are
+not yet referenced by `game.kiln` (Wave 6B/7C wire them in), so `check.py`,
+`kiln validate` and the 64-entry pack digest are unchanged. Boss-bar sheets
+(slots 6-11) wait on a legal `.ktex` size re-pin (`docs/HUD.md` section 10.3
+vs `docs/FORMATS.md` section 5.1).
+
 ## Validate and pack
 
 ```bash
@@ -18,7 +29,7 @@ python3 content/redoubt/check.py
 # check OK: 2 levels (door=7, enemy=9, exit=2, item=36, key=3, spawn=2, trigger=4); 14 textures; 19 sprites; 24 sounds; 42 script functions; 41 globals; 0 errors
 
 python3 -B content/redoubt/tools/import_assets.py --check
-# import_assets: OK (60 files byte-identical to source art/audio)
+# import_assets: OK (113 files byte-identical to source art/audio)
 
 python3 -B assets/source/audio/tools/generate_audio.py --check
 # generate_audio: OK (27 files byte-identical)
