@@ -40,6 +40,7 @@ trackers.
 |---|---|
 | `W` `A` `S` `D` | Move forward/back, strafe left/right |
 | Mouse | Look (yaw/pitch) while the pointer is locked |
+| Mouse sensitivity | Controls screen slider 10-200% (default 100%, 10% steps); `ArrowLeft`/`ArrowRight` or drag; persisted in browser `localStorage["keel.mouseSensitivity"]` |
 | Left mouse button / `Space` | Fire |
 | `E` | Use / interact (doors, switches, exits) |
 | `1` / `2` / `Q` | Switch weapon (Tidecaster / Breacher; `Q` cycles) |
@@ -68,10 +69,23 @@ trackers.
       bar + chevron + amber text; Enter opens/confirms; Esc from Controls,
       Volume or Credits returns to Title with that row still highlighted;
       Enter on Start enters play; the pause Controls screen returns to Pause.
-- [ ] **Controls screen:** ten rows are readable at every scale: `W A S D`
-      Move/strafe, `Mouse` Look, `LMB / Space` Fire (left click), `E`
+- [ ] **Controls screen:** ten binding rows are readable at every scale:
+      `W A S D` Move/strafe, `Mouse` Look, `LMB / Space` Fire (left click), `E`
       Use/interact, `1 / 2` Switch weapon, `P` Pause, `Esc` Release/back, `M`
-      Mute audio, `F` Fullscreen, `Enter` Confirm. `ESC BACK` footer visible.
+      Mute audio, `F` Fullscreen, `Enter` Confirm, plus the `Mouse sensitivity`
+      row (label `MOUSE SENSITIVITY`, range slider and visible `N%`) inside the
+      same panel with no clipping or overflow; `ESC BACK` footer visible.
+- [ ] **Mouse sensitivity controls:** fresh profile shows and applies `100%`.
+      From Title -> Controls and Pause -> Controls, `ArrowLeft`/`ArrowRight`
+      step by 10% clamped 10-200% (step once, never double-step), updating the
+      slider value, `N%` text and `aria-valuetext` (`N percent`), persisting
+      `localStorage["keel.mouseSensitivity"]` as a canonical integer string;
+      dragging/clicking the slider updates the same way; `Esc` (and `Enter`)
+      still return to Title/Pause. After reload the saved percent is restored
+      and applied; an invalid/missing stored value falls back to `100%`; with
+      storage disabled/throwing the in-memory setting still applies. At 50%
+      the turn rate is visibly slower than 100% and at 200% faster; 100%
+      matches the pre-setting feel.
 - [ ] **Volume screen:** Master 70%, Music 55%, SFX 80% default meters; Left
       and Right adjust the selected row in 10-point steps (0-100, meter
       segments and percent text update); `AUDIO STARTS ON YOUR FIRST CLICK`
@@ -97,7 +111,8 @@ trackers.
 - [ ] **Resize / 320px:** resizing the window keeps the 16:10 stage centered
       with no horizontal scrollbar. At a 320px-wide viewport the stage is
       exactly 320x200 (1:1). At 390px it is 390x243.75. The controls, volume,
-      credits, pause, death and win panels stay inside the stage.
+      credits, pause, death and win panels stay inside the stage, including
+      the Controls mouse sensitivity row at 1x, 390px and desktop widths.
 - [ ] **Pointer lock:** clicking the viewport during play requests pointer
       lock on `#screen`; mouse look then turns the camera smoothly and
       `Esc` releases the lock (and pauses via the engine's Escape handling).
@@ -186,10 +201,13 @@ this document. Record the result in the M4 sign-off note or issue comment:
 
 ## 3. Out of scope for phase-1 QA
 
-Touch controls, gamepad, saves/persistence, level editor, WebGL2 backend,
-public hosting/CDN, service worker/PWA and localization are phase 2. The
-320px viewport check is layout/responsive verification only; gameplay input
-in phase 1 is desktop keyboard and mouse.
+Touch controls, gamepad, saves/game-state persistence, level editor, WebGL2
+backend, public hosting/CDN, service worker/PWA and localization are phase 2.
+The browser-local mouse sensitivity preference (`localStorage`, section 1.3)
+is a host setting, not engine/save/replay state. Volume persistence, key
+rebinding and a HUD sensitivity slider are out of scope for this follow-up.
+The 320px viewport check is layout/responsive verification only; gameplay
+input in phase 1 is desktop keyboard and mouse.
 
 ## 4. Automated QA environment
 
@@ -240,26 +258,42 @@ digests are identical). Artifact directory outside the repo:
 node tests/browser_probe.mjs \
   --chromium /home/dave/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell \
   --playwright /home/dave/projects/.p59-6409e1b/tests/visual/node_modules/playwright-core \
-  --report /home/dave/projects/agents/agents/frontend/artifacts/keel-w4/browser_probe.report.json
+  --report <artifact-dir>/browser_probe.report.json
 ```
 
 Result lines (`browser_probe.out.txt`, exit 0):
 
 ```text
 phase realtime: OK
+phase sensitivity default: OK
+phase sensitivity controls: OK
+phase sensitivity storageBlocked-methods: OK
+phase sensitivity storageBlocked-property: OK
+phase sensitivity scaling: OK
 phase replay m3_loop: OK frames=2785 final=volume states=title>playing>paused>playing>win>title>controls>title>credits>title>volume
 phase replay m3_death: OK frames=1097 final=title states=title>playing>death>playing>paused>title
 phase audioBlocked unavailable: OK
 phase audioBlocked throwing: OK
-report: /home/dave/projects/agents/agents/frontend/artifacts/keel-w4/browser_probe.report.json sha256=b80759cc50146d70a85d8f563ee7170a3e6736fb1d9bb24c1aca52ea8d904ce1
-browser probe OK: realtime+replays+audioBlocked; errors=0; m3_loop=2785 ticks; m3_death=1097 ticks
+browser probe OK: realtime+sensitivity+replays+audioBlocked; errors=0; m3_loop=2785 ticks; m3_death=1097 ticks
 ```
 
 This repository probe (owned by `implementer`) exercises the real-time DOM
 loop with a real click Start -> playing, AudioContext gain nodes/decoding,
 pointer lock, WASD/mouse-look/fire/use/weapon-switch canvas changes, mute,
 pause/controls/quit, volume rows, deterministic full-loop and death replays,
-and audio-unavailable/throwing fallbacks.
+and audio-unavailable/throwing fallbacks. The sensitivity phase (deterministic
+fake-clock pages, with the store cleared before/after) covers fresh-profile
+default 100% displayed/applied; Title -> Controls and Pause -> Controls
+`ArrowLeft`/`ArrowRight` steps, clamping at 10%/200%, value/`aria-valuetext`
+updates, real pointer click, `input`/`change` path and
+`localStorage["keel.mouseSensitivity"]` persistence; reload restore, invalid
+and missing stored values, and storage-disabled/throwing fallbacks; scaling
+equivalence (50% with a doubled synthetic delta yields the same framebuffer
+hash as 100% with the single delta, while 100% with the doubled delta
+differs); and replay pages assert default 100% with `m3_loop` (2785 ticks,
+final `volume`) and `m3_death` (1097 ticks, final `title`) results unchanged.
+The follow-up probe report path and SHA-256 are recorded in the pull request
+evidence.
 
 ### 5.3 W4 frontend shell/visual/accessibility probe
 
@@ -415,7 +449,12 @@ d5c8b0f84fc3470696fe8d73a43e47c6b8604d2142c994774a897ea88b8c35d1  mobile/320x568
   on a canvas click, but mouse capture acceleration, sensitivity feel and
   Esc release conventions are browser/hardware behaviour verified by the
   human checklist (`run_qa.cjs` notes that headless Chromium emits cancelling
-  absolute movement pairs under CDP mouse moves).
+  absolute movement pairs under CDP mouse moves). The mouse sensitivity
+  setting is verified structurally: the deterministic probe asserts 50% with
+  a doubled synthetic delta equals 100% with the single delta and that 100%
+  replays are unchanged; actual turn-rate feel across 10-200% remains a human
+  check, and layout/axe checks cover the Controls sensitivity row at 1x,
+  390x844 and desktop widths.
 - **Fullscreen is exercised only as a key press without errors.** Headless
   shell fullscreen transitions and OS-level display scaling are a human check.
 - **Death/win are reached through deterministic replays with a fake rAF

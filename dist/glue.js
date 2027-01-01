@@ -44,6 +44,14 @@ const DEFAULT_VOLUMES = { master: 70, music: 55, sfx: 80 };
 const volumes = { ...DEFAULT_VOLUMES };
 let muted = false;
 let audioSettingsChanged = null;
+const SENSITIVITY_STORAGE_KEY = "keel.mouseSensitivity";
+const DEFAULT_MOUSE_SENSITIVITY = 100;
+const MIN_MOUSE_SENSITIVITY = 10;
+const MAX_MOUSE_SENSITIVITY = 200;
+const MOUSE_SENSITIVITY_STEP = 10;
+let mouseSensitivity = DEFAULT_MOUSE_SENSITIVITY;
+let mouseCarryX = 0;
+let mouseCarryY = 0;
 
 function setStatus(text) {
   if (statusEl) {
@@ -125,6 +133,102 @@ function setMuted(next) {
 
 function toggleMute() {
   setMuted(!muted);
+}
+
+function parseStoredSensitivity(raw) {
+  if (typeof raw !== "string" || !/^[0-9]+$/.test(raw)) {
+    return null;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || String(value) !== raw) {
+    return null;
+  }
+  if (value < MIN_MOUSE_SENSITIVITY || value > MAX_MOUSE_SENSITIVITY ||
+      value % MOUSE_SENSITIVITY_STEP !== 0) {
+    return null;
+  }
+  return value;
+}
+
+function clampSensitivity(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) {
+    return mouseSensitivity;
+  }
+  const stepped = Math.round(numeric / MOUSE_SENSITIVITY_STEP) * MOUSE_SENSITIVITY_STEP;
+  return Math.max(MIN_MOUSE_SENSITIVITY, Math.min(MAX_MOUSE_SENSITIVITY, stepped));
+}
+
+function readStoredSensitivity() {
+  try {
+    const stored = parseStoredSensitivity(window.localStorage.getItem(SENSITIVITY_STORAGE_KEY));
+    return stored === null ? DEFAULT_MOUSE_SENSITIVITY : stored;
+  } catch (err) {
+    return DEFAULT_MOUSE_SENSITIVITY;
+  }
+}
+
+function persistSensitivity(value) {
+  try {
+    window.localStorage.setItem(SENSITIVITY_STORAGE_KEY, String(value));
+  } catch (err) {
+    // Storage can be disabled or full; the in-memory setting still applies.
+  }
+}
+
+function renderSensitivity() {
+  const input = document.getElementById("mouse-sensitivity");
+  if (input) {
+    input.value = String(mouseSensitivity);
+    input.setAttribute("aria-valuetext", `${mouseSensitivity} percent`);
+  }
+  const row = document.querySelector("[data-keel-sensitivity]");
+  const valueEl = row ? row.querySelector("[data-keel-sensitivity-value]") : null;
+  if (valueEl) {
+    valueEl.textContent = `${mouseSensitivity}%`;
+  }
+}
+
+function setMouseSensitivity(next) {
+  const value = clampSensitivity(next);
+  if (value !== mouseSensitivity) {
+    mouseSensitivity = value;
+    mouseCarryX = 0;
+    mouseCarryY = 0;
+  }
+  renderSensitivity();
+  persistSensitivity(mouseSensitivity);
+}
+
+function adjustMouseSensitivity(delta) {
+  setMouseSensitivity(mouseSensitivity + delta);
+}
+
+function handleSensitivityKey(event) {
+  if (currentShellState() !== "controls" || event.altKey || event.ctrlKey || event.metaKey) {
+    return false;
+  }
+  if (event.code !== "ArrowLeft" && event.code !== "ArrowRight") {
+    return false;
+  }
+  adjustMouseSensitivity(event.code === "ArrowRight" ? MOUSE_SENSITIVITY_STEP : -MOUSE_SENSITIVITY_STEP);
+  event.preventDefault();
+  return true;
+}
+
+function scaleMouseDelta(dx, dy) {
+  if (mouseSensitivity === DEFAULT_MOUSE_SENSITIVITY) {
+    mouseCarryX = 0;
+    mouseCarryY = 0;
+    return { dx, dy };
+  }
+  const totalX = dx * mouseSensitivity + mouseCarryX;
+  const totalY = dy * mouseSensitivity + mouseCarryY;
+  const outX = Math.trunc(totalX / 100);
+  const outY = Math.trunc(totalY / 100);
+  mouseCarryX = totalX - outX * 100;
+  mouseCarryY = totalY - outY * 100;
+  return { dx: outX, dy: outY };
 }
 
 function toggleFullscreen() {
@@ -233,6 +337,14 @@ function isMenuOwnedFocus(screen) {
 
 initVolumesFromDom();
 setMuted(false);
+mouseSensitivity = readStoredSensitivity();
+renderSensitivity();
+const sensitivityInput = document.getElementById("mouse-sensitivity");
+if (sensitivityInput) {
+  const onSensitivityInput = () => setMouseSensitivity(sensitivityInput.value);
+  sensitivityInput.addEventListener("input", onSensitivityInput);
+  sensitivityInput.addEventListener("change", onSensitivityInput);
+}
 
 if (muteEl) {
   muteEl.addEventListener("click", () => toggleMute());
@@ -907,6 +1019,9 @@ async function main() {
       enterPressedAt = performance.now();
     }
     const hadSubScreen = Boolean(localSubScreen);
+    if (handleSensitivityKey(event)) {
+      return;
+    }
     handleMenuKey(event);
     if (localSubScreen) {
       if (!hadSubScreen) {
@@ -960,6 +1075,8 @@ async function main() {
     }
     mouseDx = 0;
     mouseDy = 0;
+    mouseCarryX = 0;
+    mouseCarryY = 0;
   });
 
   canvas.addEventListener("click", () => {
@@ -1054,9 +1171,12 @@ async function main() {
     if (!faulted) {
       accumulator += elapsed;
       if (mouseDx !== 0 || mouseDy !== 0) {
-        wasm.keel_input_delta(mouseDx, mouseDy);
+        const scaled = scaleMouseDelta(mouseDx, mouseDy);
         mouseDx = 0;
         mouseDy = 0;
+        if (scaled.dx !== 0 || scaled.dy !== 0) {
+          wasm.keel_input_delta(scaled.dx, scaled.dy);
+        }
       }
       while (accumulator >= STEP_MS) {
         accumulator -= STEP_MS;

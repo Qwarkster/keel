@@ -452,7 +452,18 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
   `keel_input_key`/`keel_input_mouse` on DOM events, accumulates pointer-lock
   movement into `keel_input_delta`, calls `keel_step` from its fixed-step
   accumulator at 60 Hz, blits `keel_framebuffer` using `keel_palette`, and
-  drains audio events each tick. For each drained play/music event it resolves
+  drains audio events each tick. The Controls mouse-sensitivity preference
+  (10-200%, default 100%, 10% steps) is applied only in the host at this
+  dispatch boundary: glue scales accumulated pointer-lock `mouseDx`/`mouseDy`
+  by `percent / 100`, emits the integer part and carries the fractional
+  remainder across frames/events (reset with `mouseDx`/`mouseDy` on blur); at
+  100% it emits the raw integer deltas unchanged, so engine state/frame
+  hashes, replays and pack sha256 are unaffected. The setting is a
+  browser-local preference stored as a canonical integer percent string in
+  `localStorage["keel.mouseSensitivity"]`; it is read at boot inside
+  `try/catch` before the first frame, ignores missing/invalid/out-of-range
+  values (falling back to 100) and swallows persistence errors, and is not
+  engine/save/replay state. For each drained play/music event it resolves
   the sound id with `keel_sound_file_ptr`/`keel_sound_file_len` and decodes
   the returned WAV bytes with WebAudio; missing/blocked/undecodable audio
   degrades without throwing into the frame loop. When the presentation shell
@@ -585,7 +596,10 @@ kiln test --golden <file.kgolden> --pack <file.kpak> --replay <file.kreplay>
   `text/javascript`. `node --check` covers `web/glue.js`, `tests/smoke_wasm.mjs`,
   `tests/sound_bank.mjs` and `tests/browser_probe.mjs`; the browser probe is
   manual evidence only (needs a host Chromium/playwright-core) and is not
-  launched by the offline gate.
+  launched by the offline gate. The probe's deterministic fake-clock phases
+  cover the real-time DOM loop, mouse sensitivity (default, Controls steps/
+  clamping, reload/invalid/blocked storage, 50% doubled-delta equivalence) and
+  the full-loop/death replays.
 
 ### 8.4 Pack digest
 

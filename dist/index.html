@@ -28,6 +28,11 @@
       - Volume rows are [data-keel-volume="master|music|sfx"]; update the meter's
         aria-valuenow and .volume-value text, toggle .seg.is-on, and add .is-muted
         on the master row (value text MUTE) while audio is muted.
+      - Mouse sensitivity is [data-keel-sensitivity] on the Controls screen:
+        #mouse-sensitivity (range 10..200 step 10, default 100) plus
+        [data-keel-sensitivity-value] text "N%"; glue.js updates both and
+        aria-valuetext "N percent", and persists to localStorage
+        "keel.mouseSensitivity".
       - #mute is already wired by glue.js (aria-pressed true/false).
       - Hidden overlays use `display: none` via the #shell[data-state] rules
         above, which keeps their controls out of the tab order and the
@@ -200,6 +205,21 @@
                 <kbd class="keycap">Enter</kbd>
                 <span class="row-arrow" aria-hidden="true"></span>
                 <span class="control-action">Confirm</span>
+              </li>
+              <li class="control-row sensitivity-row" data-keel-sensitivity>
+                <label class="sensitivity-label" for="mouse-sensitivity">Mouse sensitivity</label>
+                <input
+                  id="mouse-sensitivity"
+                  class="sensitivity-range"
+                  type="range"
+                  min="10"
+                  max="200"
+                  step="10"
+                  value="100"
+                  aria-label="Mouse sensitivity"
+                  aria-valuetext="100 percent"
+                >
+                <span class="sensitivity-value" data-keel-sensitivity-value>100%</span>
               </li>
             </ul>
           </div>
