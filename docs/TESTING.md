@@ -1,12 +1,20 @@
-# Keel testing, determinism and harness contract — version 1
+# Keel testing, determinism and harness contract — version 2
 
 This document is the normative contract for Keel's deterministic simulation
 harness, replay format, golden state/frame hashing, Node wasm smoke test,
 validation error reporting and local verification gates. It complements
-`docs/FORMATS.md` (content formats) and `docs/SCRIPTING.md` (language, host
-API and tick order). The implementation lives in `crates/keel-*`, `crates/
-keel-cli` (`kiln`), `tests/**` and `tools/verify.sh`; this document specifies
-what those components must expose and prove in M2 and later milestones.
+`docs/FORMATS.md` v2 (content formats, `.kui`, `games.json`) and
+`docs/SCRIPTING.md` v2 (language, host API, tick order and entity runtime).
+The implementation lives in `crates/keel-*`, `crates/keel-cli` (`kiln`),
+`tests/**` and `tools/verify.sh`.
+
+Version 2 adds state serialization version 2 (per-entity variables, transient
+entities, HUD field/sprite slots), the additive wasm ABI v2 exports, the
+multi-game `dist/` layout and `games.json`, and pack-local replay/golden
+discovery under `content/<game>/replays/` and `content/<game>/goldens/`.
+Version 1 packages remain valid under their v1 content/script rules and are
+covered by the same v2 serialization and harness; their golden hashes are
+regenerated once with a documented DR-004 note.
 
 License: this document is MIT OR Apache-2.0.
 
@@ -36,6 +44,10 @@ must match (§4). For that triple:
 5. Same replay run twice on the same binary, on native and wasm, and in
    browser and Node must produce the same hashes. Golden tests compare exact
    strings; tolerance comparisons are not permitted.
+6. Version 2 state includes per-entity user variables, live transient
+   entities, the next spawn sequence number and the 16 HUD field and sprite
+   slots (§5.2); a change to any of them must change the state hash, and the
+   hash must be identical across replay runs and native/wasm targets.
 
 Floating-point rules: all simulation and renderer floats are IEEE-754
 binary32 with round-to-nearest-even. Only `+`, `-`, `*`, `/`, comparisons,
@@ -49,24 +61,38 @@ are in `docs/SCRIPTING.md` §3 and §8.7, so no NaN or infinity enters state.
 - `cargo test --workspace` runs native unit and integration tests with zero
   network and zero third-party crates.
 - `./tools/build_web.sh` builds `dist/keel.wasm` (wasm32-unknown-unknown
-  cdylib, no wasm-bindgen/wasm-pack/npm) and copies the static shell
-  (`web/index.html`, `web/style.css`, `web/glue.js`) and the built pack into
-  `dist/`. It fails with a nonzero exit if any of the five required files
-  below is missing or empty.
-- Distribution layout (all five files must be present and non-empty):
-  - `dist/index.html`
-  - `dist/style.css`
-  - `dist/glue.js`
-  - `dist/keel.wasm`
-  - `dist/game.kpak`
-- The runtime reads only `dist/game.kpak`; no source content file is fetched
-  at runtime. The bundle is offline: `dist/index.html`, `dist/style.css` and
-  `dist/glue.js` contain no `http(s)://` remote URLs, third-party fonts,
-  imports, trackers or network requests.
+  cdylib, no wasm-bindgen/wasm-pack/npm), builds one deterministic `.kpak`
+  per built game pack into `dist/games/<slug>.kpak`, emits the deterministic
+  `dist/games.json` catalogue (`docs/FORMATS.md` §14), and copies the static
+  shell (`web/index.html`, `web/style.css`, `web/glue.js`) into `dist/`. It
+  fails with a nonzero exit if any required file is missing or empty.
+- Version 2 multi-game distribution layout (`dist/`):
+
+| File | Contents |
+|---|---|
+| `dist/index.html` | Generic accessible shell markup (no game-specific copy). |
+| `dist/style.css` | Generic shell styles. |
+| `dist/glue.js` | Catalogue/pack loading (`games.json`, `?game=<slug>`, last-game persistence) and DOM metadata / ABI bridge. |
+| `dist/keel.wasm` | One wasm binary serving every built pack (ABI v2, additive to v1). |
+| `dist/games.json` | Deterministic game catalogue (`docs/FORMATS.md` §14). |
+| `dist/games/<slug>.kpak` | One deterministic pack per built v2 game root (`content/<game>/`). |
+
+- The legacy single-pack layout (`dist/index.html`, `dist/style.css`,
+  `dist/glue.js`, `dist/keel.wasm`, `dist/game.kpak`) remains valid while the
+  multi-game build is being introduced (Waves 5-6); the Wave 6A multi-game
+  build replaces it, and the Wave 9A release PR refreshes both games into the
+  layout above. `dist/games.json` and `dist/game.kpak` are not both required
+  after migration.
+- The runtime reads only the selected `.kpak`; no source content file is
+  fetched at runtime. The bundle is offline: `dist/index.html`,
+  `dist/style.css`, `dist/glue.js` and `dist/games.json` contain no
+  `http(s)://` remote URLs, third-party fonts, imports, trackers or network
+  requests.
 - `python3 tools/serve.py [--dir dist] [--bind ADDR] [--port N]` serves
   `dist/` when built (default) or `web/` otherwise, with `application/wasm`
-  for `.wasm`, `text/javascript` for `.js` and `application/octet-stream` for
-  `.kpak`; no npm, bundler, service worker or GitHub Actions workflow exists.
+  for `.wasm`, `text/javascript` for `.js`, `application/json` for `.json`
+  and `application/octet-stream` for `.kpak`; no npm, bundler, service worker
+  or GitHub Actions workflow exists.
 
 ## 3. Deterministic tick pipeline
 
@@ -81,7 +107,11 @@ Initialization (once, at tick 0):
    player defaults (`health=100`, `ammo=0`, `weapon=0`, `score=0`, empty keys,
    `control_locked=false`, `move_speed=0.08`, `turn_speed=0.25`, pitch `0`);
    load `start_level`; instantiate records in level declaration order; initial
-   frames `0`; doors closed; all overlap record `inside=false`; triggers `fired=false`.
+   frames `0`; doors closed; all overlap record `inside=false`; triggers
+   `fired=false`; initialize entity user vars to `0`/`0.0`; initialize the 16
+   HUD field slots to `""` and 16 sprite frame slots to `0`; initialize the
+   transient pool empty and the next spawn sequence number to `1`; initialize
+   the weapon-overlay fire timer to `0`.
 2. Set fuel to `script_fuel`; call `on_start()` if present, then
    `on_level_start(start_level_id)` if present, sharing the budget.
 3. State and frame hashes for tick 0 may be requested before the first step.
@@ -91,7 +121,9 @@ For each tick `t = 1..=ticks`:
    persistent keyboard/button state (or use the browser snapshot); compute
    held/pressed action edges via manifest `[bindings]` and sum mouse deltas
    for tick `t`. Held states persist between ticks until changed; pressed is
-   true only on an up-to-down edge; mouse delta resets after this step.
+   true only on an up-to-down edge; mouse delta resets after this step. In a
+   version 2 package, if the bound `fire` action has a pressed edge this tick
+   the weapon-overlay fire timer is set to `6` (presentation only).
 2. **Player look and movement.** If `player.control_locked()` is false, apply
    look and movement exactly as `docs/SCRIPTING.md` §7.2 with sliding
    collision.
@@ -108,10 +140,17 @@ For each tick `t = 1..=ticks`:
 6. **Pending level change.** Apply at most one transition requested by a
    successful `level.change(id)` in this step (last successful call wins):
    reload level objects, place player at new spawn, preserve stats/keys/
-   control state, reset level-local flags, call `on_level_start(id)` with
-   remaining fuel.
+   control state, reset level-local flags and entity user vars; clear live
+   transient entities and reset the next spawn sequence number to `1`; preserve
+   HUD state (screen, message/prompt/flash, field and sprite slots); call
+   `on_level_start(id)` with remaining fuel.
 7. **Render and hash.** Render the 320x200 indexed framebuffer for the
-   post-step state; compute/emit state and frame hashes for tick `t`.
+   post-step state; compute/emit state and frame hashes for tick `t`. For the
+   weapon overlay (presentation only, not part of the state hash), the 6-tick
+   fire timer was set to `6` in step 1 when the bound `fire` action was
+   pressed, decrements by 1 at the end of this step (floor 0), and selects the
+   overlay frame as specified in `docs/FORMATS.md` §13.4 before the frame
+   hash is taken.
 8. **Fault.** Any runtime script fault stops the step without applying a
    pending level change, marks the simulation faulted at tick `t` and stops
    further steps. `kiln run` exits 1 with the diagnostic (§11); wasm
@@ -132,10 +171,12 @@ Collision shared by player and `entity.move`/`entity.move_toward`:
   center is closer than its radius to a solid cell square (exact tangency is
   non-overlapping), or a circle overlap when center distance is strictly less
   than `r1 + r2`. Blocked components are clamped at contact so the moving
-  circle never penetrates a blocker. The implementation must produce
-  identical positions native and wasm.
+  circle never penetrates a blocker. In version 2 live transients with
+  `solid=yes` are blockers and are blocked by the same tests. The implementation
+  must produce identical positions native and wasm.
 - `level.close_door` uses the same circle-vs-square overlap test; if any
-  player or living solid record circle overlaps the door cell, closing fails.
+  player or living solid record circle (including live solid transients)
+  overlaps the door cell, closing fails.
 
 ## 4. Replay format — `.kreplay`
 
@@ -191,6 +232,11 @@ at 6 delta 5 -2
   are test inputs supplied to `kiln run`/`kiln test`/the Node smoke test.
 
 Replay validation errors use `path:line:column: E_REPLAY_<CODE>: message`.
+Version 2 replays use the same `kiln-replay 1` grammar and header; only
+`pack_sha256` changes with the pack bytes. Events may use any input token
+allowed by `docs/FORMATS.md` §3.4; actions with multiple bound tokens are
+driven by the replay's key/mouse events as usual. Pack-local replay/golden
+discovery is specified in §6.4.
 
 ## 5. State and frame hashing
 
@@ -206,40 +252,46 @@ Replay validation errors use `path:line:column: E_REPLAY_<CODE>: message`.
 
 ### 5.2 State serialization
 
-`state_hash` is FNV-1a 64 over the following canonical byte stream, version 1.
+`state_hash` is FNV-1a 64 over the following canonical byte stream, version 2.
 All multi-byte integers are little-endian. `f32` is its IEEE-754 binary32 bit
 pattern written as `u32` LE. `bool` is `u8` `0`/`1`. `str` is `u16` byte length
 followed by UTF-8 bytes (bounded by the format/script limits, at most 256
 bytes; state strings are ASCII from pack ids/keys/messages/screens/script
-literals).
+literals or generated transient ids, and field text is at most 64 bytes).
 
 ```text
-u16 1                         // serialization version
-u32 tick                      // 0 before the first step
+u16 2                          // serialization version
+u32 tick                       // 0 before the first step
 u64 rng_state
-u64 audio_trace_hash          // FNV-1a 64 over emitted audio events, see §5.3
-str level_id                  // current manifest [levels] id
+u64 audio_trace_hash           // FNV-1a 64 over emitted audio events, see §5.3
+str level_id                   // current manifest [levels] id
 f32 player_x, player_y, player_yaw, player_pitch
 i32 player_health, player_ammo, player_weapon, player_score
 u16 player_keys_count
     str key (sorted bytewise lexicographically) repeated
 u8  player_control_locked
 f32 player_move_speed, player_turn_speed
-u8  player_alive              // health > 0
+u8  player_alive               // health > 0
 u16 doors_count
     repeated in level record declaration order:
         str door_id
         u8 door_open
-u16 entities_count            // current entity-kind records, declaration order
-    repeated (removed records are omitted):
-        str id
+u32 next_spawn_seq             // next transient sequence number; 1 after level load
+u16 entities_count             // static unremoved entity-kind records in level
+                               // declaration order, then live transients in
+                               // creation order
+    repeated:
+        str id                 // record id, or "~spawn:<n>" for a transient
         u8 kind_code           // 1 entity, 2 enemy, 3 item, 4 key, 5 exit
+        u8 transient           // 0 static, 1 transient
         u8 alive               // hp > 0
         u8 inside              // player overlap flag from the last step
         f32 x, y, yaw
         i32 hp
         u16 frame
-u16 triggers_count            // current trigger records, declaration order
+        i32 var_int[4]         // entity user int slots 0..3 in slot order
+        f32 var_float[4]       // entity user float slots 0..3 in slot order
+u16 triggers_count             // current trigger records, declaration order
     repeated (removed triggers omitted):
         str id
         u8 fired
@@ -249,27 +301,58 @@ str hud_message_text
 u16 hud_message_ticks
 str hud_prompt
 u16 hud_flash_ticks
-str pending_level_id          // "" if no pending change
-u16 globals_count             // current script globals in declaration order
+str hud_field[16]              // HUD field slots 0..15, "" when empty
+u16 hud_sprite_frame[16]       // HUD sprite slot frames 0..15
+str pending_level_id           // "" if no pending change
+u16 globals_count              // current script globals in declaration order
     repeated:
         str global_name
         u8 type_tag            // 1 int, 2 float, 3 bool, 4 string
         value                  // i32 / f32 bits / u8 / str per tag
 ```
 
-- `entities_count` and `triggers_count` cover current (unremoved) records in
-  level declaration order; doors remain in declaration order while present
-  (doors are never removed by scripts in v1). Every overlap record's `inside`
-  flag is serialized because it suppresses duplicate callbacks on the next
-  tick; `fired` is serialized for triggers because it persists across
-  re-entry.
+- `entities_count` covers static unremoved entity-kind records in level
+  declaration order followed by live (not yet despawned) transients in
+  creation order. A dead transient (`hp == 0`) remains serialized with
+  `alive = 0` until despawned or the level changes. Removed static records and
+  despawned transients are omitted. `next_spawn_seq` is always serialized (it
+  changes only on successful `entity.spawn` and resets to `1` on level load),
+  so handles after a despawn are replay-deterministic.
+- `var_int[0..3]` and `var_float[0..3]` are the entity's four int and four
+  float user slots (`docs/SCRIPTING.md` §8.1.1), serialized for every entity
+  including transients and reset to zero on level change.
+- `hud_field[16]` and `hud_sprite_frame[16]` are the 16 field/text and sprite
+  frame slots of `docs/SCRIPTING.md` §8.5 in index order; field strings are
+  `str` (empty when unset), sprite frames are `u16` (initial `0`). Both are
+  preserved across level changes and reset at package initialization. A
+  version 1 package has no field/sprite declarations, so the slots serialize
+  as 16 empty strings and 16 zero frames.
 - Script globals are serialized by name and value in declaration order; local
-  variables and the operand stack do not exist between ticks.
+  variables and the operand stack do not exist between ticks. A string global
+  holds either a literal or a runtime-created string (`to_string`); both
+  serialize identically as `str`.
+- Doors remain in declaration order while present (doors are never removed).
+  Every overlap record's `inside` flag is serialized because it suppresses
+  duplicate callbacks on the next tick; `fired` is serialized for triggers
+  because it persists across re-entry.
 - `state_hash` is FNV-1a 64 over the exact byte stream above, printed as 16
-  lowercase hex digits. The concrete field order is part of the version 1
+  lowercase hex digits. The concrete field order is part of the version 2
   contract; changing it requires a serialization version bump.
-- State/frame hashes are computed after step 7 of §3 (after level change and
-  render). Hashes at tick 0 are the initialized state and its initial frame.
+- State/frame hashes are computed after step 7 of §3 (after level change,
+  slot/entity updates and render). Hashes at tick 0 are the initialized state
+  and its initial frame.
+
+### 5.2.1 Version 1 to version 2 hash delta
+
+Version 2 serialization is used for every package run after the VM v2 release.
+The delta from version 1 is: version field `1` -> `2`; added `next_spawn_seq`,
+per-entity `transient` flag plus `var_int[4]`/`var_float[4]`, and
+`hud_field[16]`/`hud_sprite_frame[16]`. Existing v1 pack replays and goldens
+(`tests/goldens/m3_loop.kgolden`, `tests/goldens/m3_death.kgolden`,
+`tests/goldens/example.kgolden`) are regenerated once with the v2 serialization
+and recorded as a DR-004 golden update in the Wave 5C PR; replay inputs stay
+unchanged and native==wasm hashes still match. The frame hash algorithm and
+the 320x200 framebuffer contract are unchanged (§5.1).
 
 ### 5.3 Audio trace hash
 
@@ -407,18 +490,102 @@ callable test in `./tools/verify.sh`:
    from the Node wasm smoke.
 6. **Content validation negatives** — the cases in §10 produce the coded
    diagnostics, nonzero exit and no pack output.
+7. **Multi-script v2 package** — a v2 package whose `[scripts]` table splits
+   functions, hooks and level `script=` handlers across several `kiln-script 2`
+   files compiles as one flat-namespace program in declaration order; a
+   duplicate top-level function/global across files reports `E_SCRIPT_DUP`
+   naming both locations; a compile error reports the real file
+   `path:line:column`; each raised limit (256 functions, 512 globals, 262144
+   bytecode instructions, 512 KiB VM memory, 512 KiB source file, 256 KiB
+   string pool) has a pass-at-boundary and fail-over-boundary test.
+8. **Entity user variables** — `entity.get_int/set_int/get_float/set_float`
+   slots `0..=3` initialize to zero, round-trip types, change the state hash
+   when changed, are stable across replay runs, persist for surviving entities,
+   are removed with the entity, reset on level change, and fault
+   `E_SCRIPT_BOUNDS` for a slot outside `0..=3` and `E_SCRIPT_HANDLE` for a
+   stale handle.
+9. **Transient entities** — `entity.spawn` returns deterministic handles above
+   static handles and generated ids `~spawn:<n>`; `despawn`/`is_transient`
+   never fault for static/stale/zero handles; invalid sprite/hp/radius/cell/
+   overlap or a full 64-live pool returns `0` without state change; `count`,
+   `nth`, `find`, `ray_entity`, damage, movement, solid collision and overlap
+   include live transients in creation order; transients and `next_spawn_seq`
+   are serialized in the state hash, cleared on level change, and match
+   native==wasm.
+10. **Content-defined UI (`.kui`)** — validation negatives with line-numbered
+    `E_UI_*` codes; golden frame hashes for `play` and non-`play` screens with
+    every widget kind (rect, panel, image, text, message, prompt, flash, field,
+    sprite, row, bindings, host); `hud.field`/`hud.sprite` slot updates and
+    their state hashes; `digits=`/`label` formatting; selection-global
+    rendering modulo row count; `hud.screen` accepts only declared ids;
+    crosshair states and weapon-overlay slot/frame selection.
+11. **Version 1 compatibility** — `content/examples` and `content/redoubt`
+    v1 packages (`kiln-manifest 1`, `kiln-script 1`) still validate, pack
+    deterministically and replay identically with updated v2 serialization
+    goldens; their `.kpak` version is `1`; v1 legacy screen/selection ABI
+    exports still work.
+12. **Multi-game catalogue and shell** — building two game packs produces a
+    deterministic `dist/games.json` matching `docs/FORMATS.md` §14 from each
+    pack's manifest and `.kui`; both packs run from the one `dist/keel.wasm`;
+    `?game=<slug>` selects the pack; the shell renders accessible screens from
+    metadata with no game-specific copy; `dist/` remains offline.
+
+### 6.4 Pack-local replay and golden discovery
+
+Version 2 game packs keep deterministic test inputs next to the pack:
+
+- Replays: `content/<game>/replays/<name>.kreplay`
+- Goldens: `content/<game>/goldens/<name>.kgolden`
+
+`<name>` matches `[a-z0-9_]{1,64}` and is unique per pack. Replay and golden
+files must use the `kiln-replay 1` and `kiln-golden 1` formats (§4, §6.2) and
+are not part of the pack closure (`docs/FORMATS.md` §10): they are not packed
+and not listed in `game.kiln`.
+
+Discovery contract (used by `tools/verify.sh` and any `kiln` helper):
+
+1. If either `replays/` or `goldens/` exists in a pack root, both directories
+   must exist. Only `.kreplay` / `.kgolden` files are allowed inside them.
+2. Every `replays/<name>.kreplay` must have a matching
+   `goldens/<name>.kgolden` and every golden must have a matching replay; an
+   unpaired file is a gate failure.
+3. Pairs are discovered by exact file name, never by filesystem enumeration
+   order, and are run in bytewise ascending `<name>` order.
+4. For each pack root, the pack is built once deterministically
+   (`kiln pack --root content/<game> --out <pack>`), then each pair is run:
+   `kiln test --golden content/<game>/goldens/<name>.kgolden --pack <pack>
+   --replay content/<game>/replays/<name>.kreplay`. Any nonzero exit or
+   mismatch fails the gate.
+5. Every golden checkpoint of every discovered pair is also proven
+   native==wasm: the same pack and replay are run through the wasm bridge
+   (§7) and the state/frame hashes at the golden checkpoint ticks must equal
+   the native golden values exactly. A single-replay smoke invocation with
+   `--expect-state`/`--expect-frame` at the final checkpoint is sufficient
+   when the golden has one final checkpoint; a multi-checkpoint smoke helper
+   (owned by `implementer`) is used when it has several.
+6. Legacy `tests/replays/*.kreplay` and `tests/goldens/*.kgolden` remain the
+   harness for the example pack and v1 packs during migration; new v2 content
+   replays and goldens live under their pack's `replays/` and `goldens/`
+   directories. `tools/verify.sh` must fail if any discovered pair is
+   unpaired, malformed or mismatched.
 
 ## 7. Node wasm smoke contract
 
-### 7.1 Wasm bridge ABI version 1
+### 7.1 Wasm bridge ABI version 2 (additive to v1)
 
 `dist/keel.wasm` is a raw `wasm32-unknown-unknown` module with exported
 `memory` and the following exported functions. It has no required host
-imports: v1 instantiates with an empty import object `{}` in Node and with
+imports: it instantiates with an empty import object `{}` in Node and with
 the browser's thin DOM/WebAudio glue; any future import must be documented in
 this section and stubbed by the Node smoke. All integer parameters/results are
 i32 unless shown as `u32`/`i64`; pointers are byte offsets into exported
 linear memory; strings are UTF-8 byte ranges (not null-terminated).
+
+ABI v2 is additive: every v1 export below is preserved with the same
+signature and meaning (v1 packs continue to run, including the legacy
+selection exports), and the v2 exports in the second table are added for
+content-declared UI selection and HUD slots (`docs/FORMATS.md` §13,
+`docs/SCRIPTING.md` §8.8). No export was renamed or removed.
 
 | Export | Signature | Contract |
 |---|---|---|
@@ -445,6 +612,16 @@ linear memory; strings are UTF-8 byte ranges (not null-terminated).
 | `keel_input_mouse` | `(button: u32, down: u32) -> i32` | Same for mouse button `1=left, 2=right, 3=middle`; returns 0 ok, 1 invalid argument. |
 | `keel_input_delta` | `(dx: i32, dy: i32) -> void` | Add to the next step's accumulated mouse delta (clamped per §4). Reset to 0 after each `keel_step`. |
 | `keel_audio_drain` | `(out_ptr: u32, cap_events: u32) -> u32` | Copy up to `cap_events` queued audio events to `out_ptr` as 44-byte records and remove them from the queue; returns count written. Call in a loop until it returns 0. Record layout: `u32 tick, u8 kind (1=play sfx, 2=music start, 3=stop music), u8 reserved=0, u16 gain, u8 name[32] zero-padded ASCII, u32 reserved=0`. |
+
+Version 2 additive exports (present in every ABI v2 module):
+
+| Export | Signature | Contract |
+|---|---|---|
+| `keel_abi_version` | `() -> i32` | Returns `2`. v1-only test modules may return 0; the release module returns 2. |
+| `keel_ui_selection` | `(screen_ptr: u32, screen_len: u32) -> i32` | Read-only value of the script global `ui_sel_<screen>` for the UTF-8 screen id (1..=24 bytes); returns `0` when the screen id is unknown or the global is absent. Does not mutate state, hashes or the audio queue. |
+| `keel_ui_field_ptr` | `(index: u32) -> u32` | Pointer to the current text (UTF-8 bytes) of HUD field slot `index` (`0..=15`); returns `0` when the text is empty or `index > 15`. Valid until the next mutating export. |
+| `keel_ui_field_len` | `(index: u32) -> u32` | Byte length of the text returned by `keel_ui_field_ptr` (0 when empty or `index > 15`). |
+| `keel_ui_sprite_frame` | `(index: u32) -> i32` | Current frame of HUD sprite slot `index` (`0..=15`), or `-1` when the index is not declared by a `sprite` widget in the pack's `.kui` or `index > 15`. Read-only. |
 
 - `keel_init` resets the input/audio queues, RNG, globals, tick, HUD and error
   string; `keel_step` consumes the current input state and resets per-tick
@@ -484,23 +661,31 @@ The Node smoke test is owned by `implementer` under `tests/` and invoked by
 `./tools/verify.sh` (no npm, no network, no DOM, Node 18.19.1):
 
 ```text
-node tests/smoke_wasm.mjs <dist/keel.wasm> <dist/game.kpak> <smoke.kreplay>
+node tests/smoke_wasm.mjs <dist/keel.wasm> <pack.kpak> <replay.kreplay>
       [--expect-state <16hex>] [--expect-frame <16hex>]
 ```
+
+The pack may be `dist/game.kpak`, `dist/games/<slug>.kpak` or a temporary
+pack built from a content root; the replay may be under `tests/replays/` or
+`content/<game>/replays/`.
 
 Contract:
 
 1. Read the wasm and pack bytes from the given paths; compile and instantiate
    with `WebAssembly.instantiate(bytes, {})`. Assert instantiation succeeds
-   without imports and that every export in §7.1 is present with the right
-   kind (including the four menu-selection exports and the two sound-file
-   exports).
+   without imports and that every export in §7.1 (both the v1 table and the
+   version 2 additive table) is present with the right kind, and that
+   `keel_abi_version()` returns `2`.
 2. Allocate `pack_len` bytes with `keel_alloc`, write the pack bytes into
    linear memory, call `keel_init`; assert return 0 and empty error string,
-   and assert the four menu-selection exports return non-negative integers
-   after init.
-3. Parse the replay (same grammar §4; the committed smoke replay lives under
-   `tests/`) and for each tick 1..=ticks apply its
+   and assert the four legacy menu-selection exports return non-negative
+   integers after init and that `keel_ui_field_len(index)` /
+   `keel_ui_sprite_frame(index)` return documented values for `0..=15` and
+   for out-of-range indices without trapping. `keel_ui_selection` is checked
+   with an unknown screen id (returns 0) and, when the pack is v2, with a
+   declared screen id from its `.kui` (returns the matching `ui_sel_<id>`
+   global value or 0).
+3. Parse the replay (same grammar §4) and for each tick 1..=ticks apply its
    events by calling `keel_input_key`/`keel_input_mouse`/`keel_input_delta`
    before calling `keel_step`; assert every call returns 0 and each `keel_step`
    returns 0; assert `keel_tick()` equals `ticks` at the end.
@@ -526,7 +711,7 @@ Contract:
    third-party modules may be used.
 
 `tests/sound_bank.mjs` (also run by `./tools/verify.sh`) is the companion
-coverage check for both the example and Redoubt packs:
+coverage check for every built pack (example, Redoubt, Loombright):
 
 ```text
 node tests/sound_bank.mjs <dist/keel.wasm> <pack> <bank.ksnd> [script.ks ...]
@@ -535,7 +720,9 @@ node tests/sound_bank.mjs <dist/keel.wasm> <pack> <bank.ksnd> [script.ks ...]
 It opens the wasm ABI, validates that every sound id declared in the bank
 resolves via `keel_sound_file_ptr`/`_len` to valid RIFF/WAVE bytes in the pack,
 and that every `audio.play`/`audio.music` id referenced by the given scripts
-is declared in the bank.
+is declared in the bank. For a v2 package the verifier passes every `.ks` file
+listed in the manifest `[scripts]` table (the script list is read from the
+manifest, never hard-coded).
 
 The native `kiln run` for the same pack/replay must produce identical
 `state`/`frame` hashes; `tools/verify.sh` runs both and compares.
@@ -553,7 +740,8 @@ kiln validate --root <content-dir>
   diagnostics (including level-cross-file handler checks).
 - Exit 0 on valid: stdout is exactly
   `validate OK: <levels> levels, <textures> textures, <sprites> sprites, <sounds> sounds, <scripts> scripts`
-  (counts of reachable entries; `scripts` is `1`).
+  (counts of reachable entries; `scripts` is the number of files in the v2
+  `[scripts]` table, or `1` for a v1 package).
 - Exit 1 on invalid: stdout is empty; stderr contains one line per diagnostic
   in sorted `(path, line, column, code)` order in the §11 format
   (`<pack-relative-path>:<line>:<column>: <CODE>: <message>`). It never prints
@@ -568,7 +756,9 @@ kiln pack --root <content-dir> --out <file.kpak>
 
 - Runs `kiln validate` first; on validation failure prints the same sorted
   diagnostics to stderr, writes no output file, exit 1.
-- On success writes the deterministic `.kpak` per `docs/FORMATS.md` §8,
+- On success writes the deterministic `.kpak` per `docs/FORMATS.md` §8 with
+  header `version` `2` for a `kiln-manifest 2` package or `1` for a
+  `kiln-manifest 1` package,
   creates parent directories of `--out` if needed? (No: `--out` parent must
   exist; a missing parent is `E_USAGE`.) It prints exactly
   `pack OK: <entries> entries, <bytes> bytes, sha256=<64hex>` to stdout and
@@ -585,15 +775,20 @@ kiln test --golden <file.kgolden> --pack <file.kpak> --replay <file.kreplay>
 
 - Implements the §6.2 golden comparison; exits 0 with `golden OK: <n> checkpoints`
   on success, 1 with mismatch/diagnostic lines on failure.
-- `./tools/verify.sh` invokes `kiln test` for every committed golden case, plus
-  `kiln validate` on `content/examples/` and `content/redoubt/`, deterministic
-  `kiln pack` twice (including mtime-independence), the Node wasm smoke with
-  native/wasm hash equality for the example, M3 loop and current Redoubt
-  pack, and `tests/sound_bank.mjs` for example and Redoubt sound banks. Before
-  the smoke it asserts the W4 packaging contract: the five `dist/` files are
-  non-empty, no `dist` HTML/CSS/JS contains an `http(s)://` remote URL, and
-  `tools/serve.py` maps `.wasm` to `application/wasm` and `.js` to
-  `text/javascript`. `node --check` covers `web/glue.js`, `tests/smoke_wasm.mjs`,
+- `./tools/verify.sh` invokes `kiln test` for every committed legacy golden
+  case (`tests/goldens/*.kgolden`) and for every pair discovered under
+  `content/<game>/replays/` and `content/<game>/goldens/` per §6.4, plus
+  `kiln validate` on `content/examples/` and every `content/<game>/` v2 pack,
+  deterministic `kiln pack` twice (including mtime-independence), the Node
+  wasm smoke with native/wasm hash equality for the example, legacy suites and
+  every discovered pack-local pair, and `tests/sound_bank.mjs` for every built
+  pack's sound bank and all its manifest script files. Before the smoke it
+  asserts the packaging contract: every required `dist/` file of the active
+  layout (§2) is non-empty, no `dist` HTML/CSS/JS or `dist/games.json` contains
+  an `http(s)://` remote URL, `tools/serve.py` maps `.wasm` to
+  `application/wasm`, `.js` to `text/javascript` and `.json` to
+  `application/json`, and for a multi-game build `dist/games.json` is
+  byte-identical across repeated builds and matches `docs/FORMATS.md` §14. `node --check` covers `web/glue.js`, `tests/smoke_wasm.mjs`,
   `tests/sound_bank.mjs` and `tests/browser_probe.mjs`; the browser probe is
   manual evidence only (needs a host Chromium/playwright-core) and is not
   launched by the offline gate. The probe's deterministic fake-clock phases
@@ -667,9 +862,35 @@ and produces exit 1 with no output pack.
 | Golden malformed checkpoint hash | `E_GOLDEN_HASH` | §6.2 |
 | Pack bad magic/CRC | `E_PACK_MAGIC` / `E_PACK_CRC` | `FORMATS.md` §8.1 |
 
+Version 2 additions (same diagnostic/exit/no-output rules as above):
+
+| Case | Expected code | Rule |
+|---|---|---|
+| v2 manifest missing `[meta]`, `[ui]`, `[fonts]` or `[scripts]` | `E_MANIFEST_SECTION` | `docs/FORMATS.md` §3.1 |
+| v2 `[bindings]` missing `use` or `pause` | `E_MANIFEST_MISSING` | §3.4 |
+| v2 `[bindings]` duplicate token inside one action | `E_MANIFEST_BINDING_DUP` | §3.4 |
+| v2 manifest `entry_script` or `font` key present | `E_MANIFEST_KEY` | §3.2 |
+| v2 `[ui] file = "ui.txt"` | `E_MANIFEST_VALUE` | §3.5 |
+| v2 `[ui] file` missing file | `E_MANIFEST_PATH` | §3.5 |
+| v2 `[fonts]` id differs from `.kfont` `name` | `E_MANIFEST_NAME` | §3.6 |
+| v2 `[scripts]` file with `kiln-script 1` header | `E_SCRIPT_HEADER` | §3.7 / `SCRIPTING.md` §2.1 |
+| v1 manifest carrying a `[scripts]` section | `E_MANIFEST_SECTION` | `FORMATS.md` §3.10 |
+| `.kui` wrong header or missing `play` screen | `E_UI_HEADER` / `E_UI_SECTION` | `FORMATS.md` §13.1 |
+| `.kui` widget referencing unknown font or sprite | `E_UI_REF` | §13.1/§13.2 |
+| `.kui` widget out of 320x200 bounds or bad colour/index | `E_UI_VALUE` | §13.1 |
+| `.kui` field/sprite index 16 or 129 widgets on a screen | `E_UI_LIMIT` | §13.1 |
+| `.kui` duplicate screen id or conflicting sprite-widget index | `E_UI_DUP` | §13.1/§13.2 |
+| `.kui` unknown widget keyword | `E_UI_WIDGET` | §13.1 |
+| multi-script duplicate top-level function across files | `E_SCRIPT_DUP` (names both files) | `SCRIPTING.md` §5 |
+| script exceeding any v2 limit (256 functions, 512 globals, 262144 bytecode, 512 KiB memory, 512 KiB file, 256 KiB string pool) | `E_SCRIPT_LIMIT` | `SCRIPTING.md` §10 |
+| `entity.get_int(h, 4)` / `entity.set_float(h, -1, 1.0)` | `E_SCRIPT_BOUNDS` | `SCRIPTING.md` §8.1.1 |
+| `entity.*` with a despawned/stale/zero handle (non-faulting calls excepted) | `E_SCRIPT_HANDLE` | `SCRIPTING.md` §8.1 |
+| pack header version 2 with `kiln-manifest 1` (or version 1 with v2 manifest) | `E_PACK_HEADER` | `FORMATS.md` §8.1 |
+
 Runtime fault tests (not validation) assert exit 1, the source location and
 code plus `(tick N)` for `E_SCRIPT_FUEL`, `E_SCRIPT_DEPTH`, `E_SCRIPT_DIV_ZERO`,
-`E_SCRIPT_NUM`, `E_SCRIPT_HANDLE` and `E_SCRIPT_BOUNDS`; no further ticks run.
+`E_SCRIPT_NUM`, `E_SCRIPT_HANDLE` and `E_SCRIPT_BOUNDS` (including entity
+user-variable slot bounds and stale transient handles); no further ticks run.
 
 Validation diagnostics are ASCII code + message; the message text may be
 refined by implementation, but the code, path, line, column, ordering and exit
@@ -694,10 +915,11 @@ status are contractual.
   usage failure. 2 is reserved for internal unexpected errors and must still
   print a diagnostic beginning `E_INTERNAL`.
 
-## 12. Coverage matrix for plan §4.1 demo features
+## 12. Coverage matrix for plan §4.1 and Phase 2 features
 
-Every phase-1 demo feature in `docs/PLAN.md` §4.1 has a format/scripting
-surface and a test obligation:
+Every phase-1 demo feature in `docs/PLAN.md` §4.1 and every Phase 2
+generalisation (E1-E7, `docs/DECISIONS.md` DR-003/004/005) has a
+format/scripting surface and a test obligation:
 
 | §4.1 area | Specified by | Example fixture / test obligation |
 |---|---|---|
@@ -709,12 +931,23 @@ surface and a test obligation:
 | Sound (original synthesized SFX + looping music, volume/mute, WebAudio unlock) | `FORMATS.md` §6; `SCRIPTING.md` §8.4; `TESTING.md` §5.3, §7 | `content/examples/audio/bank.ksnd` + WAVs; example script emits play/music/stop; audio trace hash in golden; wasm `keel_audio_drain` smoke; `tests/sound_bank.mjs` WAV resolution for example + Redoubt banks/scripts. |
 | Packaging/serving (`dist/` static bundle, `game.kpak`, local server, no npm/Actions) | `FORMATS.md` §8; `TESTING.md` §2, §7, §8 | `kiln validate`/`kiln pack` deterministic sha; Node wasm smoke on `dist/`; non-empty five-file `dist`, offline no-remote-URL and serve MIME checks; `tools/verify.sh` gate (no workflows); fresh-clone offline serve evidence in W4C artifacts. |
 | Script-driven gameplay rules (weapons/hitscan, enemies, doors/keys/triggers, pickups, scoring, win/lose) | `SCRIPTING.md` §7–§8 | `content/examples/scripts/main.ks` exercises all hooks, door/key/trigger/pickup/entity/HUD/audio/level-change; VM sandbox/budget tests. |
+| Content-defined UI/HUD/screens (`.kui`, fields/sprites, crosshair, weapon overlay, selection globals, `games.json`) | `FORMATS.md` §13–§14; `SCRIPTING.md` §8.5, §8.8; `TESTING.md` §6.3, §7.1 | `.kui` validation negatives and render goldens; `hud.field`/`hud.sprite` slot state; selection modulo rendering; ABI v2 `keel_ui_*`; `games.json` derivation and shell metadata checks. |
+| Script VM v2 (multi-script `[scripts]`, raised limits, entity vars, transient spawn) | `FORMATS.md` §3.7; `SCRIPTING.md` §1, §5, §8.1, §10; `TESTING.md` §5.2 | Multi-script compile/diagnostics and limit boundaries; entity-var and transient determinism goldens native==wasm; state-hash v2 tests; v1 compatibility. |
+| Player/weapon generalisation (slots `0..=7`, script-owned ammo pools, optional mouse look) | `FORMATS.md` §3.3–§3.4; `SCRIPTING.md` §7.2, §8.2 | `set_weapon` slot boundary tests; `mouse_look = no` ignores deltas; multiple tokens per action and shared tokens across actions. |
+| Multi-game packaging and shell (`dist/games.json`, `?game=`, one wasm) | `FORMATS.md` §14; `TESTING.md` §2, §7.1, §8.3 | Deterministic `games.json` from two packs, `?game=` selection, offline and MIME checks, no game-specific copy in `web/**`. |
+| Pack-local replay/golden discovery and two-pack gate | `TESTING.md` §6.4, §8.3 | Pair discovery/ordering/unpaired failure tests; `verify.sh` loop over packs; native==wasm per checkpoint. |
 
 ## 13. Versioning
 
-- Replay, golden, wasm ABI, serialization and diagnostic contracts are version
-  1 and tied to content/script format version 1. Any incompatible change
-  bumps the corresponding header/version field and this document.
-- Adding new golden scenarios or negative tests is expected and does not bump
-  versions; changing hash algorithms, state field order or wasm export names
-  does.
+- State serialization is version 2 (§5.2) after the VM v2 release; version 1
+  goldens are regenerated once with a DR-004 note. Frame hash algorithm and
+  the 320x200 framebuffer are unchanged.
+- Replay and golden file formats remain `kiln-replay 1` / `kiln-golden 1`;
+  wasm ABI is version 2 (additive to v1; `keel_abi_version()` returns `2`);
+  diagnostics format is unchanged. Content/script format versions are those
+  of `docs/FORMATS.md` v2 (`kiln-manifest 2`, `kiln-script 2`, `kiln-ui 1`,
+  `.kpak` version 2; v1 packages remain accepted).
+- Any incompatible change bumps the corresponding header/version field and
+  this document. Adding new golden scenarios, replay/golden pairs or negative
+  tests is expected and does not bump versions; changing hash algorithms,
+  state field order or wasm export names does.
