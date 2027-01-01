@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" width="880" height="660" role="img" aria-label="Loombright art direction scaffolding">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ffc440"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#395063" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="100%" height="100%" fill="#0b0f14"/><text x="24" y="30" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#f2e8cc">LOOMBRIGHT - ART DIRECTION SCAFFOLDING (WAVE 5B)</text><text x="24" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8ba0b3">Original turn-based, non-violent, keyboard-only first-person puzzle-adventure in an automaton loom-mill. Full palette, fonts and sprites land in Wave 6C.</text><line x1="24" y1="58" x2="856" y2="58" stroke="#395063" stroke-width="1"/>
+<rect x="24" y="70" width="832" height="106" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="36" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">SETTING</text>
+<text x="118" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">A sleeping automaton loom-mill: timber warp beams, brass spindles, indigo dyeworks, candle lanterns, pale cloth.</text>
+<text x="36" y="104" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">PALETTE</text>
+<text x="118" y="104" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">16 ramps x 16 steps + 16 system entries (256 indexed), own Loombright .kpal; no Redoubt palette reuse.</text>
+<text x="36" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">MOTIFS</text>
+<text x="118" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">Warp/weft grid, shuttle chevron, thread spindle, clock gear, loom comb, lantern frame; no weapons or gore.</text>
+<text x="36" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">FONTS</text>
+<text x="118" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">Own 8x8 UI cell (ASCII 32-126, serif-less loom-cut) and 16x16 HUD digits; no third-party outlines.</text>
+<text x="36" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">SCREENS</text>
+<text x="118" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">Title, Chapter Select, Controls, Credits, Pause incl. Reset Chamber, Win, chamber HUD with no crosshair/weapon overlay.</text>
+<text x="36" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ffc440">TONE</text>
+<text x="118" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#f2e8cc">Warm candle vs cool indigo; calm, patient, tactile; colour never the only cue (shape + pattern + label).</text>
+<text x="24" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffc440">PLANNED PALETTE SCAFFOLD - 16 RAMPS (5 STOPS SHOWN OF 16, FULL .kpal IN 6C)</text>
+<rect x="24" y="196" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">loom_bone</text>
+<text x="30" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">ivory warp and bleached cloth</text>
+<rect x="260" y="200" width="30" height="20" fill="#1d1812" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#1d1812</text>
+<rect x="293" y="200" width="30" height="20" fill="#57493a" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="200" width="30" height="20" fill="#9d8a6f" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="200" width="30" height="20" fill="#d8c8a8" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="200" width="30" height="20" fill="#f6efdc" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#f6efdc</text>
+<rect x="444" y="196" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">brass</text>
+<text x="450" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">machine brass, gears, spindles</text>
+<rect x="680" y="200" width="30" height="20" fill="#2a1d0a" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#2a1d0a</text>
+<rect x="713" y="200" width="30" height="20" fill="#6d4d18" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="200" width="30" height="20" fill="#b78b2e" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="200" width="30" height="20" fill="#e8c25e" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="200" width="30" height="20" fill="#fff0b8" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#fff0b8</text>
+<rect x="24" y="230" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">indigo</text>
+<text x="30" y="253" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">night-mill walls and deep shadow</text>
+<rect x="260" y="234" width="30" height="20" fill="#070a18" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="247" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#070a18</text>
+<rect x="293" y="234" width="30" height="20" fill="#161e3c" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="234" width="30" height="20" fill="#2c3b6e" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="234" width="30" height="20" fill="#5769a6" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="234" width="30" height="20" fill="#a8b8e0" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="247" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#a8b8e0</text>
+<rect x="444" y="230" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">patina</text>
+<text x="450" y="253" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">aged copper and verdigris trim</text>
+<rect x="680" y="234" width="30" height="20" fill="#081c17" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="247" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#081c17</text>
+<rect x="713" y="234" width="30" height="20" fill="#1c4f43" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="234" width="30" height="20" fill="#3c8875" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="234" width="30" height="20" fill="#7ec2ac" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="234" width="30" height="20" fill="#d2f4e6" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="247" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#d2f4e6</text>
+<rect x="24" y="264" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">candle</text>
+<text x="30" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">warm lamp and lantern glow</text>
+<rect x="260" y="268" width="30" height="20" fill="#2c1c06" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="281" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#2c1c06</text>
+<rect x="293" y="268" width="30" height="20" fill="#7e4e12" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="268" width="30" height="20" fill="#d08f2c" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="268" width="30" height="20" fill="#f7c964" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="268" width="30" height="20" fill="#fff2c8" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="281" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#fff2c8</text>
+<rect x="444" y="264" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">wool_red</text>
+<text x="450" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">madder-dyed wool and danger accents</text>
+<rect x="680" y="268" width="30" height="20" fill="#2a0a0c" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="281" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#2a0a0c</text>
+<rect x="713" y="268" width="30" height="20" fill="#701c20" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="268" width="30" height="20" fill="#b13c34" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="268" width="30" height="20" fill="#e07a64" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="268" width="30" height="20" fill="#ffd0c0" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="281" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#ffd0c0</text>
+<rect x="24" y="298" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">spindle</text>
+<text x="30" y="321" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">spindle steel and pewter mechanics</text>
+<rect x="260" y="302" width="30" height="20" fill="#0c1116" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="315" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#0c1116</text>
+<rect x="293" y="302" width="30" height="20" fill="#2b3844" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="302" width="30" height="20" fill="#5d6d7c" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="302" width="30" height="20" fill="#9db0c0" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="302" width="30" height="20" fill="#e2edf4" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="315" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#e2edf4</text>
+<rect x="444" y="298" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">sage</text>
+<text x="450" y="321" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">dye-vat green and herbs</text>
+<rect x="680" y="302" width="30" height="20" fill="#101a10" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="315" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#101a10</text>
+<rect x="713" y="302" width="30" height="20" fill="#2c4424" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="302" width="30" height="20" fill="#57793f" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="302" width="30" height="20" fill="#92b46a" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="302" width="30" height="20" fill="#d7ecc0" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="315" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#d7ecc0</text>
+<rect x="24" y="332" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">plum</text>
+<text x="30" y="355" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">dye-violet shadows and dusk</text>
+<rect x="260" y="336" width="30" height="20" fill="#150d20" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="349" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#150d20</text>
+<rect x="293" y="336" width="30" height="20" fill="#35244c" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="336" width="30" height="20" fill="#5f447f" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="336" width="30" height="20" fill="#9573b2" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="336" width="30" height="20" fill="#dcc8ec" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="349" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#dcc8ec</text>
+<rect x="444" y="332" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">linen</text>
+<text x="450" y="355" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">pale cloth, parchment, thread</text>
+<rect x="680" y="336" width="30" height="20" fill="#2a241c" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="349" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#2a241c</text>
+<rect x="713" y="336" width="30" height="20" fill="#6f624c" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="336" width="30" height="20" fill="#b3a284" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="336" width="30" height="20" fill="#e4d8bc" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="336" width="30" height="20" fill="#fff8e8" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="349" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#fff8e8</text>
+<rect x="24" y="366" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">soot</text>
+<text x="30" y="389" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">smoke, charcoal, oil</text>
+<rect x="260" y="370" width="30" height="20" fill="#080808" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="383" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#080808</text>
+<rect x="293" y="370" width="30" height="20" fill="#222222" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="370" width="30" height="20" fill="#474645" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="370" width="30" height="20" fill="#7d7a74" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="370" width="30" height="20" fill="#bdb8ac" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="383" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#bdb8ac</text>
+<rect x="444" y="366" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">oak</text>
+<text x="450" y="389" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">loom beams, floorboards, handles</text>
+<rect x="680" y="370" width="30" height="20" fill="#1c0e07" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="383" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#1c0e07</text>
+<rect x="713" y="370" width="30" height="20" fill="#4c2814" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="370" width="30" height="20" fill="#8a5228" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="370" width="30" height="20" fill="#c78d55" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="370" width="30" height="20" fill="#f1c99a" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="383" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#f1c99a</text>
+<rect x="24" y="400" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">mist</text>
+<text x="30" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">cool haze and window light</text>
+<rect x="260" y="404" width="30" height="20" fill="#101a22" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="417" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#101a22</text>
+<rect x="293" y="404" width="30" height="20" fill="#324a58" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="404" width="30" height="20" fill="#64818f" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="404" width="30" height="20" fill="#a5c0ca" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="404" width="30" height="20" fill="#f0f8fa" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="417" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#f0f8fa</text>
+<rect x="444" y="400" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="412" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">gold</text>
+<text x="450" y="423" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">silk thread and achievement trim</text>
+<rect x="680" y="404" width="30" height="20" fill="#2a2008" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="417" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#2a2008</text>
+<rect x="713" y="404" width="30" height="20" fill="#7a5c14" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="404" width="30" height="20" fill="#c69a2e" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="404" width="30" height="20" fill="#f0cc62" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="404" width="30" height="20" fill="#fff4c4" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="417" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#fff4c4</text>
+<rect x="24" y="434" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="30" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">rose</text>
+<text x="30" y="457" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">dusty rose dye and lantern glass</text>
+<rect x="260" y="438" width="30" height="20" fill="#241016" stroke="#0b0f14" stroke-width="1"/>
+<text x="275" y="451" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#241016</text>
+<rect x="293" y="438" width="30" height="20" fill="#5e2c34" stroke="#0b0f14" stroke-width="1"/>
+<rect x="326" y="438" width="30" height="20" fill="#9a5763" stroke="#0b0f14" stroke-width="1"/>
+<rect x="359" y="438" width="30" height="20" fill="#cf8d96" stroke="#0b0f14" stroke-width="1"/>
+<rect x="392" y="438" width="30" height="20" fill="#f7d3d8" stroke="#0b0f14" stroke-width="1"/>
+<text x="407" y="451" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#f7d3d8</text>
+<rect x="444" y="434" width="404" height="28" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="450" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#f2e8cc">ink</text>
+<text x="450" y="457" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#8ba0b3">system: void, ink, text, accent</text>
+<rect x="680" y="438" width="30" height="20" fill="#000000" stroke="#0b0f14" stroke-width="1"/>
+<text x="695" y="451" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#f2e8cc">#000000</text>
+<rect x="713" y="438" width="30" height="20" fill="#0b0e12" stroke="#0b0f14" stroke-width="1"/>
+<rect x="746" y="438" width="30" height="20" fill="#1c2430" stroke="#0b0f14" stroke-width="1"/>
+<rect x="779" y="438" width="30" height="20" fill="#8a9aac" stroke="#0b0f14" stroke-width="1"/>
+<rect x="812" y="438" width="30" height="20" fill="#f8f2e4" stroke="#0b0f14" stroke-width="1"/>
+<text x="827" y="451" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7" fill="#0b0f14">#f8f2e4</text>
+<rect x="24" y="486" width="832" height="150" fill="#111a24" stroke="#395063" stroke-width="1"/>
+<text x="36" y="504" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffc440">FONT CELL SCAFFOLD</text>
+<rect x="44" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="520" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="526" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="532" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="538" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="544" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="550" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="556" width="6" height="6" fill="#101a24" stroke="#395063" stroke-width="0.5"/>
+<rect x="44" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="56" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="62" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="68" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="74" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="80" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="86" y="562" width="6" height="6" fill="#1a2532" stroke="#395063" stroke-width="0.5"/>
+<rect x="50" y="520" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="526" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="532" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="538" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="544" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="550" width="6" height="6" fill="#f6efdc"/>
+<rect x="50" y="556" width="6" height="6" fill="#f6efdc"/>
+<rect x="56" y="556" width="6" height="6" fill="#f6efdc"/>
+<rect x="62" y="556" width="6" height="6" fill="#f6efdc"/>
+<rect x="68" y="556" width="6" height="6" fill="#f6efdc"/>
+<rect x="74" y="556" width="6" height="6" fill="#f6efdc"/>
+<text x="44" y="582" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">8x8 cell, ink 5x7 (+row 7 descenders), advance 8, 40 cols</text>
+<rect x="330" y="520" width="64" height="64" fill="#101a24" stroke="#ffc440" stroke-width="1"/>
+<rect x="346" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="350" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="354" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="358" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="362" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="366" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="370" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="374" y="524" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="528" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="528" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="532" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="532" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="536" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="536" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="540" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="540" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="544" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="544" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="548" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="548" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="552" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="552" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="556" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="556" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="560" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="560" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="564" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="564" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="568" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="568" width="4" height="4" fill="#f6efdc"/>
+<rect x="342" y="572" width="4" height="4" fill="#f6efdc"/>
+<rect x="378" y="572" width="4" height="4" fill="#f6efdc"/>
+<rect x="346" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="350" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="354" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="358" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="362" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="366" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="370" y="576" width="4" height="4" fill="#f6efdc"/>
+<rect x="374" y="576" width="4" height="4" fill="#f6efdc"/>
+<text x="330" y="598" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">16x16 HUD cell (2x), ink 10x14 at offset (2,0)</text>
+<text x="620" y="528" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">No third-party fonts or art.</text>
+<text x="620" y="544" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">Palette names are the 5B proposal;</text>
+<text x="620" y="560" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">6C authors the indexed .kpal and</text>
+<text x="620" y="576" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f2e8cc">bitmap font sheets with credits rows.</text>
+<text x="24" y="650" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8ba0b3">Scaffolding board only: original direction, proposed ramps and cell metrics. Full Loombright art package: Wave 6C (agent/frontend/keel-p2-loombright-art).</text>
+</svg>

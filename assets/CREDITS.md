@@ -391,6 +391,194 @@ MIT OR Apache-2.0 (see `LICENSE-MIT`, `LICENSE-APACHE`).
 | `content/examples/textures/brick.ktex` | 64x64 opaque indexed red-brick wall texture fixture (1 frame). | generalist | 2026-12-30 | CC0-1.0 |
 | `content/examples/textures/door_red.ktex` | 64x64 opaque indexed red keyed door texture fixture (1 frame). | generalist | 2026-12-30 | CC0-1.0 |
 
+## Phase 2 Wave 5B - Redoubt expansion source-art package (2027-01-01)
+
+- **Author:** `frontend` (UI/design engineer), created for Qwarkster/keel.
+
+- **Method:** authored from scratch with the deterministic in-repo generator
+
+  `assets/source/art/tools/generate_art.py` plus the Wave 5B modules
+
+  `exp_textures.py`, `exp_sprites.py` and `exp_screens.py` (Python 3 standard
+
+  library only; no third-party packages, network calls, stock art, ripped art or
+
+  third-party fonts). All pixel art is original; the small mockup raycaster in
+
+  `exp_screens.py` is composition tooling, not engine code.
+
+- **Originality:** all new wall/door textures, weapons, enemies incl. the Warden
+
+  boss, items, mechanisms, FX, key icons, expanded HUD sources, mockups, SVG
+
+  layouts and the Loombright art-direction board are original to Keel. No
+
+  Wolfenstein 3D / id Software assets, textures, sprites, fonts, logos, marks or
+
+  trademarks are used; motifs stay the original beacon chevron, wave pair, beacon
+
+  ring and lantern.
+
+- **Licence:** all art, HUD sources, mockups, layouts, scaffolds and docs below
+
+  are **CC0-1.0**; generator/verifier scripts
+
+  (`assets/source/art/tools/exp_*.py`) are **MIT OR Apache-2.0**.
+
+- **Updated files:** `assets/source/art/README.md`, `assets/source/art/manifest.json`,
+
+  `assets/source/art/tools/{artlib,textures,sprites,generate_art,verify_art}.py`,
+
+  `docs/ART.md` and `docs/HUD.md` were updated for this wave; their existing
+
+  provenance rows below remain valid.
+
+- **Verification:** `python3 -B assets/source/art/tools/generate_art.py --check`
+
+  and `python3 -B assets/source/art/tools/verify_art.py` (see `docs/ART.md`
+
+  section 10). SHA-256 digests are recorded in `assets/source/art/manifest.json`.
+
+
+| Path | Description | Author / tool | Date | Licence |
+|---|---|---|---|---|
+| `assets/source/art/hud/icon_key_cobalt_16x16.png` | Cobalt key HUD icon (hex bow). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/hud/icon_key_ivory_16x16.png` | Ivory key HUD icon (star bow). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/hud/status_bar_expanded_320x32.png` | Expanded Phase 2 status bar base: vital, five key slots, weapon strip and four ammo fields, score; no baked emblem. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/layouts/loombright_art_direction.svg` | Loombright art-direction scaffolding board: direction notes, proposed 16-ramp palette stops and 8x8/16x16 font-cell plan for Wave 6C. | frontend / exp_screens.py + generate_art.py | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/layouts/status_bar_expanded_320x32.svg` | Annotated Phase 2 expanded status bar: embedded example PNG, module boxes, and planned .kui field/sprite slots for 5 weapons, 4 ammo fields and 5 keys. | frontend / exp_screens.py + generate_art.py | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/mockups/boss_arena_320x200.png` | Boss arena mockup: The Warden phase 2 at the Beacon Spire reactor, boss phase bar, telegraph line, HAILCASTER overlay and expanded 5-weapon/4-ammo/5-key status bar. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/mockups/chapter_select_320x200.png` | Chapter Select mockup: three chapter rows with level lists, selected row bar/cursor and lock glyphs. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/mockups/gameplay_expanded_320x200.png` | Expanded gameplay mockup: Undercroft sluice/forge scene with new enemies, mechanism and pickups, Arc Lance overlay and the expanded status bar. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/previews/overview_expansion.png` | Review contact sheet of Phase 2 expansion textures, doors, sprites, mechanisms, FX, expanded HUD and mockups (not a runtime asset). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_alert_00.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, alert frame (sensor bright, amber rays). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_attack_00.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, pre-burst charge rings at both muzzles. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_attack_01.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, burst discharge (twin muzzle stars and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_death_00.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 0 (turret slumps, dead sensor). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_death_01.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 1 (collapsed turret heap). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_death_02.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, death frame 2 (wreckage with embers and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_hurt_00.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, hurt recoil (tilt, cracked plate, crimson sparks). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_idle_00.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, idle frame 0 (sensor dim). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/emplacement_idle_01.png` | Undercroft Emplacement: stationary armoured burst-gun turret with twin muzzles and sensor slit, idle frame 1 (sensor pulse +1 px). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_alert_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, alert frame (sensor bright, charge pip). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_attack_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, attack launch (muzzle star burst and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_attack_01.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, attack recoil (smoke plume and settle). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_death_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 0 (tube collapses). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_death_01.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 1 (fallen tube heap). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_death_02.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, death frame 2 (wreckage with embers and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_hurt_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, hurt recoil (bent strut, crimson sparks). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_idle_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, idle frame 0 (tube rest). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_idle_01.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, idle frame 1 (settle). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_telegraph_00.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, telegraph 0 (charging ring at muzzle). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/mortar_telegraph_01.png` | Spire Mortar: tripod area-denial launcher with angled tube, charge lamp and shell crate, telegraph 1 (peak charge ring and rays). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_alert_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, alert frame (crimson visor flare, carbines raised). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_attack_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, attack wind-up (muzzle glow). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_attack_01.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, attack burst (twin carbine flashes and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_death_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 0 (buckling, carbine dropped). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_death_01.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 1 (collapsed heap). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_death_02.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, death frame 2 (wreckage with embers and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_hurt_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, hurt recoil (lean back, crimson sparks). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_idle_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, idle frame 0 (standing). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_walk_00.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, walk frame 0 (left stride). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/striker_walk_01.png` | Undercroft Striker: lean rust-and-steel flanker with burst carbines and crimson visor, walk frame 1 (right stride). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_alert_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, alert frame (crown flare, visor rays). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_attack_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, barrage cannon burst (triple muzzle stars and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_attack_01.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, cone sweep start (crimson arc slash). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_charge_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, enraged charge lunge with speed streaks. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_death_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 0 (buckling to knees, crown fallen). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_death_01.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 1 (collapsed heap). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_death_02.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, death frame 2 (wreckage with embers and smoke). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_hurt_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, hurt recoil (core dim, crimson sparks). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_idle_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, idle frame 0 (phase 1 stance, amber core). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_idle_01.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, idle frame 1 (core pulse, 1 px settle). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_phase1_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 1 stance (barrage cannon raised, amber core). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_phase2_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 2 stance (sweep blade extended, crimson core). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_phase3_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss phase 3 stance (exposed core, broken crown, enraged). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_summon_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, summon ring sigil and violet glyphs at the feet. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_sweep_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, cone sweep follow-through (wide arc slash). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_telegraph_00.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss telegraph 0 (core charge ring, brace). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/enemies/warden_telegraph_01.png` | The Warden boss: bone-masked crowned arena boss with phase-coloured core, cannon and sweep blade, boss telegraph 1 (peak charge rings and rays). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_arcbolt_00.png` | Arc bolt projectile FX: 2-frame ice-blue arc burst and decay, bright arc burst. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_arcbolt_01.png` | Arc bolt projectile FX: 2-frame ice-blue arc burst and decay, decayed arc trail. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_explosion_00.png` | Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, flash burst. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_explosion_01.png` | Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, expanding fireball. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_explosion_02.png` | Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, crimson smoke ball. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_explosion_03.png` | Explosion FX: 4-frame 32x32 flash, fireball, smoke and embers burst, dissipating smoke with embers. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_mortar_shell_00.png` | Mortar shell projectile FX: 2-frame finned shell with smoke trail, shell in flight with smoke. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_mortar_shell_01.png` | Mortar shell projectile FX: 2-frame finned shell with smoke trail, shell rotation frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_steam_00.png` | Steam hazard FX: 2-frame 16x16 steam burst and decay, dense steam burst. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/fx/fx_steam_01.png` | Steam hazard FX: 2-frame 16x16 steam burst and decay, dissipating steam. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_cell_00.png` | Arc cell tin: three glowing cobalt/ice cells in a steel tray (+Arc Lance ammo) idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_cell_01.png` | Arc cell tin: three glowing cobalt/ice cells in a steel tray (+Arc Lance ammo) hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_charge_00.png` | Hailcaster charge crate: three round fuzed charge shells on a leather crate (+Hailcaster ammo) idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_ammo_charge_01.png` | Hailcaster charge crate: three round fuzed charge shells on a leather crate (+Hailcaster ammo) hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_cobalt_00.png` | Cobalt key pickup: hexagonal hex bow (shape code), cobalt-blue shaft and teeth idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_cobalt_01.png` | Cobalt key pickup: hexagonal hex bow (shape code), cobalt-blue shaft and teeth hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_ivory_00.png` | Ivory key pickup: four-point star bow (shape code), ivory shaft and teeth idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_key_ivory_01.png` | Ivory key pickup: four-point star bow (shape code), ivory shaft and teeth hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_arclance_00.png` | Arc Lance weapon pickup icon (diagonal mini rail projector with ice cell) idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_arclance_01.png` | Arc Lance weapon pickup icon (diagonal mini rail projector with ice cell) hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_flenser_00.png` | Flenser weapon pickup icon (five-prong fan projector) idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_flenser_01.png` | Flenser weapon pickup icon (five-prong fan projector) hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_hailcaster_00.png` | Hailcaster weapon pickup icon (upright mortar tube with loaded shell) idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/items/item_weapon_hailcaster_01.png` | Hailcaster weapon pickup icon (upright mortar tube with loaded shell) hover (+1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_cache_00.png` | Secret cache strongbox mechanism: chest with closed/open treasure frames, closed strongbox frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_cache_01.png` | Secret cache strongbox mechanism: chest with closed/open treasure frames, open frame with treasure glint. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_core_00.png` | Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, cold frame (dim steel orb). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_core_01.png` | Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, warming frame (amber orb). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_core_02.png` | Beacon core objective mechanism: caged pedestal orb with cold/warming/ready frames, ready frame (white-hot orb, signal chevrons, halo). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_gate_00.png` | Switch-gated portcullis mechanism: stone frame and steel bars with closed/open frames, closed frame (bars down, crimson lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_gate_01.png` | Switch-gated portcullis mechanism: stone frame and steel bars with closed/open frames, open frame (bars retracted, signal lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_keg_00.png` | Powder keg mechanism: banded keg with fuse intact and lit frames, intact keg with fuse. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_keg_01.png` | Powder keg mechanism: banded keg with fuse intact and lit frames, lit fuse spark frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_plate_00.png` | Pressure plate mechanism: floor tread plate with raised/pressed frames and lamp, raised frame (unpressed). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_plate_01.png` | Pressure plate mechanism: floor tread plate with raised/pressed frames and lamp, pressed frame (lamp lit). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_pylon_00.png` | Alarm pylon mechanism: mast with horn dishes and idle/alarm frames, idle frame (amber lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_pylon_01.png` | Alarm pylon mechanism: mast with horn dishes and idle/alarm frames, alarm frame (crimson lamps and rays). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_shutter_00.png` | Lockdown shutter mechanism: steel slatted shutter with closed/open frames, closed frame (slats down, crimson lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_shutter_01.png` | Lockdown shutter mechanism: steel slatted shutter with closed/open frames, open frame (slats retracted, exposed interior, signal lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_switch_00.png` | Toggle lever switch mechanism: wall plate and lever with off/on frames and status lamp, off frame (lever up, crimson lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_switch_01.png` | Toggle lever switch mechanism: wall plate and lever with off/on frames and status lamp, on frame (lever down, signal lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_valve_00.png` | Toggle valve mechanism: pipe flange and crimson wheel with closed/open frames, closed frame (vertical spokes, crimson lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_valve_01.png` | Toggle valve mechanism: pipe flange and crimson wheel with closed/open frames, open frame (rotated spokes, signal lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_vent_00.png` | Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, closed frame (grille shut). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_vent_01.png` | Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, telegraph frame (amber pressure glow). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/mechanisms/mechanism_vent_02.png` | Timed steam vent mechanism: floor grate with closed/telegraph/active steam frames, active frame (ice-white steam plume). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_arclance_fire_00.png` | Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, muzzle flash peak with recoil. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_arclance_fire_01.png` | Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, flash decay, smoke and ejected casing. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_arclance_idle_00.png` | Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, idle frame (muzzle at rest). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_arclance_recover_00.png` | Arc Lance first-person precision rail projector with coil rings, ice cell and twin arc prongs, recoil settle with smoke wisps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_flenser_fire_00.png` | Flenser first-person five-prong close-cone scatter projector with crimson shell drum, muzzle flash peak with recoil. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_flenser_fire_01.png` | Flenser first-person five-prong close-cone scatter projector with crimson shell drum, flash decay, smoke and ejected casing. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_flenser_idle_00.png` | Flenser first-person five-prong close-cone scatter projector with crimson shell drum, idle frame (muzzle at rest). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_flenser_recover_00.png` | Flenser first-person five-prong close-cone scatter projector with crimson shell drum, recoil settle with smoke wisps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_hailcaster_fire_00.png` | Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, muzzle flash peak with recoil. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_hailcaster_fire_01.png` | Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, flash decay, smoke and ejected casing. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_hailcaster_idle_00.png` | Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, idle frame (muzzle at rest). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/sprites/weapons/weapon_hailcaster_recover_00.png` | Hailcaster first-person mortar tube with loaded charge shell, side rack and gauge, recoil settle with smoke wisps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_beacon_shutter.png` | Beacon lockdown shutter: steel slats, beacon ring window, hazard chevron band, lock bars and red/amber lamps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_key_cobalt.png` | Cobalt-keyed door with hexagonal hex lock plate and cobalt-blue slits (shape code: hex). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/doors/door_key_ivory.png` | Ivory-keyed door with four-point star lock plate and ivory slits (shape code: star). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_boiler_plate.png` | Foundry boiler bulkhead: riveted steel plates with pressure seam, gauge dial and patina drips. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_canal_grille.png` | Undercroft culvert arch in slate brick with barred iron grille and wet spill glints. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_catwalk_backwall.png` | Spire Ramparts open catwalk backwall: storm sky above a slate parapet with iron rail and braces. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_forge_brick.png` | Undercroft forge firebrick: soot-stained running bond with ember-glow cracks in the mortar. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_furnace_grate.png` | Cast-iron furnace grate over a glowing amber ember bed with riveted bars and ash. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_garrison_plaster.png` | Garrison block cracked bone plaster over slate, flaked patches, timber lath and chevron mark. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_observatory_panel.png` | Spire observatory instrument panel: brass dial, star-chart window, indicator lamps and toggles. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_reactor_coil.png` | Beacon Works reactor coil: copper windings around a white-hot amber core rod with halo and signal lamps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_reactor_pipework.png` | Beacon Works reactor pipework: copper pipes, crimson valve wheel, pressure bands and patina. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_reliquary_brick.png` | Reliquary vault brick with ivory chevron seal niche, amber votive glow and side lamps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_sluice_tile.png` | Sluice Gallery damp verdigris canal tile: glazed 16 px tiles, waterline stain, algae and drips. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_spire_brick.png` | Beacon Spire storm-washed slate brick with ice rain streaks, salt bloom and iron ties. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_spire_marble.png` | Beacon Spire pale bone marble blocks with slate veins and verdigris inlay chevrons. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_spire_window_slit.png` | Stone arrow-slit embrasure with storm-sky glow, iron mullion bars and carved chevron sill. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_undercroft_soot_brick.png` | Blackened Undercroft soot brick with slate flecks, iron tie plate and rust bleed. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/textures/walls/wall_warden_relief.png` | Warden's Crown carved stone mask relief: crown spikes, crimson/amber visor slit and chevron. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-01 | CC0-1.0 |
+| `assets/source/art/tools/exp_textures.py` | Phase 2 Undercroft and Beacon Spire 64x64 wall/door texture generators (16 walls, 3 doors). | frontend | 2027-01-01 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/exp_sprites.py` | Phase 2 expansion sprite generators: 3 weapons, 4 enemies incl. Warden boss, 7 item pickups, 10 mechanisms, 4 FX sets and key HUD icons. | frontend | 2027-01-01 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/exp_screens.py` | Phase 2 expanded status bar, chapter-select/boss/gameplay mockups, annotated .kui slot layout SVG and Loombright art-direction scaffold board. | frontend | 2027-01-01 | MIT OR Apache-2.0 |
+
 ## Earlier scaffold (M0)
 
 No runtime assets existed in the M0 scaffold. All tracked assets and content

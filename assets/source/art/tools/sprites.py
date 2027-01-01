@@ -12,6 +12,7 @@ import math
 
 from artlib import (
     Canvas, WHITE, INK, CREAM, AMBER, RED, GREEN, STEEL, ramp, hash2, BAYER4, clamp,
+    KEY_RAMP,
 )
 
 LIGHT = (-0.55, -0.75, 0.45)
@@ -1052,39 +1053,49 @@ def item_ammo_shell(hover=False):
 
 def item_key(kind, hover=False):
     b = Canvas(32, 32)
+    rn = KEY_RAMP[kind]
     cx, cy = 16, 10
     # shaft
-    b.rect(14, 14, 17, 27, ramp(kind, 7))
-    b.vline(14, 14, 27, ramp(kind, 11))
-    b.vline(15, 14, 27, ramp(kind, 12))
-    b.vline(17, 14, 27, ramp(kind, 3))
+    b.rect(14, 14, 17, 27, ramp(rn, 7))
+    b.vline(14, 14, 27, ramp(rn, 11))
+    b.vline(15, 14, 27, ramp(rn, 12))
+    b.vline(17, 14, 27, ramp(rn, 3))
     b.px(15, 16, WHITE)
     # teeth
-    b.rect(17, 20, 22, 22, ramp(kind, 8))
-    b.hline(17, 22, 20, ramp(kind, 12))
-    b.hline(17, 22, 22, ramp(kind, 3))
-    b.rect(17, 24, 21, 26, ramp(kind, 7))
-    b.hline(17, 21, 24, ramp(kind, 11))
-    b.hline(17, 21, 26, ramp(kind, 3))
+    b.rect(17, 20, 22, 22, ramp(rn, 8))
+    b.hline(17, 22, 20, ramp(rn, 12))
+    b.hline(17, 22, 22, ramp(rn, 3))
+    b.rect(17, 24, 21, 26, ramp(rn, 7))
+    b.hline(17, 21, 24, ramp(rn, 11))
+    b.hline(17, 21, 26, ramp(rn, 3))
     # bow shape code
     if kind == "amber":
         pts = [(cx, cy - 7), (cx + 7, cy), (cx, cy + 7), (cx - 7, cy)]
     elif kind == "verdigris":
         pts = [(cx + 7 * math.cos(math.radians(a)), cy + 7 * math.sin(math.radians(a)))
                for a in range(0, 360, 12)]
+    elif kind == "cobalt":
+        pts = [(cx + 7.5 * math.cos(math.radians(a)), cy + 7.5 * math.sin(math.radians(a)))
+               for a in range(30, 390, 60)]
+    elif kind == "ivory":
+        pts = []
+        for i in range(8):
+            a = math.radians(i * 45 - 90)
+            r = 8.5 if i % 2 == 0 else 4.0
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     else:
         pts = [(cx, cy - 8), (cx + 8, cy + 5), (cx - 8, cy + 5)]
-    b.shaded_poly(pts, kind, smin=4, smax=13, dither=False, bias=0.06)
+    b.shaded_poly(pts, rn, smin=4, smax=13, dither=False, bias=0.06)
     n = len(pts)
     for i in range(n):
         x0, y0 = pts[i]
         x1, y1 = pts[(i + 1) % n]
-        b.line(x0, y0, x1, y1, ramp(kind, 14 if x0 + y0 < cx + cy else 4))
+        b.line(x0, y0, x1, y1, ramp(rn, 14 if x0 + y0 < cx + cy else 4))
     # hole + highlight
     b.ellipse_fill(cx, cy, 2.2, 2.2, ramp("deep", 1))
     b.px(cx - 1, cy - 1, ramp("deep", 3))
     b.px(cx - 4, cy - 3, WHITE)
-    return _finish_item(b, (25, 5) if hover else (25, 6), kind, hover)
+    return _finish_item(b, (25, 5) if hover else (25, 6), rn, hover)
 
 
 def item_treasure_seal(hover=False):
@@ -1336,31 +1347,41 @@ def icon_key_empty():
 
 def icon_key(kind):
     b = Canvas(16, 16)
+    rn = KEY_RAMP[kind]
     # bow at top, shaft down, teeth right
     if kind == "amber":
         pts = [(5, 1), (9, 5), (5, 9), (1, 5)]
     elif kind == "verdigris":
         pts = [(5 + 4 * math.cos(math.radians(a)), 5 + 4 * math.sin(math.radians(a)))
                for a in range(0, 360, 15)]
+    elif kind == "cobalt":
+        pts = [(5 + 4.4 * math.cos(math.radians(a)), 5 + 4.4 * math.sin(math.radians(a)))
+               for a in range(30, 390, 60)]
+    elif kind == "ivory":
+        pts = []
+        for i in range(8):
+            a = math.radians(i * 45 - 90)
+            r = 5.0 if i % 2 == 0 else 2.2
+            pts.append((5 + r * math.cos(a), 5 + r * math.sin(a)))
     else:
         pts = [(5, 0), (10, 8), (0, 8)]
     # shift bow/shaft right a little for a 16 px tile
     shift = 3
     pts = [(x + shift, y) for x, y in pts]
-    b.shaded_poly(pts, kind, smin=4, smax=13, dither=False, bias=0.05)
+    b.shaded_poly(pts, rn, smin=4, smax=13, dither=False, bias=0.05)
     n = len(pts)
     for i in range(n):
         x0, y0 = pts[i]
         x1, y1 = pts[(i + 1) % n]
-        b.line(x0, y0, x1, y1, ramp(kind, 14 if x0 + y0 < 9 else 4))
+        b.line(x0, y0, x1, y1, ramp(rn, 14 if x0 + y0 < 9 else 4))
     b.ellipse_fill(8, 5, 1.4, 1.4, ramp("deep", 1))
-    b.rect(7, 9, 9, 15, ramp(kind, 8))
-    b.vline(7, 9, 15, ramp(kind, 12))
-    b.vline(9, 9, 15, ramp(kind, 3))
-    b.rect(9, 11, 12, 12, ramp(kind, 8))
-    b.hline(9, 12, 11, ramp(kind, 12))
-    b.rect(9, 13, 11, 14, ramp(kind, 8))
-    b.hline(9, 11, 13, ramp(kind, 11))
+    b.rect(7, 9, 9, 15, ramp(rn, 8))
+    b.vline(7, 9, 15, ramp(rn, 12))
+    b.vline(9, 9, 15, ramp(rn, 3))
+    b.rect(9, 11, 12, 12, ramp(rn, 8))
+    b.hline(9, 12, 11, ramp(rn, 12))
+    b.rect(9, 13, 11, 14, ramp(rn, 8))
+    b.hline(9, 11, 13, ramp(rn, 11))
     b.px(4, 4, WHITE)
     b.outline(INK)
     out = Canvas(16, 16)

@@ -493,3 +493,138 @@ python3 -B assets/source/art/tools/verify_art.py
 Do not hard-code HUD coordinates outside this module family without updating
 `docs/HUD.md`, `layouts/status_bar_320x32.svg` and `hud.py`; generated files
 must be changed through `generate_art.py` so `--check` stays green.
+
+## 10. Phase 2 expansion HUD and planned `.kui` slot layout (Wave 5B)
+
+Phase 2 expands Redoubt to **5 weapons**, **4 ammo fields** and **5 keys**.
+This section specifies the original source art and the planned `.kui` slot
+layout for the Wave 6A/7B UI migration. The Phase 1 status bar in sections 3-9
+remains valid and unchanged for legacy rendering; the expanded bar
+(`hud/status_bar_expanded_320x32.png`) is an additional 320x32 source.
+Slot semantics and the `.kui` grammar are owned by `generalist` (Wave 5A
+`docs/FORMATS.md` v2, Wave 6B content); the mapping below is the frontend
+proposal for that contract. No `content/*.kui` file is edited in Wave 5B.
+
+### 10.1 Weapons, ammo and keys
+
+| Weapon slot | Id | Display name | Ammo field | Ammo pill | Overlay group (`sprites/weapons/`) |
+|---|---|---|---|---|---|
+| 0 | `tidecaster` | TIDECASTER | 2 (`ammo_rivet`) | RIV | `weapon_tidecaster` (existing) |
+| 1 | `breacher` | BREACHER | 3 (`ammo_shell`) | SHL | `weapon_breacher` (existing) |
+| 2 | `arclance` | ARCLANCE | 4 (`ammo_cell`) | CEL | `weapon_arclance` (Wave 5B) |
+| 3 | `flenser` | FLENSER | 3 (`ammo_shell`) | SHL | `weapon_flenser` (Wave 5B) |
+| 4 | `hailcaster` | HAILCASTER | 5 (`ammo_charge`) | CHG | `weapon_hailcaster` (Wave 5B) |
+
+Ammo fields in order: **rivet** (`RIV`), **shell** (`SHL`), **cell** (`CEL`),
+**charge** (`CHG`). Key slots in order: **amber** (diamond bow), **verdigris**
+(ring bow), **crimson** (shield bow), **cobalt** (hex bow), **ivory** (star
+bow). The HUD key icons are `hud/icon_key_<colour>_16x16.png` plus
+`hud/icon_key_empty_16x16.png`. A weapon overlay is optional per `.kui` and
+blits its 64x64 frame at (128, 104); the crosshair is also optional and, when
+present, keeps the section 4 behaviour.
+
+### 10.2 Expanded status bar (320x32 at y = 168)
+
+Base source: `hud/status_bar_expanded_320x32.png` (opaque, 320x32, blit at
+(0, 168)). It contains four beveled panels and static labels; the renderer
+draws all dynamic fields and key sprites on top each frame. There is no baked
+emblem medallion in this bar; a `.kui` may declare an optional emblem sprite
+slot at (286, 170) if a pack wants one.
+
+| Module | Panel x range (screen) | Contents |
+|---|---|---|
+| VIT | 2-55 | Heart icon, "VIT" label, health value well. |
+| KEYS | 58-151 | "KEYS" label, five 16x16 key slot wells. |
+| ARSENAL | 154-263 | Weapon name, five slot pips, four ammo field labels and value wells. |
+| SCORE | 266-317 | "SCORE" label and six-digit score well. |
+
+All panels span status-bar local y 2-29 (screen y 170-197); outer frame is
+2 px. Status-bar local coordinates satisfy `screen y = 168 + local y`.
+
+**Planned `.kui` field slots** (`hud.field(i, text)`):
+
+| Field index | Slot name | Position (screen pixels) | Format / rules |
+|---|---|---|---|
+| 0 | `vital` | right ink edge x = 49, y = 183 (8x8) | 0-100, no leading zeros, `text_cream`; `crimson` step 10 when <= 25. Icon `hud/icon_vital_16x16.png` at (5, 178); well x 22-52, y 178-194. |
+| 1 | `weapon_name` | x = 158, y = 171 (8x8) | Uppercase, max 10 chars: TIDECASTER, BREACHER, ARCLANCE, FLENSER, HAILCASTER. Pips at x 238/243/248/253/258, y 171-177 (4x7 each). |
+| 2 | `ammo_rivet` | right ink edge x = 180, y = 188 (8x8) | 0-999, no leading zeros; label `RIV` at (158, 178); crimson step 10 at 0; well x 157-181, y 186-196. |
+| 3 | `ammo_shell` | right ink edge x = 206, y = 188 (8x8) | 0-999; label `SHL` at (184, 178); crimson step 10 at 0; well x 183-207, y 186-196. |
+| 4 | `ammo_cell` | right ink edge x = 232, y = 188 (8x8) | 0-999; label `CEL` at (210, 178); crimson step 10 at 0; well x 209-233, y 186-196. |
+| 5 | `ammo_charge` | right ink edge x = 258, y = 188 (8x8) | 0-999; label `CHG` at (236, 178); crimson step 10 at 0; well x 235-259, y 186-196. |
+| 6 | `weapon_slot` | pips at x 238-261, y 171-177 | Integer 0-4; highlights pip n+1 in amber (others steel step 4). Scripts update it on `player.set_weapon(index)`. The active ammo label also gets an amber top tick. |
+| 7 | `score` | right ink edge x = 313, y = 183 (8x8) | Six zero-padded digits `000000`-`999999`, `text_cream`; well x 268-315, y 179-194; label `SCORE` at (270, 171). |
+| 8 | `objective_level` | right ink edge x = 312, y = 188 (playfield) | Playfield HUD field, not status bar: uppercase 8x8 text, max 24 chars, right-aligned, amber step 9 with ink shadow, e.g. `SLUICE - VALVES 1/3`. Hidden or replaced when a boss bar is shown. |
+
+**Planned `.kui` sprite slots** (`hud.sprite(i, frame)`):
+
+| Sprite slot | Key | Origin (screen) | Frame 0 / frame 1 |
+|---|---|---|---|
+| 0 | amber | (62, 180), 16x16 | `icon_key_empty_16x16.png` / `icon_key_amber_16x16.png` |
+| 1 | verdigris | (80, 180), 16x16 | empty / `icon_key_verdigris_16x16.png` |
+| 2 | crimson | (98, 180), 16x16 | empty / `icon_key_crimson_16x16.png` |
+| 3 | cobalt | (116, 180), 16x16 | empty / `icon_key_cobalt_16x16.png` |
+| 4 | ivory | (134, 180), 16x16 | empty / `icon_key_ivory_16x16.png` |
+
+Draw an icon in every key slot every frame (empty silhouette when not held).
+Messages keep their own slot outside `field`/`sprite`: marker x 4-5, text x 10
+at y 8 (screen), max 36 characters, as in section 5.1.
+
+### 10.3 Boss bar, telegraph cues and message line
+
+The Warden boss uses a boss bar over the playfield at **x 30-289, y 5-31**
+(drawn after the world, before the status bar): panel frame, boss name
+`THE WARDEN` at screen (40, 10), phase text `BOSS PHASE n / 3` at (128, 10),
+three phase pips (10x10 each) at x 244/257/270 in screen y 9-18, a `%` value
+right-aligned at x 281, y 10, and a segmented HP well at x 40-281, y 21-27
+with ink/amber threshold lines at 66% and 33% of the well width. Bar fill
+colour follows the phase (amber / crimson / ice when exposed) and always
+changes shape cue via the pips and threshold lines, never colour alone. `.kui`
+expresses this with `hud.field` slots for boss name, phase and HP percent plus
+`hud.prompt` phase/telegraph cues; the exact boss slot indices are assigned
+with Wave 6A/6B.
+
+While the boss bar is visible, the message line shifts down to **marker
+x 4-5, y 34-41; text x 10, y 34**, and `objective_level` shifts to screen
+y 36 (right ink edge x 312). Boss telegraph and phase prompts use the message
+line copy, e.g. `WARDEN TELEGRAPH - SEEK COVER` (max 36 chars). The bar is
+hidden outside boss encounters.
+
+### 10.4 Chapter Select and Phase 2 mockups
+
+- **Chapter Select** is a title-flow screen (screen id `title` with a chapter
+  select table, or its own `chapter_select` screen declared in `ui.kui`):
+  three rows for Chapter 1 Approach, Chapter 2 Undercroft and Chapter 3
+  Beacon Spire with their level lists. Rows use the section 6 header/footer
+  strips and panel components: selected row = amber bar + chevron cursor +
+  amber title; locked rows = steel step 6/5 copy + padlock glyph + `LOCKED`
+  label; unlocked rows = signal-green chevron tick + `UNLOCKED` label. A
+  progress strip at the bottom summarises per-chapter level counts.
+- **Mockups:** `mockups/chapter_select_320x200.png`,
+  `mockups/boss_arena_320x200.png` and
+  `mockups/gameplay_expanded_320x200.png` are real 320x200 indexed PNGs from
+  the deterministic generator. `mockups/boss_arena_320x200.png` shows the
+  boss bar, telegraph message line and expanded status bar populated with
+  HAILCASTER and 5 keys; `mockups/gameplay_expanded_320x200.png` shows the
+  Arc Lance overlay, `ARC CELL +12` message, `SLUICE - VALVES 1/3`
+  objective_level field and the expanded status bar.
+- **Layout:** `layouts/status_bar_expanded_320x32.svg` embeds an example
+  populated bar at 2x and annotates every module, field slot and sprite slot;
+  `docs/ART.md` section 10 lists the source files. Wave 7B implements
+  `content/redoubt/ui.kui` and the generic shell against these slots and
+  `docs/FORMATS.md` v2; Wave 5B deliberately does not edit `content/*.kui`.
+
+### 10.5 Phase 2 source files and checks
+
+| Need | Files under `assets/source/art/` |
+|---|---|
+| Expanded status bar | `hud/status_bar_expanded_320x32.png` |
+| Key HUD icons (5 keys + empty) | `hud/icon_key_{amber,verdigris,crimson,cobalt,ivory}_16x16.png`, `hud/icon_key_empty_16x16.png` |
+| Expansion mockups | `mockups/chapter_select_320x200.png`, `mockups/boss_arena_320x200.png`, `mockups/gameplay_expanded_320x200.png` |
+| Expansion layout | `layouts/status_bar_expanded_320x32.svg` (plus `layouts/loombright_art_direction.svg` scaffold) |
+| Expansion art | `textures/walls/`, `textures/doors/`, `sprites/{weapons,enemies,items,mechanisms,fx}/` per `docs/ART.md` section 10 |
+
+Regenerate and verify with the section 9 commands; `docs/ART.md` section 10.5
+records the Wave 5B evidence. Do not hard-code expanded HUD coordinates
+outside `exp_screens.py`, `layouts/status_bar_expanded_320x32.svg` and this
+document; change generated files through `generate_art.py` so `--check` stays
+green.

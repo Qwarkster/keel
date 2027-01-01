@@ -28,6 +28,9 @@ import sprites as S  # noqa: E402
 import hud as HUD  # noqa: E402
 import mockups as M  # noqa: E402
 import layouts as L  # noqa: E402
+import exp_textures as ET  # noqa: E402
+import exp_sprites as ES  # noqa: E402
+import exp_screens as X  # noqa: E402
 
 GENERATED_ON = "2026-12-30"
 LICENSE = "CC0-1.0"
@@ -453,6 +456,102 @@ def build_all():
     add_png("previews/overview.png", overview, "preview",
             "Review contact sheet of textures, palette, enemies, items, weapons, HUD and mockups (not a runtime asset).", False)
 
+    # =======================================================================
+    # Phase 2 Wave 5B expansion: Undercroft + Beacon Spire art package
+    # =======================================================================
+    exp_walls = {}
+    for name, fn in ET.EXP_WALL_TEXTURES.items():
+        cv = fn()
+        exp_walls[name] = cv
+        add_png("textures/walls/" + name, cv, "texture.wall", ET.EXP_WALL_DESC[name[:-4]], False)
+    exp_doors = {}
+    for name, fn in ET.EXP_DOOR_TEXTURES.items():
+        cv = fn()
+        exp_doors[name] = cv
+        add_png("textures/doors/" + name, cv, "texture.door", ET.EXP_DOOR_DESC[name[:-4]], False)
+
+    exp_weapons = {}
+    for wname in ("arclance", "flenser", "hailcaster"):
+        for frame in ES.WEAPON_FRAMES:
+            cv = ES.weapon_frame(wname, frame)
+            exp_weapons[(wname, frame)] = cv
+            add_png("sprites/weapons/weapon_%s_%s.png" % (wname, frame), cv, "sprite.weapon",
+                    "%s, %s." % (ES.EXP_DESC["weapon_" + wname], ES.EXP_FRAME_ROLE["weapon"][frame]),
+                    True, group="weapon_" + wname)
+
+    exp_enemies = {}
+    for en in ("emplacement", "striker", "mortar", "warden"):
+        for frame in ES.ENEMY_SET_FRAMES[en]:
+            cv = ES.ENEMY_BUILDERS[en](frame)
+            exp_enemies[(en, frame)] = cv
+            add_png("sprites/enemies/%s_%s.png" % (en, frame), cv, "sprite.enemy",
+                    "%s, %s." % (ES.EXP_DESC[en], ES.EXP_FRAME_ROLE[en][frame]),
+                    True, group=en)
+
+    exp_items = {}
+    for name, fn in ES.EXP_ITEM_FUNCS.items():
+        exp_items[name] = []
+        for fi in (0, 1):
+            cv = fn(hover=bool(fi))
+            exp_items[name].append(cv)
+            suffix = "idle frame" if fi == 0 else "hover (+1 px) and glint frame"
+            add_png("sprites/items/%s_%02d.png" % (name, fi), cv, "sprite.item",
+                    "%s %s." % (ES.EXP_DESC[name], suffix), True, group="item_" + name,
+                    extra={"frame": fi, "frame_ticks": 20})
+
+    exp_mechanisms = {}
+    for name, fn in ES.MECHANISM_BUILDERS.items():
+        exp_mechanisms[name] = []
+        nframes, w, h = ES.MECHANISM_SET_FRAMES[name]
+        for fi in range(nframes):
+            cv = fn(fi)
+            exp_mechanisms[name].append(cv)
+            add_png("sprites/mechanisms/%s_%02d.png" % (name, fi), cv, "sprite.mechanism",
+                    "%s, %s." % (ES.EXP_DESC[name], ES.EXP_FRAME_ROLE[name]["%02d" % fi]),
+                    True, group=name, extra={"frame": fi})
+
+    exp_fx = {}
+    for fname, (fn, nframes, fw, fh) in ES.FX_BUILDERS.items():
+        exp_fx[fname] = []
+        kind = "sprite.fx.large" if (fw, fh) == (32, 32) else "sprite.fx"
+        for fi in range(nframes):
+            cv = fn(fi)
+            exp_fx[fname].append(cv)
+            add_png("sprites/fx/%s_%02d.png" % (fname, fi), cv, kind,
+                    "%s, %s." % (ES.EXP_DESC[fname], ES.EXP_FRAME_ROLE[fname]["%02d" % fi]),
+                    True, group=fname, extra={"frame": fi})
+
+    for kind, desc in (("cobalt", "Cobalt key HUD icon (hex bow)."),
+                       ("ivory", "Ivory key HUD icon (star bow).")):
+        add_png("hud/icon_key_%s_16x16.png" % kind, S.icon_key(kind), "hud.icon", desc, True)
+
+    exp_bar = X.compose_expanded_status_bar(dict(
+        health=86, weapon_name="ARCLANCE", weapon_slot=2,
+        ammo={"rivet": 24, "shell": 6, "cell": 12, "charge": 3},
+        keys=["amber", "verdigris", "cobalt"], score=4280,
+    ))
+    add_png("hud/status_bar_expanded_320x32.png", X.draw_expanded_status_bar_base(),
+            "hud.status_bar.expanded",
+            "Expanded Phase 2 status bar base: vital, five key slots, weapon strip and four ammo fields, score; no baked emblem.",
+            False)
+
+    exp_mockups = {}
+    for name, fn in X.EXP_MOCKUPS.items():
+        cv = fn()
+        exp_mockups[name] = cv
+        add_png("mockups/" + name, cv, "mockup", X.EXP_MOCKUP_DESC[name], False)
+
+    for name, fn in X.EXP_LAYOUTS.items():
+        add_bytes("layouts/" + name, fn().encode("utf-8"), "layout.svg", X.EXP_LAYOUT_DESC[name],
+                  "svg", {"self_contained": True})
+
+    exp_overview = X.build_overview_expansion(
+        exp_walls, exp_doors, exp_enemies, exp_weapons, exp_items, exp_mechanisms, exp_fx,
+        {"bar": exp_bar, **exp_mockups})
+    add_png("previews/overview_expansion.png", exp_overview, "preview",
+            "Review contact sheet of Phase 2 expansion textures, doors, sprites, mechanisms, FX, expanded HUD and mockups (not a runtime asset).",
+            False)
+
     groups = [
         {
             "name": "sentinel", "category": "enemy", "frame_size": [48, 64],
@@ -533,11 +632,74 @@ def build_all():
         },
     ]
 
+    # ---- Phase 2 Wave 5B expansion animation groups ----
+    weapon_ticks = {
+        "arclance": [("idle_00", 1), ("fire_00", 1), ("fire_01", 8), ("recover_00", 19)],
+        "flenser": [("idle_00", 1), ("fire_00", 1), ("fire_01", 8), ("recover_00", 15)],
+        "hailcaster": [("idle_00", 1), ("fire_00", 1), ("fire_01", 12), ("recover_00", 23)],
+    }
+    for wname, frames in weapon_ticks.items():
+        groups.append({
+            "name": "weapon_" + wname, "category": "weapon", "frame_size": [64, 64],
+            "anchor": "blit at (128, 104) in 320x200; local bottom-center (32, 64) = screen (160, 168)",
+            "frames": [{"frame": f, "ticks": t} for f, t in frames],
+            "loop": "fire sequence fire_00 -> fire_01 -> recover_00 -> idle_00 (%d ticks total); mapped to weapon slots 2-4 by ui.kui." % sum(t for _, t in frames),
+        })
+    enemy_ticks = {
+        "emplacement": [("idle_00", 30), ("idle_01", 30), ("alert_00", 12), ("attack_00", 6),
+                        ("attack_01", 10), ("hurt_00", 6), ("death_00", 8), ("death_01", 10), ("death_02", 0)],
+        "striker": [("idle_00", 30), ("walk_00", 7), ("walk_01", 7), ("alert_00", 12),
+                    ("attack_00", 5), ("attack_01", 8), ("hurt_00", 6), ("death_00", 7),
+                    ("death_01", 9), ("death_02", 0)],
+        "mortar": [("idle_00", 30), ("idle_01", 30), ("alert_00", 12), ("telegraph_00", 24),
+                   ("telegraph_01", 21), ("attack_00", 8), ("attack_01", 12), ("hurt_00", 6),
+                   ("death_00", 8), ("death_01", 10), ("death_02", 0)],
+        "warden": [("idle_00", 30), ("idle_01", 30), ("alert_00", 12), ("phase1_00", 30),
+                   ("phase2_00", 30), ("phase3_00", 30), ("telegraph_00", 12), ("telegraph_01", 12),
+                   ("attack_00", 8), ("attack_01", 8), ("sweep_00", 10), ("charge_00", 8),
+                   ("summon_00", 12), ("hurt_00", 6), ("death_00", 8), ("death_01", 10), ("death_02", 0)],
+    }
+    for en, frames in enemy_ticks.items():
+        w, h = ES.ENEMY_SET_SIZE[en]
+        groups.append({
+            "name": en, "category": "enemy", "frame_size": [w, h],
+            "anchor": "bottom-center (%d, %d) in frame; floor anchor at the bottom edge" % (w // 2, h - 1),
+            "frames": [{"frame": f, "ticks": t} for f, t in frames],
+            "loop": ("phase stances hold; telegraph/attack/sweep/charge/summon are one-shot; death_02 holds."
+                     if en == "warden" else
+                     "idle/walk and telegraph frames loop; alert, attack and hurt are one-shot; death_02 holds."),
+        })
+    groups.append({
+        "name": "expansion_items", "category": "item", "frame_size": [32, 32],
+        "anchor": "bottom-center (16, 31) in frame; billboards stand on the floor",
+        "frames": [{"frame": "00", "ticks": 20}, {"frame": "01", "ticks": 20}],
+        "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint; sets: " + ", ".join(sorted(ES.EXP_ITEM_FUNCS)),
+    })
+    for mname, (nframes, w, h) in ES.MECHANISM_SET_FRAMES.items():
+        groups.append({
+            "name": mname, "category": "mechanism", "frame_size": [w, h],
+            "anchor": "bottom-center (%d, %d) in frame" % (w // 2, h - 1),
+            "frames": [{"frame": "%02d" % i, "ticks": 24 if i < nframes - 1 else 0} for i in range(nframes)],
+            "loop": "state frames are driven by scripts/content; the final frame holds until state changes.",
+        })
+    fx_ticks = {
+        "fx_arcbolt": [4, 4], "fx_mortar_shell": [4, 4],
+        "fx_explosion": [3, 4, 6, 8], "fx_steam": [5, 7],
+    }
+    for fname, ticks in fx_ticks.items():
+        _fn, nframes, fw, fh = ES.FX_BUILDERS[fname]
+        groups.append({
+            "name": fname, "category": "fx", "frame_size": [fw, fh],
+            "frames": [{"frame": "%02d" % i, "ticks": ticks[i]} for i in range(nframes)],
+            "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts.",
+        })
+
     manifest = {
         "schema": "keel.art-manifest.v1",
-        "package": "Redoubt original source art, HUD and menu package (Keel W1C)",
-        "version": 1,
+        "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion",
+        "version": 2,
         "generated_on": GENERATED_ON,
+        "expansion_on": "2027-01-01",
         "generated_by": "assets/source/art/tools/generate_art.py",
         "license": LICENSE,
         "palette": "palette/palette.json",
@@ -547,15 +709,27 @@ def build_all():
             "aspect_ratio": "16:10",
             "texture_size": [64, 64],
             "sprite_bounds_px": [32, 64],
+            "mechanism_bounds_px": [32, 48],
             "font_cell_ui": [8, 8],
             "font_cell_hud": [16, 16],
             "status_bar": [320, 32],
+            "status_bar_expanded": [320, 32],
             "crosshair": [16, 16],
             "mockup_size": [320, 200],
             "transparent_index": 0,
             "png_format": "indexed colour type 3, bit depth 8, shared 256-colour palette; tRNS index 0 for sprites/HUD",
             "svg_format": "SVG 1.1, self-contained inline CSS and data URIs, no external fonts or links",
             "tick_rate_hz": 60,
+            "expansion_wall_textures": 16,
+            "expansion_door_textures": 3,
+            "expansion_sprite_sets": 28,
+            "expansion_sprite_frames": 105,
+            "expansion_weapons": ["arclance", "flenser", "hailcaster"],
+            "expansion_enemies": ["emplacement", "striker", "mortar", "warden"],
+            "expansion_mechanisms": sorted(ES.MECHANISM_BUILDERS),
+            "expansion_fx": sorted(ES.FX_BUILDERS),
+            "expansion_key_order": ["amber", "verdigris", "crimson", "cobalt", "ivory"],
+            "expansion_ammo_fields": ["rivet", "shell", "cell", "charge"],
         },
         "groups": groups,
         "assets": sorted(assets, key=lambda a: a["path"]),
