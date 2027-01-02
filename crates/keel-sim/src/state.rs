@@ -61,7 +61,7 @@ impl Sim {
 
     pub(crate) fn state_bytes_with(&self, vm: &keel_script::Vm) -> Vec<u8> {
         let mut w = Writer::new();
-        w.u16(1);
+        w.u16(2);
         w.u32(self.tick);
         w.u64(self.rng_state);
         w.u64(self.audio_trace);
@@ -99,19 +99,25 @@ impl Sim {
             }
         }
 
-        let entities: Vec<usize> = self
-            .level
-            .records
-            .iter()
-            .enumerate()
-            .filter(|(_, r)| matches!(r, RuntimeRecord::Entity(e) if !e.removed))
-            .map(|(i, _)| i)
-            .collect();
+        w.u32(self.level.next_spawn_seq);
+
+        let mut entities: Vec<usize> = Vec::new();
+        for (i, rec) in self.level.records.iter().enumerate() {
+            if matches!(rec, RuntimeRecord::Entity(e) if !e.transient && !e.removed) {
+                entities.push(i);
+            }
+        }
+        for (i, rec) in self.level.records.iter().enumerate() {
+            if matches!(rec, RuntimeRecord::Entity(e) if e.transient && !e.removed) {
+                entities.push(i);
+            }
+        }
         w.u16(entities.len() as u16);
         for i in entities {
             if let RuntimeRecord::Entity(e) = &self.level.records[i] {
                 w.str(&e.id);
                 w.u8(kind_code(e.kind));
+                w.boolean(e.transient);
                 w.boolean(e.hp > 0);
                 w.boolean(e.inside);
                 w.f32(e.x);
@@ -119,6 +125,12 @@ impl Sim {
                 w.f32(e.yaw);
                 w.i32(e.hp);
                 w.u16(e.frame);
+                for v in e.var_int {
+                    w.i32(v);
+                }
+                for v in e.var_float {
+                    w.f32(v);
+                }
             }
         }
 
@@ -144,6 +156,12 @@ impl Sim {
         w.u16(self.hud.message_ticks);
         w.str(&self.hud.prompt);
         w.u16(self.hud.flash_ticks);
+        for field in &self.hud.fields {
+            w.str(field);
+        }
+        for frame in self.hud.sprite_frames {
+            w.u16(frame);
+        }
         w.str(self.pending_level.as_deref().unwrap_or(""));
 
         let globals = vm.globals();

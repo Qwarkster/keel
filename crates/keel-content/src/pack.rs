@@ -18,6 +18,7 @@ pub struct PackEntry {
 
 #[derive(Clone, Debug)]
 pub struct Pack {
+    pub version: u16,
     pub entries: Vec<PackEntry>,
     pub sha256: String,
 }
@@ -39,12 +40,20 @@ impl Pack {
 }
 
 pub fn build_pack(files: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
+    build_pack_versioned(files, 1)
+}
+
+pub fn build_pack_versioned(files: &BTreeMap<String, Vec<u8>>, version: u16) -> Vec<u8> {
     let entries: Vec<(String, Vec<u8>)> =
         files.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-    build_pack_sorted(&entries)
+    build_pack_sorted_version(&entries, version)
 }
 
 pub fn build_pack_sorted(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
+    build_pack_sorted_version(entries, 1)
+}
+
+pub fn build_pack_sorted_version(entries: &[(String, Vec<u8>)], version: u16) -> Vec<u8> {
     let mut sorted: Vec<&(String, Vec<u8>)> = entries.iter().collect();
     sorted.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
     let mut data = Vec::new();
@@ -65,7 +74,7 @@ pub fn build_pack_sorted(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
     let total_size = index_offset + index_size;
     let mut out = Vec::with_capacity(total_size as usize);
     out.extend_from_slice(b"KPAK");
-    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&version.to_le_bytes());
     out.extend_from_slice(&(PACK_HEADER_SIZE as u16).to_le_bytes());
     out.extend_from_slice(&0u32.to_le_bytes());
     out.extend_from_slice(&(sorted.len() as u32).to_le_bytes());
@@ -93,7 +102,7 @@ pub fn parse_pack(path: &str, bytes: &[u8]) -> Result<Pack, Diag> {
         u32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]])
     };
     let version = u16le(4);
-    if version != 1 {
+    if version != 1 && version != 2 {
         return Err(err("E_PACK_VERSION", "unsupported pack version"));
     }
     let header_size = u16le(6);
@@ -204,6 +213,7 @@ pub fn parse_pack(path: &str, bytes: &[u8]) -> Result<Pack, Diag> {
     }
     let sha = hex_bytes(&sha256(bytes));
     Ok(Pack {
+        version,
         entries,
         sha256: sha,
     })

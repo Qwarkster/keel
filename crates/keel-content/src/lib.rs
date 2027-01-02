@@ -16,6 +16,7 @@ pub mod palette;
 pub mod replay;
 pub mod texture;
 pub mod types;
+pub mod ui;
 pub mod util;
 pub mod validate;
 
@@ -25,11 +26,12 @@ pub use font::parse_font;
 pub use hash::{crc32, hex_u64, sha256, sha256_hex};
 pub use level::parse_level;
 pub use manifest::parse_manifest;
-pub use pack::{build_pack, build_pack_sorted, parse_pack, Pack};
+pub use pack::{build_pack, build_pack_sorted, build_pack_versioned, parse_pack, Pack};
 pub use palette::parse_palette;
 pub use replay::{
     parse_golden, parse_replay, Golden, GoldenCheckpoint, Replay, ReplayEvent, ReplayEventKind,
 };
 pub use texture::parse_texture;
 pub use types::*;
+pub use ui::parse_ui;
 pub use validate::{pack_root, validate_pack_bytes, validate_root, Package};

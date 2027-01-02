@@ -56,6 +56,8 @@ pub(crate) struct HudState {
     pub message_ticks: u16,
     pub prompt: String,
     pub flash_ticks: u16,
+    pub fields: [String; 16],
+    pub sprite_frames: [u16; 16],
 }
 
 #[derive(Clone, Debug)]
@@ -84,6 +86,9 @@ pub(crate) struct EntityRec {
     pub inside: bool,
     pub removed: bool,
     pub handle: i32,
+    pub transient: bool,
+    pub var_int: [i32; 4],
+    pub var_float: [f32; 4],
 }
 
 #[derive(Clone, Debug)]
@@ -113,6 +118,7 @@ pub(crate) struct RuntimeLevel {
     pub def: Level,
     pub spawn: (f32, f32, Facing),
     pub records: Vec<RuntimeRecord>,
+    pub next_spawn_seq: u32,
 }
 
 impl RuntimeLevel {
@@ -223,6 +229,9 @@ impl RuntimeLevel {
                         inside: false,
                         removed: false,
                         handle,
+                        transient: false,
+                        var_int: [0; 4],
+                        var_float: [0.0; 4],
                     }));
                 }
             }
@@ -232,6 +241,7 @@ impl RuntimeLevel {
             def,
             spawn,
             records,
+            next_spawn_seq: 1,
         })
     }
 }
@@ -310,6 +320,8 @@ impl Sim {
             message_ticks: 0,
             prompt: String::new(),
             flash_ticks: 0,
+            fields: core::array::from_fn(|_| String::new()),
+            sprite_frames: [0; 16],
         };
         let vm = Vm::new(pkg.script.clone());
         let rng_state = pkg.manifest.seed;
@@ -623,11 +635,14 @@ impl Sim {
         // 1. Input snapshot -> action held/pressed.
         self.held_actions.clear();
         self.pressed_actions.clear();
-        for (action, token) in &self.pkg.manifest.bindings {
-            if self.input.held.contains(token) {
+        for (action, tokens) in &self.pkg.manifest.bindings {
+            if tokens.iter().any(|token| self.input.held.contains(token)) {
                 self.held_actions.insert(action.clone());
             }
-            if self.input.pressed.contains(token) {
+            if tokens
+                .iter()
+                .any(|token| self.input.pressed.contains(token))
+            {
                 self.pressed_actions.insert(action.clone());
             }
         }
@@ -966,6 +981,65 @@ impl Sim {
                     continue;
                 }
                 if mover == Mover::Entity(i) {
+                    continue;
+                }
+                let dx = x - e.x;
+                let dy = y - e.y;
+                let sum = r + e.radius;
+                if dx * dx + dy * dy < sum * sum {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Spawn placement test (docs/SCRIPTING.md §8.1.2): circle at (x,y) must
+    /// not overlap a solid cell, a living player or a living solid entity/enemy.
+    pub(crate) fn spawn_overlap(&self, x: f32, y: f32, r: f32) -> bool {
+        let r2 = r * r;
+        let cx0 = (x - r).floor() as i32 - 1;
+        let cx1 = (x + r).floor() as i32 + 1;
+        let cy0 = (y - r).floor() as i32 - 1;
+        let cy1 = (y + r).floor() as i32 + 1;
+        for cy in cy0..=cy1 {
+            for cx in cx0..=cx1 {
+                if !self.level.solid_cell(cx, cy) {
+                    continue;
+                }
+                let dx = if x < cx as f32 {
+                    cx as f32 - x
+                } else if x > cx as f32 + 1.0 {
+                    x - (cx as f32 + 1.0)
+                } else {
+                    0.0
+                };
+                let dy = if y < cy as f32 {
+                    cy as f32 - y
+                } else if y > cy as f32 + 1.0 {
+                    y - (cy as f32 + 1.0)
+                } else {
+                    0.0
+                };
+                if dx * dx + dy * dy < r2 {
+                    return true;
+                }
+            }
+        }
+        if self.player.health > 0 {
+            let dx = x - self.player.x;
+            let dy = y - self.player.y;
+            let sum = r + PLAYER_RADIUS;
+            if dx * dx + dy * dy < sum * sum {
+                return true;
+            }
+        }
+        for rec in &self.level.records {
+            if let RuntimeRecord::Entity(e) = rec {
+                if e.removed || e.hp <= 0 || !e.solid {
+                    continue;
+                }
+                if !matches!(e.kind, RecordKind::Entity | RecordKind::Enemy) {
                     continue;
                 }
                 let dx = x - e.x;

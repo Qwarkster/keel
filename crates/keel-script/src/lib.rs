@@ -10,7 +10,9 @@ pub mod lexer;
 pub mod parser;
 pub mod vm;
 
-pub use compiler::{compile, CompiledScript, HandlerStatus, Hooks};
+pub use compiler::{
+    compile, compile_package, CompiledScript, HandlerStatus, Hooks, ScriptSource, ScriptVersion,
+};
 pub use vm::{Hook, Host, HostFault, Vm};
 
 /// A 1-based source location.
@@ -142,6 +144,7 @@ impl fmt::Display for ScriptError {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StackEntry {
     pub function: String,
+    pub path: String,
     pub line: u32,
     pub col: u32,
 }
@@ -168,7 +171,7 @@ impl RuntimeError {
         for entry in &self.stack {
             out.push_str(&format!(
                 "\n  in fn {} at {}:{}:{}",
-                entry.function, self.path, entry.line, entry.col
+                entry.function, entry.path, entry.line, entry.col
             ));
         }
         out
@@ -186,6 +189,7 @@ impl fmt::Display for RuntimeError {
 pub enum Builtin {
     ToFloat,
     ToInt,
+    ToString,
     IAbs,
     FAbs,
     IMin,
@@ -215,6 +219,7 @@ macro_rules! builtin_specs {
 builtin_specs! {
     ToFloat => ("to_float", [Int] -> Float),
     ToInt => ("to_int", [Float] -> Int),
+    ToString => ("to_string", [Int] -> String),
     IAbs => ("iabs", [Int] -> Int),
     FAbs => ("fabs", [Float] -> Float),
     IMin => ("imin", [Int, Int] -> Int),
@@ -249,6 +254,13 @@ pub enum HostFn {
     EntityHp,
     EntitySetHp,
     EntityDamage,
+    EntityGetInt,
+    EntitySetInt,
+    EntityGetFloat,
+    EntitySetFloat,
+    EntitySpawn,
+    EntityDespawn,
+    EntityIsTransient,
     PlayerPosX,
     PlayerPosY,
     PlayerYaw,
@@ -344,6 +356,13 @@ host_specs! {
     EntityHp => ("entity", "hp", [Int] -> Int),
     EntitySetHp => ("entity", "set_hp", [Int, Int] -> Void),
     EntityDamage => ("entity", "damage", [Int, Int] -> Bool),
+    EntityGetInt => ("entity", "get_int", [Int, Int] -> Int),
+    EntitySetInt => ("entity", "set_int", [Int, Int, Int] -> Void),
+    EntityGetFloat => ("entity", "get_float", [Int, Int] -> Float),
+    EntitySetFloat => ("entity", "set_float", [Int, Int, Float] -> Void),
+    EntitySpawn => ("entity", "spawn", [String, Float, Float, Int, Float, Bool] -> Int),
+    EntityDespawn => ("entity", "despawn", [Int] -> Bool),
+    EntityIsTransient => ("entity", "is_transient", [Int] -> Bool),
     PlayerPosX => ("player", "pos_x", [] -> Float),
     PlayerPosY => ("player", "pos_y", [] -> Float),
     PlayerYaw => ("player", "yaw", [] -> Float),
@@ -412,12 +431,51 @@ pub fn is_builtin_name(name: &str) -> bool {
     BUILTINS.iter().any(|b| b.name == name)
 }
 
+/// Whether `name` is reserved/available as a builtin in `version`.
+pub fn is_builtin_name_for(version: ScriptVersion, name: &str) -> bool {
+    if name == "to_string" {
+        return version == ScriptVersion::V2;
+    }
+    is_builtin_name(name)
+}
+
 pub fn lookup_builtin(name: &str) -> Option<&'static BuiltinSpec> {
     BUILTINS.iter().find(|b| b.name == name)
 }
 
+/// Version-aware builtin lookup (`to_string` exists only in version 2).
+pub fn lookup_builtin_for(version: ScriptVersion, name: &str) -> Option<&'static BuiltinSpec> {
+    if name == "to_string" && version != ScriptVersion::V2 {
+        return None;
+    }
+    lookup_builtin(name)
+}
+
 pub fn lookup_host(ns: &str, name: &str) -> Option<&'static HostSpec> {
     HOST_FUNCS.iter().find(|h| h.ns == ns && h.name == name)
+}
+
+/// Host functions added in version 2.
+pub fn is_v2_host(f: HostFn) -> bool {
+    matches!(
+        f,
+        HostFn::EntityGetInt
+            | HostFn::EntitySetInt
+            | HostFn::EntityGetFloat
+            | HostFn::EntitySetFloat
+            | HostFn::EntitySpawn
+            | HostFn::EntityDespawn
+            | HostFn::EntityIsTransient
+    )
+}
+
+/// Version-aware host lookup.
+pub fn lookup_host_for(version: ScriptVersion, ns: &str, name: &str) -> Option<&'static HostSpec> {
+    let spec = lookup_host(ns, name)?;
+    if version == ScriptVersion::V1 && is_v2_host(spec.func) {
+        return None;
+    }
+    Some(spec)
 }
 
 pub const HOOK_NAMES: &[&str] = &["on_start", "on_level_start", "on_tick", "on_use"];

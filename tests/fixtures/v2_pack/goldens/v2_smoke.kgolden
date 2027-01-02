@@ -1,0 +1,13 @@
+kiln-golden 1
+pack_sha256 659a4796b13392c924a72cd58c2961dd98d3de0cc94d4d1c9569db8724fbab23
+replay_sha256 c96ed9f72ad4a22f6c49d554a6bda051b1323bcd39533d692a1f4ff1ff58f3fb
+seed 1337
+ticks 30
+tick 0 state 064e889b93c1c706 frame 7b8012e2caa480d8
+tick 2 state 120be0285730d252 frame c810fb9fee44f6d9
+tick 5 state 14cc538988382b09 frame 0f4057adf60e4b6b
+tick 8 state 4e96cb8a011b6a2f frame fc0be2e535ce6690
+tick 12 state 5dfe87b748bdfa3c frame cdf9688e99909d7e
+tick 20 state c91cde3747c455b6 frame 7b8012e2caa480d8
+tick 22 state f8d7fa70beb974f1 frame fc0be2e535ce6690
+tick 30 state 95da52e074ebbfd1 frame fc0be2e535ce6690

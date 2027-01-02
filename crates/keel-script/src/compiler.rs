@@ -6,8 +6,8 @@ use crate::ast::*;
 use crate::lexer;
 use crate::parser;
 use crate::{
-    is_builtin_name, is_reserved_namespace, lookup_builtin, lookup_host, Builtin, HostFn, Loc,
-    ScriptError, Type, Value, HOOK_NAMES,
+    is_builtin_name_for, is_reserved_namespace, lookup_builtin_for, lookup_host_for, Builtin,
+    HostFn, Loc, ScriptError, Type, Value, HOOK_NAMES,
 };
 
 pub const MAX_SOURCE_BYTES: usize = 256 * 1024;
@@ -19,6 +19,81 @@ pub const MAX_STACK_DEPTH: usize = 64;
 pub const MAX_BYTECODE: usize = 65_536;
 pub const MAX_LITERAL_POOL: usize = 64 * 1024;
 pub const MAX_FLOAT_DEPTH: usize = 64;
+
+pub const V2_MAX_SOURCE_BYTES: usize = 512 * 1024;
+pub const V2_MAX_FUNCTIONS: usize = 256;
+pub const V2_MAX_GLOBALS: usize = 512;
+pub const V2_MAX_BYTECODE: usize = 262_144;
+pub const V2_MAX_LITERAL_POOL: usize = 256 * 1024;
+pub const V2_MAX_VM_MEMORY: usize = 512 * 1024;
+pub const V1_MAX_VM_MEMORY: usize = 128 * 1024;
+
+/// Script language version selected by the package manifest (DR-004).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScriptVersion {
+    V1,
+    V2,
+}
+
+/// One script source file to compile.
+#[derive(Clone, Copy, Debug)]
+pub struct ScriptSource<'a> {
+    pub path: &'a str,
+    pub bytes: &'a [u8],
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Limits {
+    source_bytes: usize,
+    functions: usize,
+    globals: usize,
+    bytecode: usize,
+    literal_pool: usize,
+    vm_memory: usize,
+    source_label: &'static str,
+}
+
+impl Limits {
+    fn for_version(version: ScriptVersion) -> Self {
+        match version {
+            ScriptVersion::V1 => Self {
+                source_bytes: MAX_SOURCE_BYTES,
+                functions: MAX_FUNCTIONS,
+                globals: MAX_GLOBALS,
+                bytecode: MAX_BYTECODE,
+                literal_pool: MAX_LITERAL_POOL,
+                vm_memory: V1_MAX_VM_MEMORY,
+                source_label: "256 KiB",
+            },
+            ScriptVersion::V2 => Self {
+                source_bytes: V2_MAX_SOURCE_BYTES,
+                functions: V2_MAX_FUNCTIONS,
+                globals: V2_MAX_GLOBALS,
+                bytecode: V2_MAX_BYTECODE,
+                literal_pool: V2_MAX_LITERAL_POOL,
+                vm_memory: V2_MAX_VM_MEMORY,
+                source_label: "512 KiB",
+            },
+        }
+    }
+}
+
+/// Deterministic compile-time VM memory estimate (docs/SCRIPTING.md §10):
+/// literal pool bytes, 16 bytes per globals/frame/operand slot, plus a
+/// 256-byte runtime-string buffer per string-capable slot.
+fn vm_memory_bytes(
+    literal_bytes: usize,
+    globals_count: usize,
+    string_globals: usize,
+    max_string_locals: usize,
+    uses_strings: bool,
+) -> usize {
+    let base_slots = globals_count + crate::vm::MAX_CALL_DEPTH * MAX_LOCALS + MAX_STACK_DEPTH;
+    let string_slots = string_globals
+        + crate::vm::MAX_CALL_DEPTH * max_string_locals
+        + usize::from(uses_strings) * MAX_STACK_DEPTH;
+    literal_bytes + base_slots * 16 + string_slots * 256
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Instr {
@@ -76,6 +151,8 @@ pub struct FunctionInfo {
     pub ret: Type,
     pub entry: usize,
     pub loc: Loc,
+    pub path: String,
+    pub path_idx: u16,
 }
 
 #[derive(Clone, Debug)]
@@ -103,9 +180,15 @@ pub enum HandlerStatus {
 
 #[derive(Clone, Debug)]
 pub struct CompiledScript {
+    /// Primary/first source path (kept for single-file v1 compatibility).
     pub path: String,
+    pub version: ScriptVersion,
+    /// All source paths in deterministic declaration order.
+    pub paths: Vec<String>,
     pub code: Vec<Instr>,
     pub locs: Vec<Loc>,
+    /// Path index for each bytecode instruction.
+    pub loc_paths: Vec<u16>,
     pub functions: Vec<FunctionInfo>,
     pub globals: Vec<GlobalInfo>,
     pub literals: Vec<String>,
@@ -135,6 +218,7 @@ impl CompiledScript {
 struct FnCtx {
     scopes: Vec<Vec<(String, Type, u8)>>,
     locals_count: usize,
+    string_locals: usize,
     ret: Type,
     loops: Vec<LoopCtx>,
     depth: usize,
@@ -145,10 +229,14 @@ struct LoopCtx {
     break_patches: Vec<usize>,
 }
 
-struct Compiler<'a> {
-    path: &'a str,
+struct Compiler {
+    version: ScriptVersion,
+    limits: Limits,
+    paths: Vec<String>,
+    cur_path: usize,
     code: Vec<Instr>,
     locs: Vec<Loc>,
+    loc_paths: Vec<u16>,
     literals: Vec<String>,
     literal_bytes: usize,
     global_meta: Vec<(String, Type, Value, Loc)>,
@@ -156,6 +244,14 @@ struct Compiler<'a> {
     funcs: Vec<FunctionInfo>,
     func_index: HashMap<String, usize>,
     ctx: FnCtx,
+    max_string_locals: usize,
+    uses_strings: bool,
+}
+
+impl Compiler {
+    fn path_ref(&self) -> &str {
+        &self.paths[self.cur_path]
+    }
 }
 
 fn type_err(path: &str, loc: Loc, msg: impl Into<String>) -> ScriptError {
@@ -186,153 +282,272 @@ fn const_err(path: &str, loc: Loc, msg: impl Into<String>) -> ScriptError {
     ScriptError::new(path, loc.line, loc.col, "E_SCRIPT_CONST", msg)
 }
 
+/// Compile a single version 1 script (kept for v1 callers/tests).
 pub fn compile(path: &str, source: &[u8]) -> Result<CompiledScript, ScriptError> {
-    if source.len() > MAX_SOURCE_BYTES {
-        return Err(limit_err(
-            path,
+    let files = [ScriptSource {
+        path,
+        bytes: source,
+    }];
+    match compile_package(&files, ScriptVersion::V1) {
+        Ok(c) => Ok(c),
+        Err(mut errs) => Err(errs.remove(0)),
+    }
+}
+
+/// Compile one (v1) or more (v2) script files into a single flat-namespace
+/// program in declaration order (docs/SCRIPTING.md §1, §5, §10).
+pub fn compile_package(
+    files: &[ScriptSource<'_>],
+    version: ScriptVersion,
+) -> Result<CompiledScript, Vec<ScriptError>> {
+    let limits = Limits::for_version(version);
+    if files.is_empty() {
+        return Err(vec![ScriptError::new(
+            "scripts",
+            1,
+            1,
+            "E_SCRIPT_LIMIT",
+            "package must list at least one script file",
+        )]);
+    }
+    if version == ScriptVersion::V1 && files.len() != 1 {
+        let p = files[1].path;
+        return Err(vec![limit_err(
+            p,
             Loc::new(1, 1),
-            "script source exceeds 256 KiB",
-        ));
+            "version 1 package accepts exactly one script file",
+        )]);
     }
-    let text = match core::str::from_utf8(source) {
-        Ok(t) => t,
-        Err(_) => {
-            return Err(ScriptError::new(
-                path,
-                1,
-                1,
-                "E_SCRIPT_LEX",
-                "script is not valid UTF-8",
-            ))
+
+    let mut paths: Vec<String> = Vec::new();
+    let mut parsed: Vec<(usize, Program)> = Vec::new();
+    let mut parse_errs: Vec<ScriptError> = Vec::new();
+    for f in files {
+        let path_idx = match paths.iter().position(|p| p == f.path) {
+            Some(i) => i,
+            None => {
+                paths.push(f.path.to_string());
+                paths.len() - 1
+            }
+        };
+        if f.bytes.len() > limits.source_bytes {
+            parse_errs.push(limit_err(
+                f.path,
+                Loc::new(1, 1),
+                format!("script source exceeds {}", limits.source_label),
+            ));
+            continue;
         }
-    };
-    let tokens = lexer::lex(path, text)?;
-    let program = parser::parse(path, tokens)?;
+        let text = match core::str::from_utf8(f.bytes) {
+            Ok(t) => t,
+            Err(_) => {
+                parse_errs.push(ScriptError::new(
+                    f.path,
+                    1,
+                    1,
+                    "E_SCRIPT_LEX",
+                    "script is not valid UTF-8",
+                ));
+                continue;
+            }
+        };
+        let tokens = match lexer::lex_for(f.path, text, version) {
+            Ok(t) => t,
+            Err(e) => {
+                parse_errs.push(e);
+                continue;
+            }
+        };
+        match parser::parse(f.path, tokens) {
+            Ok(program) => parsed.push((path_idx, program)),
+            Err(e) => parse_errs.push(e),
+        }
+    }
+    if !parse_errs.is_empty() {
+        return Err(parse_errs);
+    }
 
-    let mut global_decls: Vec<&GlobalDecl> = Vec::new();
-    let mut fn_decls: Vec<&FnDecl> = Vec::new();
-    for decl in &program.decls {
-        match decl {
-            TopDecl::Global(g) => global_decls.push(g),
-            TopDecl::Fn(f) => fn_decls.push(f),
+    // Top-level declarations across all files in deterministic declaration
+    // order ([scripts] order, then top-to-bottom within each file).
+    let mut all_decls: Vec<(usize, &TopDecl)> = Vec::new();
+    for (pidx, program) in &parsed {
+        for decl in &program.decls {
+            all_decls.push((*pidx, decl));
         }
     }
 
-    if fn_decls.len() > MAX_FUNCTIONS {
-        return Err(limit_err(
-            path,
-            fn_decls[MAX_FUNCTIONS].loc,
-            "more than 64 top-level functions",
-        ));
-    }
-    if global_decls.len() > MAX_GLOBALS {
-        return Err(limit_err(
-            path,
-            global_decls[MAX_GLOBALS].loc,
-            "more than 128 globals",
-        ));
-    }
-
-    // Pre-pass: names and signatures.
-    let mut all_names: HashMap<String, Loc> = HashMap::new();
+    let mut all_names: HashMap<String, (String, Loc)> = HashMap::new();
     let mut funcs: Vec<FunctionInfo> = Vec::new();
     let mut func_index: HashMap<String, usize> = HashMap::new();
-    for f in &fn_decls {
-        check_decl_name(path, &f.name, f.name_loc, &all_names)?;
-        if is_builtin_name(&f.name) || is_reserved_namespace(&f.name) {
-            return Err(syntax_err(
-                path,
-                f.name_loc,
-                format!("reserved name `{}` cannot be a function", f.name),
-            ));
-        }
-        if f.params.len() > MAX_PARAMS {
-            return Err(limit_err(
-                path,
-                f.loc,
-                "function has more than 8 parameters",
-            ));
-        }
-        let mut seen_params: Vec<&str> = Vec::new();
-        for p in &f.params {
-            if seen_params.contains(&p.name.as_str()) {
-                return Err(dup_err(
-                    path,
-                    p.loc,
-                    format!("duplicate parameter `{}`", p.name),
-                ));
-            }
-            if is_builtin_name(&p.name) || is_reserved_namespace(&p.name) {
-                return Err(syntax_err(
-                    path,
-                    p.loc,
-                    format!("reserved name `{}` cannot be a parameter", p.name),
-                ));
-            }
-            seen_params.push(&p.name);
-        }
-        if HOOK_NAMES.contains(&f.name.as_str()) {
-            let ok = match f.name.as_str() {
-                "on_start" => f.params.is_empty() && f.ret == Type::Void,
-                "on_level_start" | "on_use" => {
-                    f.params.len() == 1 && f.params[0].ty == Type::String && f.ret == Type::Void
-                }
-                "on_tick" => {
-                    f.params.len() == 1 && f.params[0].ty == Type::Int && f.ret == Type::Void
-                }
-                _ => true,
-            };
-            if !ok {
-                return Err(ScriptError::new(
-                    path,
-                    f.name_loc.line,
-                    f.name_loc.col,
-                    "E_SCRIPT_HOOK",
-                    format!("hook `{}` has the wrong signature", f.name),
-                ));
-            }
-        }
-        let idx = funcs.len();
-        funcs.push(FunctionInfo {
-            name: f.name.clone(),
-            params: f.params.iter().map(|p| p.ty).collect(),
-            ret: f.ret,
-            entry: 0,
-            loc: f.name_loc,
-        });
-        func_index.insert(f.name.clone(), idx);
-        all_names.insert(f.name.clone(), f.name_loc);
-    }
-
+    let mut fn_decls: Vec<(usize, &FnDecl)> = Vec::new();
     let mut global_meta: Vec<(String, Type, Value, Loc)> = Vec::new();
     let mut global_index: HashMap<String, usize> = HashMap::new();
-    for g in &global_decls {
-        check_decl_name(path, &g.name, g.name_loc, &all_names)?;
-        if is_builtin_name(&g.name) || is_reserved_namespace(&g.name) {
-            return Err(syntax_err(
-                path,
-                g.name_loc,
-                format!("reserved name `{}` cannot be a global", g.name),
-            ));
+    let mut string_globals = 0usize;
+    let mut uses_strings = false;
+
+    for (pidx, decl) in &all_decls {
+        let path = &paths[*pidx];
+        match decl {
+            TopDecl::Fn(f) => {
+                if funcs.len() >= limits.functions {
+                    return Err(vec![limit_err(
+                        path,
+                        f.loc,
+                        format!("more than {} top-level functions", limits.functions),
+                    )]);
+                }
+                if let Some((prev_path, prev_loc)) = all_names.get(&f.name) {
+                    return Err(vec![dup_err(
+                        path,
+                        f.name_loc,
+                        format!(
+                            "duplicate top-level name `{}`; first declared at {}:{}:{} and redeclared at {}:{}:{}",
+                            f.name,
+                            prev_path,
+                            prev_loc.line,
+                            prev_loc.col,
+                            path,
+                            f.name_loc.line,
+                            f.name_loc.col
+                        ),
+                    )]);
+                }
+                if is_builtin_name_for(version, &f.name) || is_reserved_namespace(&f.name) {
+                    return Err(vec![syntax_err(
+                        path,
+                        f.name_loc,
+                        format!("reserved name `{}` cannot be a function", f.name),
+                    )]);
+                }
+                if f.params.len() > MAX_PARAMS {
+                    return Err(vec![limit_err(
+                        path,
+                        f.loc,
+                        "function has more than 8 parameters",
+                    )]);
+                }
+                let mut seen_params: Vec<&str> = Vec::new();
+                for p in &f.params {
+                    if seen_params.contains(&p.name.as_str()) {
+                        return Err(vec![dup_err(
+                            path,
+                            p.loc,
+                            format!("duplicate parameter `{}`", p.name),
+                        )]);
+                    }
+                    if is_builtin_name_for(version, &p.name) || is_reserved_namespace(&p.name) {
+                        return Err(vec![syntax_err(
+                            path,
+                            p.loc,
+                            format!("reserved name `{}` cannot be a parameter", p.name),
+                        )]);
+                    }
+                    if p.ty == Type::String {
+                        uses_strings = true;
+                    }
+                    seen_params.push(&p.name);
+                }
+                if f.ret == Type::String {
+                    uses_strings = true;
+                }
+                if HOOK_NAMES.contains(&f.name.as_str()) {
+                    let ok = match f.name.as_str() {
+                        "on_start" => f.params.is_empty() && f.ret == Type::Void,
+                        "on_level_start" | "on_use" => {
+                            f.params.len() == 1
+                                && f.params[0].ty == Type::String
+                                && f.ret == Type::Void
+                        }
+                        "on_tick" => {
+                            f.params.len() == 1
+                                && f.params[0].ty == Type::Int
+                                && f.ret == Type::Void
+                        }
+                        _ => true,
+                    };
+                    if !ok {
+                        return Err(vec![ScriptError::new(
+                            path,
+                            f.name_loc.line,
+                            f.name_loc.col,
+                            "E_SCRIPT_HOOK",
+                            format!("hook `{}` has the wrong signature", f.name),
+                        )]);
+                    }
+                }
+                let idx = funcs.len();
+                funcs.push(FunctionInfo {
+                    name: f.name.clone(),
+                    params: f.params.iter().map(|p| p.ty).collect(),
+                    ret: f.ret,
+                    entry: 0,
+                    loc: f.name_loc,
+                    path: path.clone(),
+                    path_idx: *pidx as u16,
+                });
+                func_index.insert(f.name.clone(), idx);
+                all_names.insert(f.name.clone(), (path.clone(), f.name_loc));
+                fn_decls.push((*pidx, f));
+            }
+            TopDecl::Global(g) => {
+                if global_meta.len() >= limits.globals {
+                    return Err(vec![limit_err(
+                        path,
+                        g.loc,
+                        format!("more than {} globals", limits.globals),
+                    )]);
+                }
+                if let Some((prev_path, prev_loc)) = all_names.get(&g.name) {
+                    return Err(vec![dup_err(
+                        path,
+                        g.name_loc,
+                        format!(
+                            "duplicate top-level name `{}`; first declared at {}:{}:{} and redeclared at {}:{}:{}",
+                            g.name,
+                            prev_path,
+                            prev_loc.line,
+                            prev_loc.col,
+                            path,
+                            g.name_loc.line,
+                            g.name_loc.col
+                        ),
+                    )]);
+                }
+                if is_builtin_name_for(version, &g.name) || is_reserved_namespace(&g.name) {
+                    return Err(vec![syntax_err(
+                        path,
+                        g.name_loc,
+                        format!("reserved name `{}` cannot be a global", g.name),
+                    )]);
+                }
+                all_names.insert(g.name.clone(), (path.clone(), g.name_loc));
+                let value = eval_const(path, &g.expr, 0).map_err(|e| vec![e])?;
+                if value.ty() != g.ty {
+                    return Err(vec![type_err(
+                        path,
+                        g.expr.loc(),
+                        format!("expected {}, found {}", g.ty.name(), value.ty().name()),
+                    )]);
+                }
+                let idx = global_meta.len();
+                global_meta.push((g.name.clone(), g.ty, value, g.name_loc));
+                global_index.insert(g.name.clone(), idx);
+                if g.ty == Type::String {
+                    string_globals += 1;
+                    uses_strings = true;
+                }
+            }
         }
-        all_names.insert(g.name.clone(), g.name_loc);
-        let value = eval_const(path, &g.expr, 0)?;
-        if value.ty() != g.ty {
-            return Err(type_err(
-                path,
-                g.expr.loc(),
-                format!("expected {}, found {}", g.ty.name(), value.ty().name()),
-            ));
-        }
-        let idx = global_meta.len();
-        global_meta.push((g.name.clone(), g.ty, value, g.name_loc));
-        global_index.insert(g.name.clone(), idx);
     }
 
     let mut compiler = Compiler {
-        path,
+        version,
+        limits,
+        paths,
+        cur_path: 0,
         code: Vec::new(),
         locs: Vec::new(),
+        loc_paths: Vec::new(),
         literals: Vec::new(),
         literal_bytes: 0,
         global_meta,
@@ -342,23 +557,46 @@ pub fn compile(path: &str, source: &[u8]) -> Result<CompiledScript, ScriptError>
         ctx: FnCtx {
             scopes: Vec::new(),
             locals_count: 0,
+            string_locals: 0,
             ret: Type::Void,
             loops: Vec::new(),
             depth: 0,
         },
+        max_string_locals: 0,
+        uses_strings,
     };
 
-    for (idx, f) in fn_decls.iter().enumerate() {
+    for (idx, (pidx, f)) in fn_decls.iter().enumerate() {
+        let path = compiler.paths[*pidx].clone();
         let entry = compiler.code.len();
-        if entry > MAX_BYTECODE {
-            return Err(limit_err(
-                path,
+        if entry > compiler.limits.bytecode {
+            return Err(vec![limit_err(
+                &path,
                 f.loc,
-                "bytecode exceeds 65536 instructions",
-            ));
+                format!("bytecode exceeds {} instructions", compiler.limits.bytecode),
+            )]);
         }
         compiler.funcs[idx].entry = entry;
-        compiler.compile_function(f)?;
+        compiler.cur_path = *pidx;
+        if let Err(e) = compiler.compile_function(f) {
+            return Err(vec![e]);
+        }
+    }
+
+    let memory = vm_memory_bytes(
+        compiler.literal_bytes,
+        compiler.global_meta.len(),
+        string_globals,
+        compiler.max_string_locals,
+        compiler.uses_strings,
+    );
+    if memory > compiler.limits.vm_memory {
+        let path = compiler.paths[0].clone();
+        return Err(vec![limit_err(
+            &path,
+            Loc::new(1, 1),
+            format!("VM memory exceeds {} KiB", compiler.limits.vm_memory / 1024),
+        )]);
     }
 
     let mut hooks = Hooks::default();
@@ -389,31 +627,19 @@ pub fn compile(path: &str, source: &[u8]) -> Result<CompiledScript, ScriptError>
         })
         .collect();
 
+    let first_path = compiler.paths[0].clone();
     Ok(CompiledScript {
-        path: path.to_string(),
+        path: first_path,
+        version: compiler.version,
+        paths: compiler.paths,
         code: compiler.code,
         locs: compiler.locs,
+        loc_paths: compiler.loc_paths,
         functions: compiler.funcs,
         globals,
         literals: compiler.literals,
         hooks,
     })
-}
-
-fn check_decl_name(
-    path: &str,
-    name: &str,
-    loc: Loc,
-    all_names: &HashMap<String, Loc>,
-) -> Result<(), ScriptError> {
-    if all_names.contains_key(name) {
-        return Err(dup_err(
-            path,
-            loc,
-            format!("duplicate top-level name `{name}`"),
-        ));
-    }
-    Ok(())
 }
 
 fn eval_const(path: &str, expr: &Expr, depth: usize) -> Result<Value, ScriptError> {
@@ -578,7 +804,7 @@ pub fn int_mod(a: i32, b: i32) -> i32 {
     }
 }
 
-impl<'a> Compiler<'a> {
+impl Compiler {
     fn emit(
         &mut self,
         instr: Instr,
@@ -586,24 +812,29 @@ impl<'a> Compiler<'a> {
         pop: usize,
         push: usize,
     ) -> Result<usize, ScriptError> {
-        if self.code.len() >= MAX_BYTECODE {
+        if self.code.len() >= self.limits.bytecode {
             return Err(limit_err(
-                self.path,
+                self.path_ref(),
                 loc,
-                "bytecode exceeds 65536 instructions",
+                format!("bytecode exceeds {} instructions", self.limits.bytecode),
             ));
         }
         if self.ctx.depth < pop {
-            return Err(limit_err(self.path, loc, "operand stack underflow"));
+            return Err(limit_err(self.path_ref(), loc, "operand stack underflow"));
         }
         let new_depth = self.ctx.depth - pop + push;
         if new_depth > MAX_STACK_DEPTH {
-            return Err(limit_err(self.path, loc, "operand stack depth exceeds 64"));
+            return Err(limit_err(
+                self.path_ref(),
+                loc,
+                "operand stack depth exceeds 64",
+            ));
         }
         self.ctx.depth = new_depth;
         let idx = self.code.len();
         self.code.push(instr);
         self.locs.push(loc);
+        self.loc_paths.push(self.cur_path as u16);
         Ok(idx)
     }
 
@@ -611,20 +842,30 @@ impl<'a> Compiler<'a> {
         let loc = self.locs[patch_idx];
         match &mut self.code[patch_idx] {
             Instr::Jmp(t) | Instr::JmpIfFalse(t) | Instr::JmpIfTrue(t) => *t = target as u32,
-            _ => return Err(limit_err(self.path, loc, "internal jump patch failure")),
+            _ => {
+                return Err(limit_err(
+                    self.path_ref(),
+                    loc,
+                    "internal jump patch failure",
+                ))
+            }
         }
         Ok(())
     }
 
     fn add_literal(&mut self, s: &str, loc: Loc) -> Result<u32, ScriptError> {
         self.literal_bytes += s.len();
-        if self.literal_bytes > MAX_LITERAL_POOL {
+        if self.literal_bytes > self.limits.literal_pool {
             return Err(limit_err(
-                self.path,
+                self.path_ref(),
                 loc,
-                "string literal pool exceeds 64 KiB",
+                format!(
+                    "string literal pool exceeds {} KiB",
+                    self.limits.literal_pool / 1024
+                ),
             ));
         }
+        self.uses_strings = true;
         let idx = self.literals.len() as u32;
         self.literals.push(s.to_string());
         Ok(idx)
@@ -634,34 +875,42 @@ impl<'a> Compiler<'a> {
         self.ctx = FnCtx {
             scopes: vec![Vec::new()],
             locals_count: 0,
+            string_locals: 0,
             ret: f.ret,
             loops: Vec::new(),
             depth: 0,
         };
+        if f.ret == Type::String {
+            self.uses_strings = true;
+        }
         for p in &f.params {
             if self.global_index.contains_key(&p.name) {
                 return Err(dup_err(
-                    self.path,
+                    self.path_ref(),
                     p.loc,
                     format!("parameter `{}` shadows a global", p.name),
                 ));
             }
             if self.scopes_have(&p.name) {
                 return Err(dup_err(
-                    self.path,
+                    self.path_ref(),
                     p.loc,
                     format!("duplicate parameter `{}`", p.name),
                 ));
             }
             if self.ctx.locals_count >= MAX_LOCALS {
                 return Err(limit_err(
-                    self.path,
+                    self.path_ref(),
                     p.loc,
                     "more than 16 locals including parameters",
                 ));
             }
             let slot = self.ctx.locals_count as u8;
             self.ctx.locals_count += 1;
+            if p.ty == Type::String {
+                self.ctx.string_locals += 1;
+                self.uses_strings = true;
+            }
             self.ctx
                 .scopes
                 .last_mut()
@@ -671,9 +920,10 @@ impl<'a> Compiler<'a> {
         self.push_scope();
         let complete = self.compile_block_stmts(&f.body.stmts)?;
         self.pop_scope();
+        self.max_string_locals = self.max_string_locals.max(self.ctx.string_locals);
         if f.ret != Type::Void && complete {
             return Err(ScriptError::new(
-                self.path,
+                self.path_ref(),
                 f.name_loc.line,
                 f.name_loc.col,
                 "E_SCRIPT_RETURN",
@@ -749,16 +999,16 @@ impl<'a> Compiler<'a> {
                 expr,
                 loc,
             } => {
-                if is_builtin_name(name) || is_reserved_namespace(name) {
+                if is_builtin_name_for(self.version, name) || is_reserved_namespace(name) {
                     return Err(syntax_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         format!("reserved name `{name}` cannot be a local"),
                     ));
                 }
                 if self.global_index.contains_key(name) || self.scopes_have(name) {
                     return Err(dup_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         format!("duplicate or shadowing local `{name}`"),
                     ));
@@ -766,20 +1016,24 @@ impl<'a> Compiler<'a> {
                 let ety = self.compile_expr(expr)?;
                 if ety != *ty {
                     return Err(type_err(
-                        self.path,
+                        self.path_ref(),
                         expr.loc(),
                         format!("expected {}, found {}", ty.name(), ety.name()),
                     ));
                 }
                 if self.ctx.locals_count >= MAX_LOCALS {
                     return Err(limit_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         "more than 16 locals including parameters",
                     ));
                 }
                 let slot = self.ctx.locals_count as u8;
                 self.ctx.locals_count += 1;
+                if *ty == Type::String {
+                    self.ctx.string_locals += 1;
+                    self.uses_strings = true;
+                }
                 self.emit(Instr::StoreLocal(slot), expr.loc(), 1, 0)?;
                 self.ctx
                     .scopes
@@ -793,7 +1047,7 @@ impl<'a> Compiler<'a> {
                 if let Some((slot, ty)) = self.lookup_local(name) {
                     if ety != ty {
                         return Err(type_err(
-                            self.path,
+                            self.path_ref(),
                             expr.loc(),
                             format!("expected {}, found {}", ty.name(), ety.name()),
                         ));
@@ -803,7 +1057,7 @@ impl<'a> Compiler<'a> {
                     let ty = self.global_meta[idx].1;
                     if ety != ty {
                         return Err(type_err(
-                            self.path,
+                            self.path_ref(),
                             expr.loc(),
                             format!("expected {}, found {}", ty.name(), ety.name()),
                         ));
@@ -811,7 +1065,7 @@ impl<'a> Compiler<'a> {
                     self.emit(Instr::StoreGlobal(idx as u16), *loc, 1, 0)?;
                 } else {
                     return Err(undefined_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         format!("assignment to undeclared name `{name}`"),
                     ));
@@ -834,7 +1088,7 @@ impl<'a> Compiler<'a> {
                 let cty = self.compile_expr(cond)?;
                 if cty != Type::Bool {
                     return Err(type_err(
-                        self.path,
+                        self.path_ref(),
                         cond.loc(),
                         format!("condition must be bool, found {}", cty.name()),
                     ));
@@ -870,7 +1124,7 @@ impl<'a> Compiler<'a> {
                 let cty = self.compile_expr(cond)?;
                 if cty != Type::Bool {
                     return Err(type_err(
-                        self.path,
+                        self.path_ref(),
                         cond.loc(),
                         format!("condition must be bool, found {}", cty.name()),
                     ));
@@ -897,7 +1151,7 @@ impl<'a> Compiler<'a> {
             Stmt::Break(loc) => {
                 if self.ctx.loops.is_empty() {
                     return Err(ScriptError::new(
-                        self.path,
+                        self.path_ref(),
                         loc.line,
                         loc.col,
                         "E_SCRIPT_CONTROL",
@@ -911,7 +1165,7 @@ impl<'a> Compiler<'a> {
             Stmt::Continue(loc) => {
                 let Some(target) = self.ctx.loops.last().map(|l| l.continue_target) else {
                     return Err(ScriptError::new(
-                        self.path,
+                        self.path_ref(),
                         loc.line,
                         loc.col,
                         "E_SCRIPT_CONTROL",
@@ -928,7 +1182,7 @@ impl<'a> Compiler<'a> {
                     Some(e) => {
                         if self.ctx.ret == Type::Void {
                             return Err(ScriptError::new(
-                                self.path,
+                                self.path_ref(),
                                 loc.line,
                                 loc.col,
                                 "E_SCRIPT_RETURN",
@@ -938,7 +1192,7 @@ impl<'a> Compiler<'a> {
                         let ty = self.compile_expr(e)?;
                         if ty != self.ctx.ret {
                             return Err(type_err(
-                                self.path,
+                                self.path_ref(),
                                 e.loc(),
                                 format!(
                                     "expected return type {}, found {}",
@@ -952,7 +1206,7 @@ impl<'a> Compiler<'a> {
                     None => {
                         if self.ctx.ret != Type::Void {
                             return Err(ScriptError::new(
-                                self.path,
+                                self.path_ref(),
                                 loc.line,
                                 loc.col,
                                 "E_SCRIPT_RETURN",
@@ -998,13 +1252,13 @@ impl<'a> Compiler<'a> {
                 }
                 if is_reserved_namespace(name) {
                     return Err(undefined_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         format!("host namespace `{name}` used as a value"),
                     ));
                 }
                 Err(undefined_err(
-                    self.path,
+                    self.path_ref(),
                     *loc,
                     format!("undefined name `{name}`"),
                 ))
@@ -1022,7 +1276,7 @@ impl<'a> Compiler<'a> {
                             Ok(Type::Float)
                         }
                         other => Err(type_err(
-                            self.path,
+                            self.path_ref(),
                             *loc,
                             format!("unary `-` requires int or float, found {}", other.name()),
                         )),
@@ -1030,7 +1284,7 @@ impl<'a> Compiler<'a> {
                     UnOp::Not => {
                         if ty != Type::Bool {
                             return Err(type_err(
-                                self.path,
+                                self.path_ref(),
                                 *loc,
                                 format!("unary `!` requires bool, found {}", ty.name()),
                             ));
@@ -1045,7 +1299,7 @@ impl<'a> Compiler<'a> {
                     let lty = self.compile_expr(lhs)?;
                     if lty != Type::Bool {
                         return Err(type_err(
-                            self.path,
+                            self.path_ref(),
                             *loc,
                             format!("logical operand must be bool, found {}", lty.name()),
                         ));
@@ -1061,7 +1315,7 @@ impl<'a> Compiler<'a> {
                     let rty = self.compile_expr(rhs)?;
                     if rty != Type::Bool {
                         return Err(type_err(
-                            self.path,
+                            self.path_ref(),
                             *loc,
                             format!("logical operand must be bool, found {}", rty.name()),
                         ));
@@ -1091,7 +1345,7 @@ impl<'a> Compiler<'a> {
         use Type::*;
         let mismatch = || {
             type_err(
-                self.path,
+                self.path_ref(),
                 loc,
                 format!(
                     "operator cannot be applied to {} and {}",
@@ -1138,24 +1392,27 @@ impl<'a> Compiler<'a> {
             loc,
         } = expr
         else {
-            return Err(syntax_err(self.path, expr.loc(), "expected call"));
+            return Err(syntax_err(self.path_ref(), expr.loc(), "expected call"));
         };
         if let Some(ns_name) = ns {
             if !is_reserved_namespace(ns_name) {
                 return Err(undefined_err(
-                    self.path,
+                    self.path_ref(),
                     *loc,
                     format!("unknown host namespace `{ns_name}`"),
                 ));
             }
-            let Some(spec) = lookup_host(ns_name, name) else {
+            let Some(spec) = lookup_host_for(self.version, ns_name, name) else {
                 return Err(undefined_err(
-                    self.path,
+                    self.path_ref(),
                     *loc,
                     format!("unknown host function `{ns_name}.{name}`"),
                 ));
             };
             self.check_args(args, spec.params, *loc, &format!("{ns_name}.{name}"))?;
+            if spec.ret == Type::String || spec.params.contains(&Type::String) {
+                self.uses_strings = true;
+            }
             self.emit(
                 Instr::CallHost(spec.func),
                 *loc,
@@ -1163,22 +1420,25 @@ impl<'a> Compiler<'a> {
                 usize::from(spec.ret != Type::Void),
             )?;
             Ok(spec.ret)
-        } else if is_builtin_name(name) {
-            let spec = lookup_builtin(name).unwrap();
+        } else if is_builtin_name_for(self.version, name) {
+            let spec = lookup_builtin_for(self.version, name).unwrap();
             self.check_args(args, spec.params, *loc, name)?;
+            if spec.ret == Type::String || spec.params.contains(&Type::String) {
+                self.uses_strings = true;
+            }
             self.emit(Instr::CallBuiltin(spec.func), *loc, args.len(), 1)?;
             Ok(spec.ret)
         } else {
             let Some(&fn_idx) = self.func_index.get(name) else {
                 if is_reserved_namespace(name) {
                     return Err(syntax_err(
-                        self.path,
+                        self.path_ref(),
                         *loc,
                         format!("host namespace `{name}` cannot be called directly"),
                     ));
                 }
                 return Err(undefined_err(
-                    self.path,
+                    self.path_ref(),
                     *loc,
                     format!("unknown function `{name}`"),
                 ));
@@ -1205,7 +1465,7 @@ impl<'a> Compiler<'a> {
     ) -> Result<(), ScriptError> {
         if args.len() != params.len() {
             return Err(call_err(
-                self.path,
+                self.path_ref(),
                 loc,
                 format!(
                     "`{name}` expects {} argument(s), found {}",
@@ -1218,7 +1478,7 @@ impl<'a> Compiler<'a> {
             let ty = self.compile_expr(arg)?;
             if ty != *param {
                 return Err(type_err(
-                    self.path,
+                    self.path_ref(),
                     arg.loc(),
                     format!(
                         "argument to `{name}` expects {}, found {}",

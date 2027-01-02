@@ -227,6 +227,176 @@ impl Host for Sim {
                 e.hp = new_hp;
                 Ok(Value::Bool(died))
             }
+            EntityGetInt => {
+                let idx = entity_idx(self, ai(args, 0))?;
+                let slot = ai(args, 1);
+                if !(0..=3).contains(&slot) {
+                    return Err(HostFault::new(
+                        "E_SCRIPT_BOUNDS",
+                        format!("entity int slot {slot} outside 0..=3"),
+                    ));
+                }
+                if let RuntimeRecord::Entity(e) = &self.level.records[idx] {
+                    Ok(Value::Int(e.var_int[slot as usize]))
+                } else {
+                    unreachable!()
+                }
+            }
+            EntitySetInt => {
+                let idx = entity_idx(self, ai(args, 0))?;
+                let slot = ai(args, 1);
+                if !(0..=3).contains(&slot) {
+                    return Err(HostFault::new(
+                        "E_SCRIPT_BOUNDS",
+                        format!("entity int slot {slot} outside 0..=3"),
+                    ));
+                }
+                let v = ai(args, 2);
+                if let RuntimeRecord::Entity(e) = &mut self.level.records[idx] {
+                    e.var_int[slot as usize] = v;
+                }
+                Ok(Value::Bool(false))
+            }
+            EntityGetFloat => {
+                let idx = entity_idx(self, ai(args, 0))?;
+                let slot = ai(args, 1);
+                if !(0..=3).contains(&slot) {
+                    return Err(HostFault::new(
+                        "E_SCRIPT_BOUNDS",
+                        format!("entity float slot {slot} outside 0..=3"),
+                    ));
+                }
+                if let RuntimeRecord::Entity(e) = &self.level.records[idx] {
+                    Ok(Value::Float(e.var_float[slot as usize]))
+                } else {
+                    unreachable!()
+                }
+            }
+            EntitySetFloat => {
+                let idx = entity_idx(self, ai(args, 0))?;
+                let slot = ai(args, 1);
+                if !(0..=3).contains(&slot) {
+                    return Err(HostFault::new(
+                        "E_SCRIPT_BOUNDS",
+                        format!("entity float slot {slot} outside 0..=3"),
+                    ));
+                }
+                let v = af(args, 2);
+                if !v.is_finite() {
+                    return Err(HostFault::new(
+                        "E_SCRIPT_NUM",
+                        "non-finite entity float var",
+                    ));
+                }
+                if let RuntimeRecord::Entity(e) = &mut self.level.records[idx] {
+                    e.var_float[slot as usize] = v;
+                }
+                Ok(Value::Bool(false))
+            }
+            EntitySpawn => {
+                let sprite = astr(args, 0).to_string();
+                let x = af(args, 1);
+                let y = af(args, 2);
+                let hp = ai(args, 3);
+                let radius = af(args, 4);
+                let solid = ab(args, 5);
+                let live = self
+                    .level
+                    .records
+                    .iter()
+                    .filter(|r| matches!(r, RuntimeRecord::Entity(e) if e.transient && !e.removed))
+                    .count();
+                if live >= 64 {
+                    return Ok(Value::Int(0));
+                }
+                if self.pkg.sprite(&sprite).is_none() {
+                    return Ok(Value::Int(0));
+                }
+                if !(1..=9999).contains(&hp) {
+                    return Ok(Value::Int(0));
+                }
+                if !radius.is_finite() || !(0.1..=1.0).contains(&radius) {
+                    return Ok(Value::Int(0));
+                }
+                if !x.is_finite() || !y.is_finite() {
+                    return Ok(Value::Int(0));
+                }
+                let w = self.level.def.width as f32;
+                let h = self.level.def.height as f32;
+                if x < 0.0 || y < 0.0 || x > w || y > h {
+                    return Ok(Value::Int(0));
+                }
+                let cx = x.floor() as i32;
+                let cy = y.floor() as i32;
+                if cx < 0
+                    || cy < 0
+                    || cx >= self.level.def.width as i32
+                    || cy >= self.level.def.height as i32
+                {
+                    return Ok(Value::Int(0));
+                }
+                if self.level.tile_kind_str(cx, cy) != "floor" {
+                    return Ok(Value::Int(0));
+                }
+                if self.spawn_overlap(x, y, radius) {
+                    return Ok(Value::Int(0));
+                }
+                let static_count = self
+                    .level
+                    .records
+                    .iter()
+                    .filter(|r| matches!(r, RuntimeRecord::Entity(e) if !e.transient))
+                    .count() as i32;
+                let n = self.level.next_spawn_seq;
+                let handle = static_count + n as i32;
+                self.level.next_spawn_seq = n + 1;
+                let id = format!("~spawn:{n}");
+                self.level.records.push(RuntimeRecord::Entity(EntityRec {
+                    id,
+                    kind: RecordKind::Entity,
+                    x,
+                    y,
+                    yaw: 0.0,
+                    hp,
+                    frame: 0,
+                    radius,
+                    solid,
+                    sprite,
+                    script: None,
+                    inside: false,
+                    removed: false,
+                    handle,
+                    transient: true,
+                    var_int: [0; 4],
+                    var_float: [0.0; 4],
+                }));
+                Ok(Value::Int(handle))
+            }
+            EntityDespawn => {
+                let handle = ai(args, 0);
+                if handle == 0 {
+                    return Ok(Value::Bool(false));
+                }
+                for rec in &mut self.level.records {
+                    if let RuntimeRecord::Entity(e) = rec {
+                        if e.handle == handle && e.transient && !e.removed {
+                            e.removed = true;
+                            return Ok(Value::Bool(true));
+                        }
+                    }
+                }
+                Ok(Value::Bool(false))
+            }
+            EntityIsTransient => {
+                let handle = ai(args, 0);
+                if handle == 0 {
+                    return Ok(Value::Bool(false));
+                }
+                let found = self.level.records.iter().any(|rec| {
+                    matches!(rec, RuntimeRecord::Entity(e) if e.handle == handle && e.transient && !e.removed)
+                });
+                Ok(Value::Bool(found))
+            }
             PlayerPosX => Ok(Value::Float(self.player.x)),
             PlayerPosY => Ok(Value::Float(self.player.y)),
             PlayerYaw => Ok(Value::Float(self.player.yaw)),
@@ -304,7 +474,8 @@ impl Host for Sim {
             PlayerWeapon => Ok(Value::Int(self.player.weapon)),
             PlayerSetWeapon => {
                 let index = ai(args, 0);
-                if index == 0 || index == 1 {
+                let max_slot = if self.pkg.manifest.is_v2() { 7 } else { 1 };
+                if (0..=max_slot).contains(&index) {
                     self.player.weapon = index;
                     Ok(Value::Bool(true))
                 } else {
@@ -442,6 +613,7 @@ impl Host for Sim {
                 if let Some(idx) = self.record_index_for_id(id) {
                     if let RuntimeRecord::Entity(e) = &mut self.level.records[idx] {
                         if !e.removed
+                            && !e.transient
                             && matches!(
                                 e.kind,
                                 RecordKind::Entity
@@ -534,7 +706,12 @@ impl Host for Sim {
             }
             HudScreen => {
                 let name = astr(args, 0);
-                if valid_hud_screen(name) {
+                let ok = if self.pkg.manifest.is_v2() {
+                    self.pkg.ui_screens.iter().any(|s| s == name)
+                } else {
+                    valid_hud_screen(name)
+                };
+                if ok {
                     self.hud.screen = name.to_string();
                     Ok(Value::Bool(true))
                 } else {

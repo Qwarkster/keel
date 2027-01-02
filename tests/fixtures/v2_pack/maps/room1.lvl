@@ -1,0 +1,18 @@
+kiln-level 1
+[level]
+name = "V2 Room 1"
+size = 8 6
+[legend]
+# = wall brick
+. = floor 16 0
+[grid]
+########
+#......#
+#......#
+#......#
+#......#
+########
+[records]
+spawn p1 1.5 1.5 east
+key key_red 2.5 1.5 key=red sprite=key_red script=on_pickup
+enemy guard_1 6.5 3.5 sprite=guard hp=20 radius=0.3 solid=no script=on_guard

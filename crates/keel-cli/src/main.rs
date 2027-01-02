@@ -79,11 +79,12 @@ fn cmd_validate(args: &[String]) -> i32 {
     match validate_root(Path::new(&root)) {
         Ok(pkg) => {
             println!(
-                "validate OK: {} levels, {} textures, {} sprites, {} sounds, 1 scripts",
+                "validate OK: {} levels, {} textures, {} sprites, {} sounds, {} scripts",
                 pkg.levels.len(),
                 pkg.textures.len(),
                 pkg.sprites.len(),
-                pkg.sound_bank.len()
+                pkg.sound_bank.len(),
+                pkg.script_count
             );
             0
         }

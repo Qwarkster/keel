@@ -11,14 +11,15 @@ use crate::font::parse_font;
 use crate::hash::sha256_hex;
 use crate::level::parse_level;
 use crate::manifest::parse_manifest;
-use crate::pack::{build_pack, parse_pack, Pack};
+use crate::pack::{build_pack_versioned, parse_pack, Pack};
 use crate::palette::parse_palette;
 use crate::texture::parse_texture;
 use crate::types::{
     FontDef, LegendEntry, Level, Manifest, Palette, RecordKind, SoundDef, TextureDef, TextureKind,
     WavInfo,
 };
-use keel_script::CompiledScript;
+use crate::ui::parse_ui;
+use keel_script::{compile_package, CompiledScript, ScriptSource, ScriptVersion};
 
 pub enum SourceErr {
     Missing,
@@ -74,6 +75,9 @@ pub struct Package {
     pub manifest: Manifest,
     pub palette: Palette,
     pub font: FontDef,
+    pub fonts: Vec<(String, FontDef)>,
+    pub ui_screens: Vec<String>,
+    pub script_count: usize,
     pub sound_bank: Vec<SoundDef>,
     pub wav_infos: BTreeMap<String, WavInfo>,
     pub levels: Vec<(String, Level)>,
@@ -207,6 +211,19 @@ pub fn validate_pack_bytes(path: &str, bytes: &[u8]) -> Result<(Pack, Package), 
     };
     match validate_inner(&mut ctx) {
         Some(mut pkg) => {
+            if pack.version != pkg.manifest.version.number() {
+                ctx.diags.push(Diag::new(
+                    path,
+                    1,
+                    1,
+                    "E_PACK_HEADER",
+                    format!(
+                        "pack version {} does not match manifest version {}",
+                        pack.version,
+                        pkg.manifest.version.number()
+                    ),
+                ));
+            }
             // Every entry in the pack must be reachable.
             let mut extras: Vec<String> = pack
                 .entries
@@ -240,7 +257,7 @@ pub fn validate_pack_bytes(path: &str, bytes: &[u8]) -> Result<(Pack, Package), 
 
 pub fn pack_root(root: &Path) -> Result<(Vec<u8>, String, usize), Vec<Diag>> {
     let pkg = validate_root(root)?;
-    let bytes = build_pack(&pkg.files);
+    let bytes = build_pack_versioned(&pkg.files, pkg.manifest.version.number());
     let sha = sha256_hex(&bytes);
     let entries = pkg.files.len();
     Ok((bytes, sha, entries))
@@ -284,9 +301,47 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         .insert("game.kiln".to_string(), manifest_bytes.clone());
     let manifest = parse_manifest("game.kiln", &manifest_bytes, &mut ctx.diags)?;
 
-    // Compile the entry script.
+    // Compile the script program: v1 single entry script, v2 [scripts] list as
+    // one flat-namespace program in declaration order.
     let mut compiled: Option<CompiledScript> = None;
-    if let Some(script_bytes) = ctx.read_ref(
+    let script_count: usize = if manifest.is_v2() {
+        manifest.scripts.len()
+    } else {
+        1
+    };
+    if manifest.is_v2() {
+        let mut sources: Vec<(String, Vec<u8>)> = Vec::new();
+        let mut missing = false;
+        for (idx, (_, spath)) in manifest.scripts.iter().enumerate() {
+            let (line, col) = manifest
+                .scripts_line
+                .get(idx)
+                .map(|(_, l, c)| (*l, *c))
+                .unwrap_or((1, 1));
+            match ctx.read_ref(spath, "game.kiln", line, col, "E_MANIFEST_PATH") {
+                Some(bytes) => sources.push((spath.clone(), bytes)),
+                None => missing = true,
+            }
+        }
+        if !missing {
+            let refs: Vec<ScriptSource<'_>> = sources
+                .iter()
+                .map(|(p, b)| ScriptSource {
+                    path: p.as_str(),
+                    bytes: b.as_slice(),
+                })
+                .collect();
+            match compile_package(&refs, ScriptVersion::V2) {
+                Ok(c) => compiled = Some(c),
+                Err(errs) => {
+                    for e in errs {
+                        ctx.diags
+                            .push(Diag::new(&e.path, e.line, e.col, e.code, e.message));
+                    }
+                }
+            }
+        }
+    } else if let Some(script_bytes) = ctx.read_ref(
         &manifest.entry_script,
         "game.kiln",
         manifest.entry_script_line,
@@ -313,9 +368,35 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         palette = parse_palette(&manifest.palette, &bytes, &mut ctx.diags);
     }
 
-    // Font.
+    // Fonts: v1 single manifest.font, v2 [fonts] table (name must equal id).
     let mut font: Option<FontDef> = None;
-    if let Some(bytes) = ctx.read_ref(
+    let mut fonts: Vec<(String, FontDef)> = Vec::new();
+    if manifest.is_v2() {
+        for (idx, (fid, fpath)) in manifest.fonts.iter().enumerate() {
+            let (line, col) = manifest
+                .fonts_line
+                .get(idx)
+                .map(|(_, l, c)| (*l, *c))
+                .unwrap_or((1, 1));
+            if let Some(bytes) = ctx.read_ref(fpath, "game.kiln", line, col, "E_MANIFEST_PATH") {
+                if let Some(fd) = parse_font(fpath, &bytes, &mut ctx.diags) {
+                    if fd.name != *fid {
+                        ctx.diags.push(Diag::new(
+                            fpath,
+                            fd.name_line,
+                            fd.name_col,
+                            "E_MANIFEST_NAME",
+                            format!("font name `{}` does not match manifest id `{fid}`", fd.name),
+                        ));
+                    }
+                    if font.is_none() {
+                        font = Some(fd.clone());
+                    }
+                    fonts.push((fid.clone(), fd));
+                }
+            }
+        }
+    } else if let Some(bytes) = ctx.read_ref(
         &manifest.font,
         "game.kiln",
         manifest.font_line,
@@ -323,6 +404,24 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         "E_MANIFEST_PATH",
     ) {
         font = parse_font(&manifest.font, &bytes, &mut ctx.diags);
+    }
+
+    // UI descriptor (v2 only); full widget validation lands in Wave 6A.
+    let mut ui_screens: Vec<String> = Vec::new();
+    if manifest.is_v2() {
+        if let Some(ui_path) = manifest.ui_file.clone() {
+            if let Some(bytes) = ctx.read_ref(
+                &ui_path,
+                "game.kiln",
+                manifest.ui_file_line,
+                manifest.ui_file_col,
+                "E_MANIFEST_PATH",
+            ) {
+                if let Some(doc) = parse_ui(&ui_path, &bytes, &mut ctx.diags) {
+                    ui_screens = doc.screens;
+                }
+            }
+        }
     }
 
     // Sound bank and referenced WAVs.
@@ -475,6 +574,9 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         manifest,
         palette,
         font,
+        fonts,
+        ui_screens,
+        script_count,
         sound_bank,
         wav_infos,
         levels,

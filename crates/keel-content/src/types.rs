@@ -2,19 +2,51 @@
 
 use std::collections::BTreeMap;
 
+/// Package format version selected by the manifest header.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PackageVersion {
+    V1,
+    V2,
+}
+
+impl PackageVersion {
+    pub fn number(self) -> u16 {
+        match self {
+            PackageVersion::V1 => 1,
+            PackageVersion::V2 => 2,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Meta {
+    pub slug: String,
+    pub tagline: String,
+    pub mouse_look: bool,
+}
+
 #[derive(Clone, Debug)]
 pub struct Manifest {
+    pub version: PackageVersion,
     pub title: String,
     pub start_level: String,
+    /// Version 1 entry script path (`""` in a v2 package).
     pub entry_script: String,
     pub palette: String,
+    /// Version 1 font path; in v2 the first `[fonts]` path (`""` if none).
     pub font: String,
     pub sound_bank: String,
     pub seed: u64,
     pub tick_rate: i64,
     pub script_fuel: i64,
-    /// Declared action bindings in declaration order: `(action, token)`.
-    pub bindings: Vec<(String, String)>,
+    pub meta: Option<Meta>,
+    pub ui_file: Option<String>,
+    /// Version 2 `[fonts]` table in declaration order.
+    pub fonts: Vec<(String, String)>,
+    /// Version 2 `[scripts]` table in declaration order.
+    pub scripts: Vec<(String, String)>,
+    /// Declared action bindings in declaration order: `(action, tokens)`.
+    pub bindings: Vec<(String, Vec<String>)>,
     pub levels: Vec<(String, String)>,
     pub textures: Vec<(String, String)>,
     pub sprites: Vec<(String, String)>,
@@ -30,6 +62,12 @@ pub struct Manifest {
     pub sound_bank_line: u32,
     pub sound_bank_col: u32,
     pub manifest_section_line: u32,
+    pub meta_line: u32,
+    pub ui_line: u32,
+    pub fonts_line: Vec<(String, u32, u32)>,
+    pub scripts_line: Vec<(String, u32, u32)>,
+    pub ui_file_line: u32,
+    pub ui_file_col: u32,
     pub bindings_line: Vec<(String, u32, u32)>,
     pub levels_line: Vec<(String, u32, u32)>,
     pub textures_line: Vec<(String, u32, u32)>,
@@ -37,11 +75,23 @@ pub struct Manifest {
 }
 
 impl Manifest {
+    pub fn is_v2(&self) -> bool {
+        self.version == PackageVersion::V2
+    }
+
     pub fn binding_token(&self, action: &str) -> Option<&str> {
         self.bindings
             .iter()
             .find(|(a, _)| a == action)
-            .map(|(_, t)| t.as_str())
+            .and_then(|(_, t)| t.first())
+            .map(|s| s.as_str())
+    }
+
+    pub fn font_path(&self, id: &str) -> Option<&str> {
+        self.fonts
+            .iter()
+            .find(|(a, _)| a == id)
+            .map(|(_, p)| p.as_str())
     }
     pub fn level_path(&self, id: &str) -> Option<&str> {
         self.levels
@@ -61,6 +111,11 @@ impl Manifest {
             .find(|(a, _)| a == id)
             .map(|(_, p)| p.as_str())
     }
+}
+
+#[derive(Clone, Debug)]
+pub struct UiDoc {
+    pub screens: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -130,6 +185,8 @@ pub struct Glyph {
 #[derive(Clone, Debug)]
 pub struct FontDef {
     pub name: String,
+    pub name_line: u32,
+    pub name_col: u32,
     pub height: u32,
     pub line_height: u32,
     pub fallback: u8,
