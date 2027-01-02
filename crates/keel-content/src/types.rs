@@ -113,9 +113,269 @@ impl Manifest {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UiAlign {
+    Left,
+    Right,
+    Center,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UiHostKind {
+    Volume,
+    Sensitivity,
+}
+
+impl UiHostKind {
+    pub fn name(self) -> &'static str {
+        match self {
+            UiHostKind::Volume => "volume",
+            UiHostKind::Sensitivity => "sensitivity",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CrosshairState {
+    Normal,
+    Fire,
+    Hit,
+    Use,
+}
+
+impl CrosshairState {
+    pub fn name(self) -> &'static str {
+        match self {
+            CrosshairState::Normal => "normal",
+            CrosshairState::Fire => "fire",
+            CrosshairState::Hit => "hit",
+            CrosshairState::Use => "use",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UiWidget {
+    Rect {
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        color: u8,
+    },
+    Panel {
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        fill: u8,
+        border: u8,
+    },
+    Image {
+        sprite: String,
+        x: i32,
+        y: i32,
+        scale: i32,
+    },
+    Text {
+        x: i32,
+        y: i32,
+        font: String,
+        color: u8,
+        align: UiAlign,
+        text: String,
+        shadow: Option<u8>,
+    },
+    Message {
+        x: i32,
+        y: i32,
+        font: String,
+        color: u8,
+        align: UiAlign,
+        max: usize,
+    },
+    Prompt {
+        x: i32,
+        y: i32,
+        font: String,
+        color: u8,
+        align: UiAlign,
+        max: usize,
+    },
+    Flash {
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        color: u8,
+    },
+    Field {
+        index: u8,
+        x: i32,
+        y: i32,
+        font: String,
+        color: u8,
+        align: UiAlign,
+        label: Option<String>,
+        label_x: Option<i32>,
+        digits: Option<u8>,
+    },
+    Sprite {
+        index: u8,
+        sprite: String,
+        x: i32,
+        y: i32,
+        scale: i32,
+    },
+    Row {
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        font: String,
+        color: u8,
+        selected_color: u8,
+        bar_color: u8,
+        label: String,
+        action: Option<String>,
+    },
+    Bindings {
+        x: i32,
+        y: i32,
+        row_h: i32,
+        font: String,
+        color: u8,
+    },
+    Host {
+        kind: UiHostKind,
+    },
+}
+
+impl UiWidget {
+    pub fn row_label(&self) -> Option<(&str, Option<&str>)> {
+        match self {
+            UiWidget::Row { label, action, .. } => Some((label.as_str(), action.as_deref())),
+            _ => None,
+        }
+    }
+    pub fn field_index(&self) -> Option<u8> {
+        match self {
+            UiWidget::Field { index, .. } => Some(*index),
+            _ => None,
+        }
+    }
+    pub fn sprite_index(&self) -> Option<(u8, &str)> {
+        match self {
+            UiWidget::Sprite { index, sprite, .. } => Some((*index, sprite.as_str())),
+            _ => None,
+        }
+    }
+    pub fn static_texts(&self) -> Option<&str> {
+        match self {
+            UiWidget::Text { text, .. } => Some(text.as_str()),
+            UiWidget::Field {
+                label: Some(label), ..
+            } => Some(label.as_str()),
+            _ => None,
+        }
+    }
+    pub fn is_bindings(&self) -> bool {
+        matches!(self, UiWidget::Bindings { .. })
+    }
+    pub fn host_kind(&self) -> Option<UiHostKind> {
+        match self {
+            UiWidget::Host { kind } => Some(*kind),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct UiScreen {
+    pub id: String,
+    pub widgets: Vec<UiWidget>,
+}
+
+impl UiScreen {
+    pub fn rows(&self) -> Vec<(&str, Option<&str>)> {
+        self.widgets.iter().filter_map(|w| w.row_label()).collect()
+    }
+    pub fn row_count(&self) -> usize {
+        self.widgets
+            .iter()
+            .filter(|w| w.row_label().is_some())
+            .count()
+    }
+    pub fn uses_field(&self, index: u8) -> bool {
+        self.widgets.iter().any(|w| w.field_index() == Some(index))
+    }
+    pub fn uses_bindings(&self) -> bool {
+        self.widgets.iter().any(|w| w.is_bindings())
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct UiCrosshairEntry {
+    pub state: CrosshairState,
+    pub sprite: String,
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Clone, Debug)]
+pub struct UiWeaponOverlay {
+    pub slot: u8,
+    pub sprite: String,
+    pub x: i32,
+    pub y: i32,
+}
+
 #[derive(Clone, Debug)]
 pub struct UiDoc {
-    pub screens: Vec<String>,
+    pub screens: Vec<UiScreen>,
+    pub crosshair: Option<Vec<UiCrosshairEntry>>,
+    pub weapon_overlay: Vec<UiWeaponOverlay>,
+    pub weapon_overlay_present: bool,
+}
+
+impl UiDoc {
+    pub fn screen(&self, id: &str) -> Option<&UiScreen> {
+        self.screens.iter().find(|s| s.id == id)
+    }
+    pub fn screen_names(&self) -> Vec<String> {
+        self.screens.iter().map(|s| s.id.clone()).collect()
+    }
+    pub fn field_declared(&self, index: u8) -> bool {
+        self.screens.iter().any(|s| s.uses_field(index))
+    }
+    /// Sprite id bound to a `sprite` widget index; every widget sharing an
+    /// index names the same sprite (enforced by validation).
+    pub fn sprite_slot(&self, index: u8) -> Option<&str> {
+        self.screens
+            .iter()
+            .flat_map(|s| s.widgets.iter())
+            .find_map(|w| w.sprite_index().filter(|(i, _)| *i == index))
+            .map(|(_, sprite)| sprite)
+    }
+    pub fn crosshair(&self, state: CrosshairState) -> Option<&UiCrosshairEntry> {
+        self.crosshair
+            .as_ref()
+            .and_then(|list| list.iter().find(|c| c.state == state))
+    }
+    pub fn overlay(&self, slot: i32) -> Option<&UiWeaponOverlay> {
+        if !(0..=7).contains(&slot) {
+            return None;
+        }
+        self.weapon_overlay
+            .iter()
+            .find(|o| i32::from(o.slot) == slot)
+    }
+    pub fn has_crosshair(&self) -> bool {
+        self.crosshair.is_some()
+    }
+    pub fn has_weapon_overlay(&self) -> bool {
+        self.weapon_overlay_present
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -19,6 +19,7 @@ move_back = KeyS
 strafe_left = KeyA
 strafe_right = KeyD
 menu_confirm = Enter
+fire = MouseLeft
 [ui]
 file = "ui.kui"
 [fonts]

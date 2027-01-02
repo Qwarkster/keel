@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "redoubt",
+    "title": "Redoubt",
+    "tagline": "Redoubt - Keel engine demo",
+    "pack": "games/redoubt.kpak",
+    "abi": 1,
+    "mouse_look": true,
+    "crosshair": false,
+    "weapon_overlay": false,
+    "screens": [],
+    "controls": [
+      { "action": "move_forward", "label": "Move forward", "tokens": ["KeyW"] },
+      { "action": "move_back", "label": "Move back", "tokens": ["KeyS"] },
+      { "action": "strafe_left", "label": "Strafe left", "tokens": ["KeyA"] },
+      { "action": "strafe_right", "label": "Strafe right", "tokens": ["KeyD"] },
+      { "action": "fire", "label": "Fire", "tokens": ["MouseLeft"] },
+      { "action": "use", "label": "Use", "tokens": ["KeyE"] },
+      { "action": "pause", "label": "Pause", "tokens": ["Escape"] },
+      { "action": "pause_alt", "label": "Pause alt", "tokens": ["KeyP"] },
+      { "action": "weapon_next", "label": "Weapon next", "tokens": ["KeyQ"] },
+      { "action": "fire_alt", "label": "Fire alt", "tokens": ["Space"] },
+      { "action": "menu_up", "label": "Menu up", "tokens": ["ArrowUp"] },
+      { "action": "menu_down", "label": "Menu down", "tokens": ["ArrowDown"] },
+      { "action": "menu_left", "label": "Menu left", "tokens": ["ArrowLeft"] },
+      { "action": "menu_right", "label": "Menu right", "tokens": ["ArrowRight"] },
+      { "action": "menu_confirm", "label": "Menu confirm", "tokens": ["Enter"] },
+      { "action": "menu_back", "label": "Menu back", "tokens": ["Backspace"] },
+      { "action": "weapon_1", "label": "Weapon 1", "tokens": ["Digit1"] },
+      { "action": "weapon_2", "label": "Weapon 2", "tokens": ["Digit2"] },
+      { "action": "menu_mute", "label": "Menu mute", "tokens": ["KeyM"] }
+    ]
+  }
+]

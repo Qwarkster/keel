@@ -16,9 +16,9 @@ use crate::palette::parse_palette;
 use crate::texture::parse_texture;
 use crate::types::{
     FontDef, LegendEntry, Level, Manifest, Palette, RecordKind, SoundDef, TextureDef, TextureKind,
-    WavInfo,
+    UiDoc, WavInfo,
 };
-use crate::ui::parse_ui;
+use crate::ui::{parse_ui, UiContext};
 use keel_script::{compile_package, CompiledScript, ScriptSource, ScriptVersion};
 
 pub enum SourceErr {
@@ -77,6 +77,7 @@ pub struct Package {
     pub font: FontDef,
     pub fonts: Vec<(String, FontDef)>,
     pub ui_screens: Vec<String>,
+    pub ui: Option<UiDoc>,
     pub script_count: usize,
     pub sound_bank: Vec<SoundDef>,
     pub wav_infos: BTreeMap<String, WavInfo>,
@@ -110,6 +111,9 @@ impl Package {
     }
     pub fn sound(&self, id: &str) -> Option<&SoundDef> {
         self.sound_bank.iter().find(|s| s.id == id)
+    }
+    pub fn font_by_id(&self, id: &str) -> Option<&FontDef> {
+        self.fonts.iter().find(|(fid, _)| fid == id).map(|(_, f)| f)
     }
 }
 
@@ -406,24 +410,6 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         font = parse_font(&manifest.font, &bytes, &mut ctx.diags);
     }
 
-    // UI descriptor (v2 only); full widget validation lands in Wave 6A.
-    let mut ui_screens: Vec<String> = Vec::new();
-    if manifest.is_v2() {
-        if let Some(ui_path) = manifest.ui_file.clone() {
-            if let Some(bytes) = ctx.read_ref(
-                &ui_path,
-                "game.kiln",
-                manifest.ui_file_line,
-                manifest.ui_file_col,
-                "E_MANIFEST_PATH",
-            ) {
-                if let Some(doc) = parse_ui(&ui_path, &bytes, &mut ctx.diags) {
-                    ui_screens = doc.screens;
-                }
-            }
-        }
-    }
-
     // Sound bank and referenced WAVs.
     let mut sound_bank: Vec<SoundDef> = Vec::new();
     let mut wav_infos: BTreeMap<String, WavInfo> = BTreeMap::new();
@@ -539,6 +525,32 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         }
     }
 
+    // UI descriptor (v2 only): validated against [fonts], [sprites] and
+    // [bindings] once those tables are parsed.
+    let mut ui_screens: Vec<String> = Vec::new();
+    let mut ui_doc: Option<UiDoc> = None;
+    if manifest.is_v2() {
+        if let Some(ui_path) = manifest.ui_file.clone() {
+            if let Some(bytes) = ctx.read_ref(
+                &ui_path,
+                "game.kiln",
+                manifest.ui_file_line,
+                manifest.ui_file_col,
+                "E_MANIFEST_PATH",
+            ) {
+                let ui_ctx = UiContext {
+                    fonts: &fonts,
+                    sprites: &sprites,
+                    bindings: &manifest.bindings,
+                };
+                if let Some(doc) = parse_ui(&ui_path, &bytes, &ui_ctx, &mut ctx.diags) {
+                    ui_screens = doc.screen_names();
+                    ui_doc = Some(doc);
+                }
+            }
+        }
+    }
+
     // Cross-file level checks.
     let texture_ids: BTreeSet<&str> = manifest
         .textures
@@ -576,6 +588,7 @@ fn validate_inner(ctx: &mut Ctx<'_>) -> Option<Package> {
         font,
         fonts,
         ui_screens,
+        ui: ui_doc,
         script_count,
         sound_bank,
         wav_infos,

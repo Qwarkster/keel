@@ -1,7 +1,9 @@
 kiln-replay 1
-pack_sha256 = 659a4796b13392c924a72cd58c2961dd98d3de0cc94d4d1c9569db8724fbab23
+pack_sha256 = 98f5e726f89c9382ad18f9e6b106322ecb951e38a47f546ba1283417f9ab67cf
 seed = 1337
-ticks = 30
+ticks = 32
 ; Walk east to overlap the key record and trigger its cross-file callback.
 at 9 key KeyW down
 at 19 key KeyW up
+at 27 mouse MouseLeft down
+at 29 mouse MouseLeft up

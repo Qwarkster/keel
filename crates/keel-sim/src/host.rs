@@ -463,7 +463,7 @@ impl Host for Sim {
                 }
                 if self.player.ammo >= n {
                     self.player.ammo -= n;
-                    if n > 0 {
+                    if n > 0 && !self.pkg.manifest.is_v2() {
                         self.fire_fx_ticks = 6;
                     }
                     Ok(Value::Bool(true))
@@ -719,6 +719,46 @@ impl Host for Sim {
                 }
             }
             HudCurrentScreen => Ok(Value::String(self.hud.screen.clone())),
+            HudField => {
+                let index = ai(args, 0);
+                let text = astr(args, 1);
+                let declared = (0..=15).contains(&index)
+                    && self
+                        .pkg
+                        .ui
+                        .as_ref()
+                        .map(|ui| ui.field_declared(index as u8))
+                        .unwrap_or(false);
+                if declared && crate::render::is_printable_ascii(text, 0, 64) {
+                    self.hud.fields[index as usize] = text.to_string();
+                    Ok(Value::Bool(true))
+                } else {
+                    Ok(Value::Bool(false))
+                }
+            }
+            HudSprite => {
+                let index = ai(args, 0);
+                let frame = ai(args, 1);
+                let slot_sprite = if (0..=15).contains(&index) {
+                    self.pkg
+                        .ui
+                        .as_ref()
+                        .and_then(|ui| ui.sprite_slot(index as u8))
+                        .map(|s| s.to_string())
+                } else {
+                    None
+                };
+                let ok = slot_sprite
+                    .as_deref()
+                    .map(|sprite| valid_sprite_frame(&self.pkg, sprite, frame))
+                    .unwrap_or(false);
+                if ok {
+                    self.hud.sprite_frames[index as usize] = frame as u16;
+                    Ok(Value::Bool(true))
+                } else {
+                    Ok(Value::Bool(false))
+                }
+            }
             HudMessage => {
                 let text = astr(args, 0);
                 let ticks = ai(args, 1);

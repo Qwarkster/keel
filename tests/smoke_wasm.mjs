@@ -41,9 +41,55 @@ const REQUIRED_FUNCTIONS = [
   "keel_win_sel",
   "keel_sound_file_ptr",
   "keel_sound_file_len",
+  "keel_abi_version",
+  "keel_ui_selection",
+  "keel_ui_field_ptr",
+  "keel_ui_field_len",
+  "keel_ui_sprite_frame",
 ];
 
 const HUD_SCREENS = new Set(["play", "title", "controls", "credits", "pause", "death", "win"]);
+
+// Minimal KPAK index reader: returns the declared `.kui` screen ids (empty for
+// v1 packs or packs without a `.kui`).
+function kpakScreens(packBytes) {
+  const view = new DataView(packBytes.buffer, packBytes.byteOffset, packBytes.byteLength);
+  if (packBytes.length < 32 || String.fromCharCode(...packBytes.subarray(0, 4)) !== "KPAK") {
+    return [];
+  }
+  const version = view.getUint16(4, true);
+  if (version !== 2) {
+    return [];
+  }
+  const entryCount = view.getUint32(12, true);
+  const indexOffset = view.getUint32(16, true);
+  let pos = indexOffset;
+  let uiBytes = null;
+  for (let i = 0; i < entryCount; i += 1) {
+    const pathLen = view.getUint16(pos, true);
+    pos += 2;
+    const path = new TextDecoder().decode(packBytes.subarray(pos, pos + pathLen));
+    pos += pathLen;
+    const offset = view.getUint32(pos, true);
+    const len = view.getUint32(pos + 4, true);
+    pos += 12;
+    if (path === "ui.kui") {
+      uiBytes = packBytes.subarray(offset, offset + len);
+    }
+  }
+  if (!uiBytes) {
+    return [];
+  }
+  const text = new TextDecoder().decode(uiBytes);
+  const ids = [];
+  for (const line of text.split("\n")) {
+    const match = /^\[screen ([a-z][a-z0-9_]{0,23})\]\s*$/.exec(line.trim());
+    if (match) {
+      ids.push(match[1]);
+    }
+  }
+  return ids;
+}
 
 function hex64(value) {
   return BigInt.asUintN(64, BigInt(value)).toString(16).padStart(16, "0");
@@ -162,7 +208,7 @@ function drainAudio(wasm, drainPtr) {
   return events;
 }
 
-async function loadInstance(wasmBytes, packBytes) {
+async function loadInstance(wasmBytes, packBytes, uiSelectionExpectation) {
   const wasm = await compileAndInstantiate(wasmBytes);
   const packPtr = wasm.keel_alloc(packBytes.length);
   expect(packPtr !== 0, "keel_alloc returned 0 for pack buffer");
@@ -175,10 +221,54 @@ async function loadInstance(wasmBytes, packBytes) {
   expect(hudPtr !== 0 && hudLen > 0, "HUD screen string is empty after init");
   const hudScreen = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, hudPtr, hudLen));
   expect(HUD_SCREENS.has(hudScreen), `unexpected HUD screen ${hudScreen}`);
+  expect(wasm.keel_abi_version() === 2, `keel_abi_version returned ${wasm.keel_abi_version()}`);
   for (const name of ["keel_menu_sel", "keel_pause_sel", "keel_death_sel", "keel_win_sel"]) {
     const value = wasm[name]();
     expect(Number.isInteger(value) && value >= 0, `${name} returned invalid selection ${value}`);
   }
+  const stateBeforeReads = hex64(wasm.keel_state_hash());
+  const frameBeforeReads = hex64(wasm.keel_frame_hash());
+  for (let index = 0; index < 16; index += 1) {
+    const len = wasm.keel_ui_field_len(index);
+    const ptr = wasm.keel_ui_field_ptr(index);
+    expect(Number.isInteger(len) && len >= 0 && len <= 64, `bad ui_field_len(${index})=${len}`);
+    if (len === 0) {
+      expect(ptr === 0, `ui_field_ptr(${index}) should be 0 when empty`);
+    } else {
+      expect(ptr !== 0, `ui_field_ptr(${index}) is null with len ${len}`);
+      const bytes = new Uint8Array(wasm.memory.buffer, ptr, len);
+      for (const b of bytes) {
+        expect(b >= 0x20 && b <= 0x7e, `ui_field[${index}] is not printable ASCII`);
+      }
+    }
+    const frame = wasm.keel_ui_sprite_frame(index);
+    expect(Number.isInteger(frame) && frame >= -1 && frame <= 65535, `bad sprite frame ${frame}`);
+  }
+  for (const index of [16, 100]) {
+    expect(wasm.keel_ui_field_len(index) === 0, `ui_field_len(${index}) must be 0`);
+    expect(wasm.keel_ui_field_ptr(index) === 0, `ui_field_ptr(${index}) must be 0`);
+    expect(wasm.keel_ui_sprite_frame(index) === -1, `ui_sprite_frame(${index}) must be -1`);
+  }
+  const readKeyPtr = wasm.keel_alloc(32);
+  expect(readKeyPtr !== 0, "could not allocate selection buffer");
+  // Unknown screen ids always return 0 from the read-only selection accessor.
+  const unknownScreen = new TextEncoder().encode("no_such_screen");
+  new Uint8Array(wasm.memory.buffer, readKeyPtr, unknownScreen.length).set(unknownScreen);
+  expect(wasm.keel_ui_selection(readKeyPtr, unknownScreen.length) === 0,
+    "unknown screen selection must be 0");
+  expect(wasm.keel_ui_selection(0, 0) === 0, "empty screen selection must be 0");
+  for (const id of kpakScreens(packBytes)) {
+    const bytes = new TextEncoder().encode(id);
+    new Uint8Array(wasm.memory.buffer, readKeyPtr, bytes.length).set(bytes);
+    const value = wasm.keel_ui_selection(readKeyPtr, bytes.length);
+    expect(Number.isInteger(value), `ui_selection(${id}) must be an integer`);
+    if (uiSelectionExpectation && uiSelectionExpectation.screen === id) {
+      expect(value === uiSelectionExpectation.value,
+        `ui_selection(${id}) = ${value}, expected ${uiSelectionExpectation.value}`);
+    }
+  }
+  expect(hex64(wasm.keel_state_hash()) === stateBeforeReads, "UI accessors mutated state hash");
+  expect(hex64(wasm.keel_frame_hash()) === frameBeforeReads, "UI accessors mutated frame hash");
   expect(wasm.keel_tick() === 0, "tick must start at 0");
   const fbPtr = wasm.keel_framebuffer();
   const palPtr = wasm.keel_palette();
@@ -214,8 +304,8 @@ function applyEvents(wasm, keyPtr, events) {
   }
 }
 
-async function runPlayback(wasmBytes, packBytes, replay, checkpoints) {
-  const loaded = await loadInstance(wasmBytes, packBytes);
+async function runPlayback(wasmBytes, packBytes, replay, checkpoints, uiSelectionExpectation) {
+  const loaded = await loadInstance(wasmBytes, packBytes, uiSelectionExpectation);
   const want = new Set(checkpoints || []);
   const at = new Map();
   if (want.has(0)) {
@@ -276,12 +366,20 @@ async function main() {
   const replayPath = path.resolve(argv[2]);
   let expectState = null;
   let expectFrame = null;
+  let uiSelectionExpectation = null;
   const expectAt = [];
   for (let i = 3; i < argv.length; i += 1) {
     if (argv[i] === "--expect-state") {
       expectState = argv[++i];
     } else if (argv[i] === "--expect-frame") {
       expectFrame = argv[++i];
+    } else if (argv[i] === "--ui-selection") {
+      const spec = argv[++i] || "";
+      const sep = spec.lastIndexOf(":");
+      if (sep <= 0 || !/^-?[0-9]+$/.test(spec.slice(sep + 1))) {
+        fail(`invalid --ui-selection ${spec}; expected <screen>:<int>`);
+      }
+      uiSelectionExpectation = { screen: spec.slice(0, sep), value: Number(spec.slice(sep + 1)) };
     } else if (argv[i] === "--expect-at") {
       const spec = argv[++i] || "";
       const parts = spec.split(":");
@@ -299,8 +397,8 @@ async function main() {
   console.log(`smoke wasm: ${wasmPath} (${wasmBytes.length} bytes), pack ${packBytes.length} bytes, replay ${replay.ticks} ticks`);
 
   const checkpoints = expectAt.map((e) => e.tick);
-  const first = await runPlayback(wasmBytes, packBytes, replay, checkpoints);
-  const second = await runPlayback(wasmBytes, packBytes, replay, checkpoints);
+  const first = await runPlayback(wasmBytes, packBytes, replay, checkpoints, uiSelectionExpectation);
+  const second = await runPlayback(wasmBytes, packBytes, replay, checkpoints, uiSelectionExpectation);
   expect(first.state === second.state, `non-deterministic state hash ${first.state} vs ${second.state}`);
   expect(first.frame === second.frame, `non-deterministic frame hash ${first.frame} vs ${second.frame}`);
   expect(first.fb.length === 64000 && second.fb.length === 64000, "framebuffer size mismatch");

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/json", ".json")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -28,6 +29,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".wasm": "application/wasm",
         ".js": "text/javascript",
+        ".json": "application/json",
     }
 
     def log_message(self, format: str, *args: object) -> None:

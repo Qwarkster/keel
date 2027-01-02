@@ -1,14 +1,19 @@
-// Thin browser host for the Keel wasm module (ABI version 1): loads the
-// bundle and pack, forwards DOM input tokens, blits the 320x200 indexed
-// framebuffer through the pack palette and drains the audio event queue.
+// Thin browser host for the Keel wasm module (ABI version 2, additive to v1):
+// loads the games.json catalogue and selected pack (?game=, last-game
+// persistence, legacy single-pack fallback), forwards DOM input tokens, blits
+// the 320x200 indexed framebuffer through the pack palette, drains the audio
+// event queue and exposes accessible DOM metadata from the catalogue.
 // Only host translation lives here; all game rules live in Rust.
 
-const canvas = document.getElementById("screen");
-const statusEl = document.getElementById("status") || document.querySelector('[role="status"]');
+const hasDom = typeof document !== "undefined";
+const canvas = hasDom ? document.getElementById("screen") : null;
+const statusEl = hasDom
+  ? (document.getElementById("status") || document.querySelector('[role="status"]'))
+  : null;
 // Optional HUD/menu hooks owned by the presentation shell (null-tolerant).
-const shellEl = document.getElementById("shell");
-const muteEl = document.getElementById("mute");
-const menuEl = document.getElementById("menu");
+const shellEl = hasDom ? document.getElementById("shell") : null;
+const muteEl = hasDom ? document.getElementById("mute") : null;
+const menuEl = hasDom ? document.getElementById("menu") : null;
 
 const VIEW_WIDTH = 320;
 const VIEW_HEIGHT = 200;
@@ -45,6 +50,13 @@ const volumes = { ...DEFAULT_VOLUMES };
 let muted = false;
 let audioSettingsChanged = null;
 const SENSITIVITY_STORAGE_KEY = "keel.mouseSensitivity";
+const GAME_STORAGE_KEY = "keel.lastGame";
+const CATALOGUE_URL = "games.json";
+const LEGACY_PACK_URL = "game.kpak";
+const ABI_V2_EXPORTS = [
+  "keel_abi_version", "keel_ui_selection", "keel_ui_field_ptr",
+  "keel_ui_field_len", "keel_ui_sprite_frame",
+];
 const DEFAULT_MOUSE_SENSITIVITY = 100;
 const MIN_MOUSE_SENSITIVITY = 10;
 const MAX_MOUSE_SENSITIVITY = 200;
@@ -339,28 +351,255 @@ initVolumesFromDom();
 setMuted(false);
 mouseSensitivity = readStoredSensitivity();
 renderSensitivity();
-const sensitivityInput = document.getElementById("mouse-sensitivity");
-if (sensitivityInput) {
-  const onSensitivityInput = () => setMouseSensitivity(sensitivityInput.value);
-  sensitivityInput.addEventListener("input", onSensitivityInput);
-  sensitivityInput.addEventListener("change", onSensitivityInput);
+let sensitivityInput = null;
+if (hasDom) {
+  sensitivityInput = document.getElementById("mouse-sensitivity");
+  if (sensitivityInput) {
+    const onSensitivityInput = () => setMouseSensitivity(sensitivityInput.value);
+    sensitivityInput.addEventListener("input", onSensitivityInput);
+    sensitivityInput.addEventListener("change", onSensitivityInput);
+  }
+  if (muteEl) {
+    muteEl.addEventListener("click", () => toggleMute());
+  }
+  window.addEventListener("keydown", (event) => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    if (event.code === "KeyM") {
+      toggleMute();
+    } else if (event.code === "KeyF") {
+      toggleFullscreen();
+    } else if (event.code === "KeyR" && currentShellState() === "error") {
+      window.location.reload();
+    }
+  });
 }
 
-if (muteEl) {
-  muteEl.addEventListener("click", () => toggleMute());
+// ----- multi-game catalogue selection and accessible DOM metadata -----
+
+function parseGameQuery(search) {
+  const text = typeof search === "string" ? search : "";
+  const query = text.startsWith("?") ? text.slice(1) : text;
+  if (!query) {
+    return null;
+  }
+  for (const part of query.split("&")) {
+    if (!part) {
+      continue;
+    }
+    const eq = part.indexOf("=");
+    const rawKey = eq >= 0 ? part.slice(0, eq) : part;
+    if (decodeURIComponentSafe(rawKey) !== "game") {
+      continue;
+    }
+    const rawValue = eq >= 0 ? part.slice(eq + 1) : "";
+    const value = decodeURIComponentSafe(rawValue).trim();
+    if (value) {
+      return value;
+    }
+  }
+  return null;
 }
-window.addEventListener("keydown", (event) => {
-  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
-    return;
+
+function decodeURIComponentSafe(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch (err) {
+    return text;
   }
-  if (event.code === "KeyM") {
-    toggleMute();
-  } else if (event.code === "KeyF") {
-    toggleFullscreen();
-  } else if (event.code === "KeyR" && currentShellState() === "error") {
-    window.location.reload();
+}
+
+function readStoredGame() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) {
+      return null;
+    }
+    const value = window.localStorage.getItem(GAME_STORAGE_KEY);
+    return typeof value === "string" && value ? value : null;
+  } catch (err) {
+    return null;
   }
-});
+}
+
+function persistSelectedGame(slug) {
+  try {
+    if (typeof window !== "undefined" && window.localStorage && slug) {
+      window.localStorage.setItem(GAME_STORAGE_KEY, String(slug));
+    }
+  } catch (err) {
+    // Storage can be disabled or full; selection still applies for this load.
+  }
+}
+
+function resolveGameSelection(catalogue, search, storedSlug) {
+  const list = Array.isArray(catalogue) ? catalogue : [];
+  const requested = parseGameQuery(search);
+  if (requested) {
+    const hit = list.find((game) => game && game.slug === requested);
+    if (hit) {
+      return hit;
+    }
+  }
+  if (storedSlug) {
+    const hit = list.find((game) => game && game.slug === storedSlug);
+    if (hit) {
+      return hit;
+    }
+  }
+  return list.length ? list[0] : null;
+}
+
+function buildPickerItems(catalogue, currentSlug) {
+  return (Array.isArray(catalogue) ? catalogue : []).map((game) => ({
+    slug: String(game.slug),
+    title: String(game.title),
+    href: `?game=${encodeURIComponent(game.slug)}`,
+    current: game.slug === currentSlug,
+  }));
+}
+
+function buildMetadataModel(game) {
+  const controls = Array.isArray(game && game.controls) ? game.controls : [];
+  const screens = Array.isArray(game && game.screens) ? game.screens : [];
+  return {
+    slug: String((game && game.slug) || ""),
+    title: String((game && game.title) || ""),
+    tagline: String((game && game.tagline) || ""),
+    abi: Number((game && game.abi) || 1),
+    mouseLook: Boolean(game && game.mouse_look),
+    controls: controls.map((control) => ({
+      action: String(control.action),
+      label: String(control.label),
+      tokens: Array.isArray(control.tokens) ? control.tokens.map(String) : [],
+    })),
+    screens: screens.map((screen) => ({
+      id: String(screen.id),
+      world: Boolean(screen.world),
+      texts: Array.isArray(screen.texts) ? screen.texts.map(String) : [],
+      rows: Array.isArray(screen.rows)
+        ? screen.rows.map((row) => ({
+          label: String(row.label),
+          action: row.action === null || row.action === undefined ? null : String(row.action),
+        }))
+        : [],
+      bindings: Boolean(screen.bindings),
+      host: Array.isArray(screen.host) ? screen.host.map(String) : [],
+    })),
+  };
+}
+
+function el(tag, attrs, text) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value === null || value === undefined) {
+        continue;
+      }
+      node.setAttribute(key, String(value));
+    }
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = String(text);
+  }
+  return node;
+}
+
+function applyAccessibleMetadataDom(game, catalogue) {
+  if (!hasDom || !game) {
+    return null;
+  }
+  const model = buildMetadataModel(game);
+  if (shellEl) {
+    shellEl.dataset.game = model.slug;
+    shellEl.dataset.gameTitle = model.title;
+  }
+  if (document.title !== undefined && model.title) {
+    document.title = model.title;
+  }
+  let root = document.getElementById("keel-game-metadata");
+  if (!root) {
+    root = document.createElement("section");
+    root.setAttribute("id", "keel-game-metadata");
+    root.setAttribute("class", "keel-metadata sr-only");
+    root.setAttribute("aria-label", "Game information");
+    if (document.body) {
+      document.body.appendChild(root);
+    }
+  }
+  while (root.firstChild) {
+    root.removeChild(root.firstChild);
+  }
+  root.appendChild(el("h2", null, model.title));
+  if (model.tagline) {
+    root.appendChild(el("p", { "data-keel-tagline": "true" }, model.tagline));
+  }
+  for (const screen of model.screens) {
+    if (screen.id === "play") {
+      continue;
+    }
+    const section = el("section", {
+      "data-keel-screen": screen.id,
+      "data-keel-world": screen.world ? "true" : "false",
+    });
+    section.appendChild(el("h3", null, screen.id));
+    for (const text of screen.texts) {
+      section.appendChild(el("p", { class: "keel-text" }, text));
+    }
+    if (screen.rows.length) {
+      const list = el("ul", { class: "keel-rows" });
+      for (const row of screen.rows) {
+        const item = el("li", {
+          "data-keel-row": "true",
+          "data-keel-action": row.action,
+        }, row.label);
+        list.appendChild(item);
+      }
+      section.appendChild(list);
+    }
+    if (screen.bindings) {
+      const table = el("table", { "data-keel-controls": "true" });
+      const tbody = el("tbody");
+      for (const control of model.controls) {
+        const tr = el("tr", { "data-keel-control": control.action });
+        tr.appendChild(el("th", { scope: "row" }, control.label));
+        tr.appendChild(el("td", null, control.tokens.join(" / ")));
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      section.appendChild(table);
+    }
+    for (const host of screen.host) {
+      section.appendChild(el("p", { "data-keel-host": host }, host));
+    }
+    root.appendChild(section);
+  }
+  let picker = document.getElementById("keel-game-picker");
+  const games = Array.isArray(catalogue) ? catalogue : [];
+  if (!picker && games.length > 1) {
+    picker = el("nav", {
+      id: "keel-game-picker",
+      class: "keel-picker",
+      "aria-label": "Games",
+    });
+    if (document.body) {
+      document.body.appendChild(picker);
+    }
+  }
+  if (picker) {
+    while (picker.firstChild) {
+      picker.removeChild(picker.firstChild);
+    }
+    for (const item of buildPickerItems(games, model.slug)) {
+      picker.appendChild(el("a", {
+        href: item.href,
+        "data-keel-game": item.slug,
+        "aria-current": item.current ? "page" : null,
+      }, item.title));
+    }
+  }
+  return root;
+}
 
 function readError(wasm) {
   const len = wasm.keel_error_len();
@@ -399,10 +638,32 @@ async function loadWasm() {
   return result.instance || result;
 }
 
-async function fetchPack() {
-  const response = await fetch("game.kpak");
+async function fetchCatalogue() {
+  let response;
+  try {
+    response = await fetch(CATALOGUE_URL);
+  } catch (err) {
+    return null;
+  }
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status} fetching game.kpak`);
+    return null;
+  }
+  let parsed;
+  try {
+    parsed = await response.json();
+  } catch (err) {
+    throw new Error(`${CATALOGUE_URL} is not valid JSON`);
+  }
+  if (!Array.isArray(parsed)) {
+    throw new Error(`${CATALOGUE_URL} must be a JSON array`);
+  }
+  return parsed;
+}
+
+async function fetchPack(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} fetching ${url}`);
   }
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -438,9 +699,23 @@ async function main() {
   setStatus("Loading Keel…");
   let instance;
   let packBytes;
+  let catalogue = null;
+  let game = null;
   try {
     instance = await loadWasm();
-    packBytes = await fetchPack();
+    catalogue = await fetchCatalogue();
+    if (catalogue !== null) {
+      if (!catalogue.length) {
+        throw new Error(`${CATALOGUE_URL} lists no games`);
+      }
+      game = resolveGameSelection(catalogue, window.location.search, readStoredGame());
+      if (!game) {
+        throw new Error(`${CATALOGUE_URL} has no matching game`);
+      }
+      persistSelectedGame(game.slug);
+      applyAccessibleMetadataDom(game, catalogue);
+    }
+    packBytes = await fetchPack(game ? game.pack : LEGACY_PACK_URL);
   } catch (err) {
     console.error(err);
     fail(`Keel failed to load: ${err.message || err}`);
@@ -454,7 +729,7 @@ async function main() {
     "keel_hud_screen_len", "keel_menu_sel", "keel_pause_sel",
     "keel_death_sel", "keel_win_sel", "keel_input_key", "keel_input_mouse",
     "keel_input_delta", "keel_audio_drain", "keel_sound_file_ptr",
-    "keel_sound_file_len",
+    "keel_sound_file_len", ...ABI_V2_EXPORTS,
   ];
   for (const name of required) {
     if (!(name in wasm)) {
@@ -462,6 +737,12 @@ async function main() {
       return;
     }
   }
+  const abiVersion = wasm.keel_abi_version();
+  if (game && Number(game.abi) > abiVersion) {
+    fail(`Keel: ${game.slug} requires wasm ABI ${game.abi}, module provides ${abiVersion}`);
+    return;
+  }
+  const mouseLookEnabled = !game || game.mouse_look !== false;
 
   const packPtr = wasm.keel_alloc(packBytes.length);
   if (!packPtr) {
@@ -817,7 +1098,94 @@ async function main() {
     return typeof index === "number" && Number.isFinite(index) ? index : null;
   }
 
+  function declaredScreen(id) {
+    const screens = game && Array.isArray(game.screens) ? game.screens : [];
+    return screens.find((screen) => screen && screen.id === id) || null;
+  }
+
+  function readUiSelection(screenId) {
+    try {
+      const bytes = new TextEncoder().encode(screenId);
+      if (!bytes.length || bytes.length > 24) {
+        return null;
+      }
+      new Uint8Array(wasm.memory.buffer, keyBufPtr, bytes.length).set(bytes);
+      const value = wasm.keel_ui_selection(keyBufPtr, bytes.length);
+      return Number.isInteger(value) ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function syncMetadataSelection(screenId) {
+    if (!hasDom) {
+      return false;
+    }
+    const model = declaredScreen(screenId);
+    if (!model || !Array.isArray(model.rows) || !model.rows.length) {
+      return false;
+    }
+    const index = readUiSelection(screenId);
+    if (index === null) {
+      return false;
+    }
+    const root = document.getElementById("keel-game-metadata");
+    if (!root) {
+      return true;
+    }
+    const sections = typeof root.querySelectorAll === "function"
+      ? Array.from(root.querySelectorAll(`[data-keel-screen="${screenId}"]`))
+      : [];
+    for (const section of sections) {
+      const rows = typeof section.querySelectorAll === "function"
+        ? Array.from(section.querySelectorAll("[data-keel-row]"))
+        : [];
+      if (!rows.length) {
+        continue;
+      }
+      const target = rows[((index % rows.length) + rows.length) % rows.length];
+      for (const row of rows) {
+        const selected = row === target;
+        if (row.classList) {
+          row.classList.toggle("is-selected", selected);
+        }
+        if (selected) {
+          row.setAttribute("aria-current", "true");
+        } else {
+          row.removeAttribute("aria-current");
+        }
+      }
+    }
+    return true;
+  }
+
+  function markMetadataActiveScreen(screenId) {
+    if (!hasDom) {
+      return;
+    }
+    const root = document.getElementById("keel-game-metadata");
+    if (!root || typeof root.querySelectorAll !== "function") {
+      return;
+    }
+    for (const section of root.querySelectorAll("[data-keel-screen]")) {
+      const active = section.getAttribute("data-keel-screen") === screenId;
+      if (active) {
+        section.setAttribute("data-keel-active", "true");
+      } else {
+        section.removeAttribute("data-keel-active");
+      }
+    }
+  }
+
   function syncMenuSelectionFromEngine(state) {
+    const engineScreen = lastEngineScreen || readHudScreen();
+    if (game && Number(game.abi) === 2 && declaredScreen(engineScreen)) {
+      const model = declaredScreen(engineScreen);
+      if (model && Array.isArray(model.rows) && model.rows.length) {
+        syncMetadataSelection(engineScreen);
+        return;
+      }
+    }
     const current = state || currentShellState();
     const index = engineMenuSelection(current);
     if (index === null) {
@@ -868,7 +1236,11 @@ async function main() {
     lastEngineScreen = screen;
     localSubScreen = null;
     localBackState = null;
-    applyShellState(SCREEN_TO_SHELL_STATE[screen] || "playing");
+    const state = SCREEN_TO_SHELL_STATE[screen] ||
+      (screen === "play" ? "playing" : screen);
+    applyShellState(state);
+    markMetadataActiveScreen(screen);
+    syncMetadataSelection(screen);
   }
 
   function openSubScreen(name) {
@@ -1084,7 +1456,7 @@ async function main() {
     if (shellEl && currentShellState() !== "playing") {
       return;
     }
-    if (!pointerLocked && typeof canvas.requestPointerLock === "function") {
+    if (mouseLookEnabled && !pointerLocked && typeof canvas.requestPointerLock === "function") {
       const result = canvas.requestPointerLock();
       if (result && typeof result.catch === "function") {
         result.catch(() => {});
@@ -1119,7 +1491,7 @@ async function main() {
   canvas.addEventListener("mousedown", (event) => {
     unlockAudio();
     const button = mouseButton(event.button);
-    if (button && pointerLocked) {
+    if (button && (pointerLocked || !mouseLookEnabled)) {
       wasm.keel_input_mouse(button, 1);
     }
   });
@@ -1218,8 +1590,27 @@ async function main() {
   requestAnimationFrame(frame);
 }
 
-main().catch((err) => {
-  console.error(err);
-  setStatus(`Keel failed to start: ${err.message || err}`);
-  setShellDatasetState("error");
-});
+// Pure helpers exported for the offline Node catalogue/DOM tests.
+const KeelGlue = {
+  GAME_STORAGE_KEY,
+  CATALOGUE_URL,
+  LEGACY_PACK_URL,
+  parseGameQuery,
+  readStoredGame,
+  persistSelectedGame,
+  resolveGameSelection,
+  buildPickerItems,
+  buildMetadataModel,
+  applyAccessibleMetadataDom,
+};
+if (typeof window !== "undefined") {
+  window.__keelGlue = KeelGlue;
+}
+
+if (typeof window !== "undefined" && hasDom && !window.__keelGlueTest) {
+  main().catch((err) => {
+    console.error(err);
+    setStatus(`Keel failed to start: ${err.message || err}`);
+    setShellDatasetState("error");
+  });
+}
