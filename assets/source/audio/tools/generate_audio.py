@@ -515,6 +515,362 @@ def snd_music_loop() -> list[float]:
     return finish(out, 0.78)
 
 
+
+def snd_shot_arclance() -> list[float]:
+    out = blank(0.35)
+    add_noise(out, 0.0, 0.10, 0.75, 401, attack=0.0005, release=0.06, decay=26.0,
+              highpass=0.55)
+    add_tone(out, 0.0, 0.28, 1900.0, 240.0, 0.55, wave="square", attack=0.001,
+             release=0.10, curve=0.55, decay=9.0)
+    add_tone(out, 0.01, 0.22, 420.0, 110.0, 0.45, wave="saw", attack=0.001,
+             release=0.08, decay=10.0)
+    add_tone(out, 0.10, 0.18, 2600.0, 900.0, 0.18, wave="tri", attack=0.005,
+             release=0.10, decay=16.0)
+    return finish(out, 0.92)
+
+
+def snd_shot_flenser() -> list[float]:
+    out = blank(0.30)
+    for i, t in enumerate((0.0, 0.018, 0.036, 0.054, 0.072)):
+        add_noise(out, t, 0.055, 0.55, 411 + i * 13, attack=0.0005, release=0.03,
+                  decay=30.0, highpass=0.4)
+        add_tone(out, t, 0.06, 900.0 + i * 140.0, 320.0, 0.28, wave="saw",
+                 attack=0.001, release=0.03, decay=20.0)
+    add_tone(out, 0.0, 0.20, 140.0, 55.0, 0.45, wave="sine", attack=0.003,
+             release=0.08, decay=8.0)
+    return finish(out, 0.95)
+
+
+def snd_shot_hailcaster() -> list[float]:
+    out = blank(0.45)
+    add_tone(out, 0.0, 0.36, 120.0, 48.0, 0.85, wave="sine", attack=0.002,
+             release=0.12, decay=6.0)
+    add_noise(out, 0.0, 0.14, 0.55, 421, attack=0.0005, release=0.08, lowpass=0.35)
+    add_tone(out, 0.05, 0.34, 420.0, 1250.0, 0.22, wave="tri", attack=0.03,
+             release=0.12, curve=0.7)
+    return finish(out, 0.98)
+
+
+def snd_explosion() -> list[float]:
+    out = blank(0.70)
+    add_noise(out, 0.0, 0.55, 0.95, 431, attack=0.001, release=0.35, decay=6.0,
+              lowpass=0.32)
+    add_noise(out, 0.0, 0.10, 0.65, 433, attack=0.0005, release=0.06,
+              highpass=0.5)
+    add_tone(out, 0.0, 0.55, 150.0, 34.0, 0.9, wave="sine", attack=0.002,
+             release=0.20, decay=4.5)
+    add_tone(out, 0.0, 0.25, 260.0, 70.0, 0.42, wave="saw", attack=0.002,
+             release=0.10, decay=9.0)
+    return finish(out, 1.08)
+
+
+def snd_emplacement_alert() -> list[float]:
+    out = blank(0.45)
+    add_tone(out, 0.0, 0.20, 420.0, 620.0, 0.42, wave="square", attack=0.008,
+             release=0.04)
+    add_tone(out, 0.20, 0.22, 620.0, 880.0, 0.40, wave="square", attack=0.008,
+             release=0.06)
+    return finish(out, 0.85)
+
+
+def snd_emplacement_attack() -> list[float]:
+    out = blank(0.35)
+    for t, seed in ((0.0, 441), (0.09, 443)):
+        add_noise(out, t, 0.07, 0.7, seed, attack=0.0005, release=0.04,
+                  decay=24.0, highpass=0.35)
+        add_tone(out, t, 0.08, 520.0, 180.0, 0.5, wave="square", attack=0.001,
+                 release=0.04, decay=14.0)
+    return finish(out, 0.92)
+
+
+def snd_emplacement_death() -> list[float]:
+    out = blank(0.90)
+    add_noise(out, 0.0, 0.35, 0.65, 447, attack=0.002, release=0.20, decay=8.0,
+              lowpass=0.4)
+    add_tone(out, 0.0, 0.80, 340.0, 60.0, 0.55, wave="saw", attack=0.004,
+             release=0.30, curve=0.6, decay=4.0)
+    add_tone(out, 0.25, 0.55, 180.0, 45.0, 0.45, wave="sine", attack=0.005,
+             release=0.25, decay=5.0)
+    return finish(out, 0.95)
+
+
+def snd_striker_alert() -> list[float]:
+    out = blank(0.40)
+    add_tone(out, 0.0, 0.12, 880.0, 1320.0, 0.40, wave="saw", attack=0.004,
+             release=0.04)
+    add_tone(out, 0.13, 0.16, 1320.0, 760.0, 0.36, wave="saw", attack=0.004,
+             release=0.05)
+    return finish(out, 0.82)
+
+
+def snd_striker_attack() -> list[float]:
+    out = blank(0.30)
+    for i in range(3):
+        add_noise(out, i * 0.055, 0.04, 0.6, 451 + i * 3, attack=0.0005,
+                  release=0.02, highpass=0.45)
+        add_tone(out, i * 0.055, 0.05, 760.0 - i * 110.0, 300.0, 0.42,
+                 wave="square", attack=0.001, release=0.02, decay=18.0)
+    return finish(out, 0.9)
+
+
+def snd_striker_death() -> list[float]:
+    out = blank(0.70)
+    add_tone(out, 0.0, 0.60, 460.0, 90.0, 0.6, wave="saw", attack=0.003,
+             release=0.25, curve=0.7, decay=5.0)
+    add_noise(out, 0.0, 0.30, 0.5, 457, attack=0.002, release=0.18, decay=9.0,
+              lowpass=0.35)
+    add_click(out, 0.35, 0.5, 900.0, 459)
+    return finish(out, 0.9)
+
+
+def snd_mortar_alert() -> list[float]:
+    out = blank(0.60)
+    add_tone(out, 0.0, 0.52, 110.0, 330.0, 0.5, wave="tri", attack=0.05,
+             release=0.18, curve=0.8)
+    add_tone(out, 0.0, 0.52, 55.0, 165.0, 0.35, wave="sine", attack=0.06,
+             release=0.2)
+    return finish(out, 0.88)
+
+
+def snd_mortar_attack() -> list[float]:
+    out = blank(0.50)
+    add_tone(out, 0.0, 0.28, 170.0, 60.0, 0.7, wave="sine", attack=0.002,
+             release=0.10, decay=7.0)
+    add_noise(out, 0.0, 0.12, 0.5, 461, attack=0.001, release=0.06, lowpass=0.3)
+    add_tone(out, 0.08, 0.38, 760.0, 1500.0, 0.2, wave="tri", attack=0.05,
+             release=0.14)
+    return finish(out, 0.95)
+
+
+def snd_mortar_death() -> list[float]:
+    out = blank(0.80)
+    add_click(out, 0.0, 0.8, 260.0, 463)
+    add_noise(out, 0.02, 0.45, 0.55, 467, attack=0.004, release=0.25, decay=7.0,
+              lowpass=0.25)
+    add_tone(out, 0.05, 0.62, 210.0, 42.0, 0.5, wave="saw", attack=0.01,
+             release=0.28, decay=4.0)
+    return finish(out, 0.9)
+
+
+def snd_switch_on() -> list[float]:
+    out = blank(0.25)
+    add_click(out, 0.0, 0.75, 620.0, 471)
+    add_tone(out, 0.02, 0.18, 330.0, 660.0, 0.32, wave="tri", attack=0.01,
+             release=0.08)
+    return finish(out, 0.85)
+
+
+def snd_plate_press() -> list[float]:
+    out = blank(0.20)
+    add_click(out, 0.0, 0.8, 420.0, 473)
+    add_noise(out, 0.0, 0.10, 0.45, 479, attack=0.001, release=0.06, lowpass=0.2)
+    add_tone(out, 0.0, 0.14, 190.0, 90.0, 0.4, wave="sine", attack=0.002,
+             release=0.06, decay=12.0)
+    return finish(out, 0.88)
+
+
+def snd_gate_move() -> list[float]:
+    out = blank(0.70)
+    add_tone(out, 0.0, 0.62, 92.0, 128.0, 0.42, wave="saw", attack=0.04,
+             release=0.18, vibrato_hz=17.0, vibrato_depth=0.08)
+    add_noise(out, 0.0, 0.62, 0.35, 481, attack=0.05, release=0.2, decay=1.5,
+              lowpass=0.3)
+    add_click(out, 0.60, 0.5, 700.0, 483)
+    return finish(out, 0.85)
+
+
+def snd_alarm() -> list[float]:
+    out = blank(0.80)
+    for i, t in enumerate((0.0, 0.24, 0.48)):
+        add_tone(out, t, 0.22, 620.0 if i % 2 == 0 else 460.0,
+                 660.0 if i % 2 == 0 else 420.0, 0.5, wave="square",
+                 attack=0.01, release=0.05)
+    return finish(out, 0.82)
+
+
+def snd_steam_vent() -> list[float]:
+    out = blank(0.80)
+    add_noise(out, 0.0, 0.72, 0.6, 491, attack=0.06, release=0.32, highpass=0.35,
+              lowpass=0.7)
+    add_tone(out, 0.0, 0.68, 1400.0, 900.0, 0.12, wave="tri", attack=0.08,
+             release=0.25)
+    return finish(out, 0.82)
+
+
+def snd_steam_warn() -> list[float]:
+    out = blank(0.30)
+    add_tone(out, 0.0, 0.24, 1650.0, 2100.0, 0.34, wave="tri", attack=0.01,
+             release=0.10, vibrato_hz=23.0, vibrato_depth=0.05)
+    return finish(out, 0.78)
+
+
+def snd_keg_explode() -> list[float]:
+    out = blank(0.70)
+    add_noise(out, 0.0, 0.45, 0.95, 497, attack=0.001, release=0.28, decay=7.0)
+    add_noise(out, 0.0, 0.12, 0.75, 499, attack=0.0005, release=0.08,
+              highpass=0.45)
+    add_tone(out, 0.0, 0.50, 180.0, 38.0, 0.95, wave="sine", attack=0.002,
+             release=0.22, decay=4.8)
+    add_tone(out, 0.0, 0.22, 420.0, 90.0, 0.4, wave="saw", attack=0.002,
+             release=0.08, decay=11.0)
+    return finish(out, 1.08)
+
+
+def snd_warmup() -> list[float]:
+    out = blank(1.20)
+    add_tone(out, 0.0, 1.12, 110.0, 440.0, 0.45, wave="tri", attack=0.12,
+             release=0.2, curve=1.4)
+    add_tone(out, 0.0, 1.12, 55.0, 220.0, 0.35, wave="sine", attack=0.15,
+             release=0.25, curve=1.4)
+    add_noise(out, 0.2, 0.90, 0.25, 503, attack=0.2, release=0.25, lowpass=0.25)
+    return finish(out, 0.85)
+
+
+def snd_objective() -> list[float]:
+    out = blank(0.36)
+    add_tone(out, 0.0, 0.16, 660.0, 660.0, 0.42, wave="tri", attack=0.005,
+             release=0.06, decay=4.0)
+    add_tone(out, 0.15, 0.20, 880.0, 880.0, 0.42, wave="tri", attack=0.005,
+             release=0.10, decay=3.5)
+    return finish(out, 0.82)
+
+
+def snd_pickup_cell() -> list[float]:
+    out = blank(0.35)
+    add_click(out, 0.0, 0.6, 1400.0, 509)
+    add_tone(out, 0.02, 0.26, 760.0, 1520.0, 0.34, wave="square", attack=0.004,
+             release=0.10, curve=0.8)
+    add_tone(out, 0.10, 0.20, 1140.0, 1900.0, 0.18, wave="sine", attack=0.01,
+             release=0.10)
+    return finish(out, 0.82)
+
+
+def snd_pickup_charge() -> list[float]:
+    out = blank(0.36)
+    add_click(out, 0.0, 0.7, 520.0, 511)
+    add_tone(out, 0.02, 0.28, 190.0, 380.0, 0.42, wave="sine", attack=0.004,
+             release=0.12, decay=5.0)
+    add_tone(out, 0.16, 0.18, 660.0, 660.0, 0.24, wave="tri", attack=0.006,
+             release=0.08, decay=6.0)
+    return finish(out, 0.85)
+
+
+def snd_menu_chapter() -> list[float]:
+    out = blank(0.20)
+    add_noise(out, 0.0, 0.14, 0.35, 517, attack=0.01, release=0.08, highpass=0.3)
+    add_tone(out, 0.02, 0.14, 520.0, 780.0, 0.26, wave="tri", attack=0.008,
+             release=0.05)
+    return finish(out, 0.78)
+
+
+def snd_warden_alert() -> list[float]:
+    out = blank(0.90)
+    add_tone(out, 0.0, 0.82, 92.0, 108.0, 0.7, wave="saw", attack=0.06,
+             release=0.25, vibrato_hz=5.0, vibrato_depth=0.03)
+    add_tone(out, 0.0, 0.82, 138.0, 162.0, 0.4, wave="square", attack=0.08,
+             release=0.28)
+    add_noise(out, 0.0, 0.70, 0.25, 523, attack=0.1, release=0.3, lowpass=0.15)
+    return finish(out, 0.98)
+
+
+def snd_warden_attack() -> list[float]:
+    out = blank(0.50)
+    add_noise(out, 0.0, 0.24, 0.85, 527, attack=0.0008, release=0.14, decay=12.0,
+              lowpass=0.45)
+    add_tone(out, 0.0, 0.40, 220.0, 46.0, 0.9, wave="saw", attack=0.002,
+             release=0.16, curve=0.6, decay=5.0)
+    return finish(out, 1.02)
+
+
+def snd_warden_phase() -> list[float]:
+    out = blank(1.00)
+    for i, f in enumerate((146.83, 220.0, 293.66, 440.0)):
+        add_tone(out, 0.0, 0.95, f, f, 0.34 if i == 0 else 0.2, wave="saw",
+                 attack=0.01, release=0.40, decay=2.4 + i * 0.8)
+    add_noise(out, 0.0, 0.5, 0.4, 529, attack=0.01, release=0.3, lowpass=0.2)
+    return finish(out, 0.92)
+
+
+def snd_warden_death() -> list[float]:
+    out = blank(1.40)
+    add_noise(out, 0.0, 0.95, 0.8, 541, attack=0.005, release=0.5, decay=3.8,
+              lowpass=0.28)
+    add_tone(out, 0.0, 1.30, 150.0, 28.0, 0.85, wave="saw", attack=0.01,
+             release=0.55, curve=0.6, decay=2.6)
+    add_tone(out, 0.45, 0.85, 440.0, 110.0, 0.3, wave="tri", attack=0.02,
+             release=0.4, decay=3.0)
+    return finish(out, 1.02)
+
+
+def snd_secret_reveal() -> list[float]:
+    out = blank(0.60)
+    for i, f in enumerate((440.0, 554.37, 659.25, 880.0)):
+        add_pluck(out, i * 0.09, f, 0.30, dur=0.28)
+    return finish(out, 0.85)
+
+
+def snd_music_undercroft() -> list[float]:
+    """4 s seamless loop, 120 bpm, E minor: subterranean canal pulse."""
+    dur = 4.0
+    out = blank(dur)
+    for f, amp in ((82.42, 0.20), (110.0, 0.12), (164.83, 0.06)):
+        add_tone(out, 0.0, dur, f, f, amp, wave="sine", attack=0.0, release=0.0)
+    mod_n = int(round(dur * RATE))
+    for i in range(mod_n):
+        lfo = 0.5 + 0.5 * math.sin(TWO_PI * 0.25 * i / RATE)
+        out[i] *= 0.76 + 0.24 * lfo
+    chords = ((164.83, 196.0, 246.92), (123.5, 164.83, 196.0))
+    for bar, chord in enumerate(chords):
+        for f in chord:
+            add_tone(out, bar * 2.0, 2.0, f, f, 0.08, wave="tri", attack=0.3,
+                     release=0.4)
+    bass = (82.42, 82.42, 82.42, 110.0, 123.5, 123.5, 110.0, 82.42)
+    for beat, root in enumerate(bass):
+        add_tone(out, beat * 0.5, 0.42, root, root, 0.30, wave="sine",
+                 attack=0.01, release=0.1, decay=2.6)
+    drops = (329.66, 392.0, 493.88, 392.0, 349.25, 293.66, 246.92, 293.66)
+    for i, f in enumerate(drops):
+        add_tone(out, i * 0.5, 0.20, f, f, 0.13, wave="tri", attack=0.005,
+                 release=0.08, decay=6.0)
+    for beat in range(8):
+        add_noise(out, beat * 0.5, 0.04, 0.05, 3001 + beat, attack=0.001,
+                  release=0.02, highpass=0.55)
+    return finish(out, 0.75)
+
+
+def snd_music_spire() -> list[float]:
+    """4 s seamless loop, 128 bpm, A minor: urgent Spire/boss drive."""
+    dur = 4.0
+    out = blank(dur)
+    for f, amp in ((55.0, 0.20), (110.0, 0.10), (220.0, 0.05)):
+        add_tone(out, 0.0, dur, f, f, amp, wave="saw", attack=0.0, release=0.0)
+    chords = ((220.0, 261.63, 329.63), (196.0, 246.94, 293.66),
+              (174.61, 220.0, 261.63), (164.81, 207.65, 246.94))
+    for bar, chord in enumerate(chords):
+        for f in chord:
+            add_tone(out, bar * 1.0, 1.0, f, f, 0.075, wave="tri", attack=0.12,
+                     release=0.2)
+            add_tone(out, bar * 1.0, 1.0, f * 2.0, f * 2.0, 0.025, wave="sine",
+                     attack=0.15, release=0.25)
+    roots = (55.0, 55.0, 82.41, 55.0, 49.0, 49.0, 82.41, 61.74)
+    for beat, root in enumerate(roots):
+        add_tone(out, beat * 0.5, 0.34, root, root, 0.34, wave="saw",
+                 attack=0.01, release=0.08, decay=3.5)
+        add_tone(out, beat * 0.5, 0.14, root * 4.0, root * 4.0, 0.07,
+                 wave="square", attack=0.004, release=0.04, decay=9.0)
+    arp = (440.0, 523.25, 659.25, 523.25, 493.88, 440.0, 392.0, 440.0,
+           349.25, 440.0, 523.25, 659.25, 587.33, 523.25, 493.88, 440.0)
+    for i, f in enumerate(arp):
+        add_tone(out, i * 0.25, 0.18, f, f, 0.11, wave="tri", attack=0.004,
+                 release=0.06, decay=7.0)
+    for beat in range(8):
+        add_noise(out, beat * 0.5, 0.05, 0.07, 3101 + beat, attack=0.001,
+                  release=0.03, highpass=0.6)
+        add_noise(out, beat * 0.5 + 0.25, 0.03, 0.04, 3201 + beat,
+                  attack=0.001, release=0.02, highpass=0.5)
+    return finish(out, 0.76)
+
+
 # ---------------------------------------------------------------------------
 # Sound bank specification
 # ---------------------------------------------------------------------------
@@ -569,6 +925,70 @@ SOUNDS = [
      "Level exit ascent and chord"),
     ("music_loop", "music", "music", 45, snd_music_loop,
      "Seamless 8 s looping D-minor ambient bed (120 bpm)"),
+    ("shot_arclance", "sfx", "sfx", 90, snd_shot_arclance,
+     "Arc Lance precision coil shot"),
+    ("shot_flenser", "sfx", "sfx", 90, snd_shot_flenser,
+     "Flenser five-prong close cone burst"),
+    ("shot_hailcaster", "sfx", "sfx", 90, snd_shot_hailcaster,
+     "Hailcaster charge mortar thump"),
+    ("explosion", "sfx", "sfx", 95, snd_explosion,
+     "Hailcaster charge detonation"),
+    ("emplacement_alert", "sfx", "sfx", 88, snd_emplacement_alert,
+     "Emplacement turret target lock chirp"),
+    ("emplacement_attack", "sfx", "sfx", 90, snd_emplacement_attack,
+     "Emplacement turret twin burst"),
+    ("emplacement_death", "sfx", "sfx", 90, snd_emplacement_death,
+     "Emplacement turret collapse"),
+    ("striker_alert", "sfx", "sfx", 88, snd_striker_alert,
+     "Striker flanker alert bark"),
+    ("striker_attack", "sfx", "sfx", 90, snd_striker_attack,
+     "Striker carbine triple tick"),
+    ("striker_death", "sfx", "sfx", 88, snd_striker_death,
+     "Striker collapse and clatter"),
+    ("mortar_alert", "sfx", "sfx", 88, snd_mortar_alert,
+     "Mortar launcher rising alert"),
+    ("mortar_attack", "sfx", "sfx", 90, snd_mortar_attack,
+     "Mortar launch and shell whistle"),
+    ("mortar_death", "sfx", "sfx", 88, snd_mortar_death,
+     "Mortar tripod collapse"),
+    ("switch_on", "sfx", "sfx", 78, snd_switch_on,
+     "Lever switch clunk and rise"),
+    ("plate_press", "sfx", "sfx", 78, snd_plate_press,
+     "Pressure plate depress thud"),
+    ("gate_move", "sfx", "sfx", 78, snd_gate_move,
+     "Switch-gated portcullis servo"),
+    ("alarm", "sfx", "sfx", 86, snd_alarm,
+     "Alarm pylon two-tone siren"),
+    ("steam_vent", "sfx", "sfx", 80, snd_steam_vent,
+     "Steam vent burst hiss"),
+    ("steam_warn", "sfx", "sfx", 76, snd_steam_warn,
+     "Steam vent telegraph whistle"),
+    ("keg_explode", "sfx", "sfx", 95, snd_keg_explode,
+     "Powder keg blast"),
+    ("warmup", "sfx", "sfx", 82, snd_warmup,
+     "Beacon core warm-up hum"),
+    ("objective", "sfx", "sfx", 78, snd_objective,
+     "Objective update two-note cue"),
+    ("pickup_cell", "sfx", "sfx", 82, snd_pickup_cell,
+     "Arc cell pickup crackle chime"),
+    ("pickup_charge", "sfx", "sfx", 82, snd_pickup_charge,
+     "Charge shell pickup clunk chime"),
+    ("menu_chapter", "sfx", "sfx", 68, snd_menu_chapter,
+     "Chapter select row move swish"),
+    ("warden_alert", "sfx", "sfx", 92, snd_warden_alert,
+     "Warden boss horn alert"),
+    ("warden_attack", "sfx", "sfx", 94, snd_warden_attack,
+     "Warden heavy cannon blast"),
+    ("warden_phase", "sfx", "sfx", 92, snd_warden_phase,
+     "Warden phase transition swell"),
+    ("warden_death", "sfx", "sfx", 94, snd_warden_death,
+     "Warden boss collapse"),
+    ("secret_reveal", "sfx", "sfx", 82, snd_secret_reveal,
+     "Secret cache reveal arpeggio"),
+    ("music_undercroft", "music", "music", 45, snd_music_undercroft,
+     "Seamless 4 s looping E-minor Undercroft theme (120 bpm)"),
+    ("music_spire", "music", "music", 48, snd_music_spire,
+     "Seamless 4 s looping A-minor Spire and boss theme (128 bpm)"),
 ]
 
 

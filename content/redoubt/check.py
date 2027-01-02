@@ -52,7 +52,7 @@ KEYWORDS = {
 NAMESPACES = {"entity", "player", "level", "audio", "hud", "rng"}
 BUILTINS = {
     "to_float", "to_int", "iabs", "fabs", "imin", "imax", "fmin", "fmax",
-    "sqrt", "floor", "ceil",
+    "sqrt", "floor", "ceil", "to_string",
 }
 HOOK_SIGS = {
     "on_start": ([], "void"),
@@ -84,6 +84,13 @@ HOST_SIGNATURES = {
         "hp": (["int"], "int"),
         "set_hp": (["int", "int"], "void"),
         "damage": (["int", "int"], "bool"),
+        "get_int": (["int", "int"], "int"),
+        "set_int": (["int", "int", "int"], "void"),
+        "get_float": (["int", "int"], "float"),
+        "set_float": (["int", "int", "float"], "void"),
+        "spawn": (["string", "float", "float", "int", "float", "bool"], "int"),
+        "despawn": (["int"], "bool"),
+        "is_transient": (["int"], "bool"),
     },
     "player": {
         "pos_x": ([], "float"),
@@ -145,6 +152,8 @@ HOST_SIGNATURES = {
         "message": (["string", "int"], "bool"),
         "prompt": (["string"], "bool"),
         "flash": (["int"], "bool"),
+        "field": (["int", "string"], "bool"),
+        "sprite": (["int", "int"], "bool"),
     },
     "rng": {
         "below": (["int"], "int"),
@@ -165,6 +174,7 @@ BUILTIN_SIGNATURES = {
     "sqrt": (["float"], "float"),
     "floor": (["float"], "float"),
     "ceil": (["float"], "float"),
+    "to_string": (["int"], "string"),
 }
 
 ALLOWED_WAV_RATES = {8000, 11025, 22050, 44100, 48000}
@@ -748,9 +758,10 @@ class ScriptParser:
 
 
 class ScriptSemantics:
-    def __init__(self, path: str, diags: list[Diag]) -> None:
+    def __init__(self, path: str, diags: list[Diag], v2: bool = False) -> None:
         self.path = path
         self.diags = diags
+        self.v2 = v2
         self.globals: dict[str, tuple[str, int, int]] = {}
         self.functions: dict[str, dict] = {}
         self.calls: list[tuple] = []
@@ -777,10 +788,13 @@ class ScriptSemantics:
         elif tag == "str":
             self.string_pool_bytes += len(node[3].encode("utf-8"))
 
-    def check_program(self, decls) -> None:
+    def check_program(self, decls, file_paths=None) -> None:
+        if file_paths is None:
+            file_paths = [self.path] * len(decls)
         globals_list = []
         fn_list = []
-        for decl in decls:
+        for i, decl in enumerate(decls):
+            self.path = file_paths[i]
             if decl[0] == "global":
                 _, line, col, name, typ, expr, nline, ncol = decl
                 if name in NAMESPACES or name in BUILTINS:
@@ -788,7 +802,7 @@ class ScriptSemantics:
                 if name in self.globals or name in self.functions:
                     self.err(nline, ncol, "E_SCRIPT_DUP", f"duplicate top-level name '{name}'")
                 self.globals[name] = (typ, nline, ncol)
-                globals_list.append(decl)
+                globals_list.append((decl, file_paths[i]))
             else:
                 _, line, col, name, params, ret_type, body = decl
                 if name in NAMESPACES or name in BUILTINS:
@@ -804,20 +818,18 @@ class ScriptSemantics:
                     seen_params.add(pname)
                 if len(params) > 8:
                     self.err(line, col, "E_SCRIPT_LIMIT", "more than 8 parameters")
-                self.functions[name] = {
-                    "params": params,
-                    "ret": ret_type,
-                    "line": line,
-                    "col": col,
-                    "body": body,
-                }
-                fn_list.append(decl)
-        if len(globals_list) > 128:
-            self.err(globals_list[128][1], globals_list[128][2], "E_SCRIPT_LIMIT", "more than 128 globals")
-        if len(fn_list) > 64:
-            self.err(fn_list[64][1], fn_list[64][2], "E_SCRIPT_LIMIT", "more than 64 functions")
-
-        for decl in globals_list:
+                self.functions[name] = {"params": params, "ret": ret_type, "line": line, "col": col, "body": body}
+                fn_list.append((decl, file_paths[i]))
+        max_globals = 512 if self.v2 else 128
+        max_functions = 256 if self.v2 else 64
+        if len(globals_list) > max_globals:
+            self.path = globals_list[max_globals][1]
+            self.err(globals_list[max_globals][0][1], globals_list[max_globals][0][2], "E_SCRIPT_LIMIT", f"more than {max_globals} globals")
+        if len(fn_list) > max_functions:
+            self.path = fn_list[max_functions][1]
+            self.err(fn_list[max_functions][0][1], fn_list[max_functions][0][2], "E_SCRIPT_LIMIT", f"more than {max_functions} functions")
+        for decl, path in globals_list:
+            self.path = path
             _, line, col, name, typ, expr, nline, ncol = decl
             self.check_expr_depth(expr, 1)
             got = self.check_const(expr)
@@ -825,22 +837,22 @@ class ScriptSemantics:
                 continue
             if got != typ:
                 self.err(line, col, "E_SCRIPT_TYPE", f"global '{name}' expects {typ}, found {got}")
-
         for name, sig in HOOK_SIGS.items():
             if name in self.functions:
                 fn = self.functions[name]
+                self.path = "scripts"
                 params = [p[1] for p in fn["params"]]
                 if params != sig[0] or fn["ret"] != sig[1]:
                     self.err(fn["line"], fn["col"], "E_SCRIPT_HOOK", f"hook '{name}' has wrong signature")
-
-        for decl in fn_list:
+        for decl, path in fn_list:
+            self.path = path
             _, line, col, name, params, ret_type, body = decl
             self.check_function(name, params, ret_type, body, line, col)
-
+        max_pool = 256 * 1024 if self.v2 else 64 * 1024
         if self.max_expr_depth > 64:
             self.err(1, 1, "E_SCRIPT_LIMIT", "expression nesting/stack depth exceeds 64")
-        if self.string_pool_bytes > 64 * 1024:
-            self.err(1, 1, "E_SCRIPT_LIMIT", "string literal pool exceeds 64 KiB")
+        if self.string_pool_bytes > max_pool:
+            self.err(1, 1, "E_SCRIPT_LIMIT", f"string literal pool exceeds {max_pool // 1024} KiB")
 
     def check_const(self, node):
         tag = node[0]
@@ -1109,7 +1121,7 @@ class ScriptSemantics:
                 for i, (got, want) in enumerate(zip(arg_types, expect_params)):
                     if got is not None and got != want:
                         self.err(line, col, "E_SCRIPT_TYPE", f"argument {i + 1} of '{ns}.{fn_name}' expects {want}, found {got}")
-            self.calls.append((ns, fn_name, node, args))
+            self.calls.append((self.path, ns, fn_name, node, args))
             if ret == "void":
                 if expect_value:
                     self.err(line, col, "E_SCRIPT_TYPE", f"void function '{ns}.{fn_name}' used as a value")
@@ -1163,6 +1175,9 @@ class PackChecker:
         self.sounds: dict[str, dict] = {}
         self.script: ScriptSemantics | None = None
         self.script_decls = None
+        self.ui_screens: set[str] = set()
+        self.fonts: dict[str, str] = {}
+        self.scripts_list: list[str] = []
         self.stats = {
             "levels": 0,
             "records": {},
@@ -1226,18 +1241,36 @@ class PackChecker:
 
     # -- manifest -----------------------------------------------------------
 
+    def allowed_binding_tokens(self) -> set[str]:
+        allowed = {"Enter", "Escape", "Tab", "Backspace", "Space", "MouseLeft", "MouseRight", "MouseMiddle"}
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            allowed.add("Key" + letter)
+        for digit in "0123456789":
+            allowed.add("Digit" + digit)
+        for arrow in ("Up", "Down", "Left", "Right"):
+            allowed.add("Arrow" + arrow)
+        for mod in ("ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight"):
+            allowed.add(mod)
+        return allowed
+
     def check_manifest(self) -> None:
         rel = "game.kiln"
         lines = self.read_text(rel, TEXT_LIMITS[rel], "E_MANIFEST_HEADER")
         if lines is None:
             return
-        if not lines or lines[0] != "kiln-manifest 1":
-            self.diag(rel, 1, 1, "E_MANIFEST_HEADER", "first line must be exactly 'kiln-manifest 1'")
+        version = 2 if lines and lines[0] == "kiln-manifest 2" else 1
+        self.manifest_version = version
+        expected_header = f"kiln-manifest {version}"
+        if not lines or lines[0] not in ("kiln-manifest 1", "kiln-manifest 2"):
+            self.diag(rel, 1, 1, "E_MANIFEST_HEADER", "first line must be exactly 'kiln-manifest 1' or 'kiln-manifest 2'")
             if not lines:
                 return
-        if any(line.strip() == "kiln-manifest 1" for line in lines[1:]):
+        if any(line.strip() == expected_header for line in lines[1:]):
             self.diag(rel, 1, 1, "E_MANIFEST_HEADER", "duplicate manifest header")
-        section_order = ["manifest", "bindings", "levels", "textures", "sprites"]
+        if version == 2:
+            section_order = ["manifest", "meta", "bindings", "ui", "fonts", "scripts", "levels", "textures", "sprites"]
+        else:
+            section_order = ["manifest", "bindings", "levels", "textures", "sprites"]
         sections: dict[str, list[tuple[int, str, str]]] = {}
         current: str | None = None
         last_section_idx = -1
@@ -1281,7 +1314,14 @@ class PackChecker:
                 self.diag(rel, 1, 1, "E_MANIFEST_SECTION", f"missing section [{name}]")
 
         self.check_manifest_section(rel, sections.get("manifest", []))
-        self.check_bindings(rel, sections.get("bindings", []))
+        if version == 2:
+            self.check_meta_v2(rel, sections.get("meta", []))
+            self.check_bindings_v2(rel, sections.get("bindings", []))
+            self.check_ui_v2(rel, sections.get("ui", []))
+            self.check_fonts_v2(rel, sections.get("fonts", []))
+            self.check_scripts_v2(rel, sections.get("scripts", []))
+        else:
+            self.check_bindings(rel, sections.get("bindings", []))
         self.check_table_section(rel, "levels", sections.get("levels", []), ".lvl", required_nonempty=True)
         self.check_table_section(rel, "textures", sections.get("textures", []), ".ktex", required_nonempty=True)
         self.check_table_section(rel, "sprites", sections.get("sprites", []), ".ktex", required_nonempty=False)
@@ -1290,8 +1330,15 @@ class PackChecker:
                 self.diag(rel, 1, 1, "E_MANIFEST_VALUE", f"start_level '{self.manifest['start_level']}' is not a key in [levels]")
 
     def check_manifest_section(self, rel: str, entries) -> None:
-        ordered = ["title", "start_level", "entry_script", "palette", "font", "sound_bank", "seed", "tick_rate", "script_fuel"]
-        required = {"title", "start_level", "entry_script", "palette", "font", "sound_bank"}
+        v2 = getattr(self, "manifest_version", 1) == 2
+        if v2:
+            ordered = ["title", "start_level", "palette", "sound_bank", "seed", "tick_rate", "script_fuel"]
+            required_keys = ["title", "start_level", "palette", "sound_bank"]
+            path_keys = (("palette", ".kpal"), ("sound_bank", ".ksnd"))
+        else:
+            ordered = ["title", "start_level", "entry_script", "palette", "font", "sound_bank", "seed", "tick_rate", "script_fuel"]
+            required_keys = ["title", "start_level", "entry_script", "palette", "font", "sound_bank"]
+            path_keys = (("entry_script", ".ks"), ("palette", ".kpal"), ("font", ".kfont"), ("sound_bank", ".ksnd"))
         seen: dict[str, tuple[int, str]] = {}
         last_order = -1
         for lineno, key, value in entries:
@@ -1306,7 +1353,7 @@ class PackChecker:
                 self.diag(rel, lineno, 1, "E_MANIFEST_SYNTAX", f"key '{key}' is out of manifest order")
             last_order = order_idx
             seen[key] = (lineno, value)
-        for key in ordered[:6]:
+        for key in required_keys:
             if key not in seen:
                 self.diag(rel, 1, 1, "E_MANIFEST_MISSING", f"missing required [manifest] key '{key}'")
         if "title" in seen:
@@ -1322,7 +1369,7 @@ class PackChecker:
                 self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", "start_level must be an ident")
             else:
                 self.manifest["start_level"] = value
-        for key, ext in (("entry_script", ".ks"), ("palette", ".kpal"), ("font", ".kfont"), ("sound_bank", ".ksnd")):
+        for key, ext in path_keys:
             if key not in seen:
                 continue
             lineno, value = seen[key]
@@ -1333,10 +1380,8 @@ class PackChecker:
             if not parsed.endswith(ext):
                 self.diag(rel, lineno, 1, "E_MANIFEST_PATH", f"{key} must end in {ext}")
                 continue
-            if self.resolve_file(parsed, rel, lineno, 1, "E_MANIFEST_PATH") is not None:
-                self.manifest[key] = parsed
-            else:
-                self.manifest[key] = parsed
+            self.resolve_file(parsed, rel, lineno, 1, "E_MANIFEST_PATH")
+            self.manifest[key] = parsed
         if "seed" in seen:
             lineno, value = seen["seed"]
             try:
@@ -1355,7 +1400,7 @@ class PackChecker:
         if "tick_rate" in seen:
             lineno, value = seen["tick_rate"]
             if value != "60":
-                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", "tick_rate must be 60 in version 1")
+                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", "tick_rate must be 60")
             else:
                 self.manifest["tick_rate"] = 60
         if "script_fuel" in seen:
@@ -1365,17 +1410,174 @@ class PackChecker:
             else:
                 self.manifest["script_fuel"] = int(value)
 
+    def check_meta_v2(self, rel: str, entries) -> None:
+        ordered = ["slug", "tagline", "mouse_look"]
+        seen: dict[str, tuple[int, str]] = {}
+        last = -1
+        for lineno, key, value in entries:
+            if key not in ordered:
+                self.diag(rel, lineno, 1, "E_MANIFEST_KEY", f"unknown [meta] key '{key}'")
+                continue
+            if key in seen:
+                self.diag(rel, lineno, 1, "E_MANIFEST_DUP", f"duplicate [meta] key '{key}'")
+                continue
+            idx = ordered.index(key)
+            if idx < last:
+                self.diag(rel, lineno, 1, "E_MANIFEST_SYNTAX", f"key '{key}' is out of [meta] order")
+            last = idx
+            seen[key] = (lineno, value)
+        for key in ordered:
+            if key not in seen:
+                self.diag(rel, 1, 1, "E_MANIFEST_MISSING", f"missing required [meta] key '{key}'")
+        if "slug" in seen:
+            lineno, value = seen["slug"]
+            if not is_ident(value) or len(value) > 32:
+                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", "slug must be an ident of 1..=32 bytes")
+            else:
+                self.manifest["slug"] = value
+        if "tagline" in seen:
+            lineno, value = seen["tagline"]
+            parsed, err = parse_string_token(value, 64)
+            if err:
+                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", f"tagline: {err}")
+            else:
+                self.manifest["tagline"] = parsed
+        if "mouse_look" in seen:
+            lineno, value = seen["mouse_look"]
+            if value not in ("yes", "no"):
+                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", "mouse_look must be yes or no")
+            else:
+                self.manifest["mouse_look"] = value == "yes"
+
+    def check_bindings_v2(self, rel: str, entries) -> None:
+        allowed = self.allowed_binding_tokens()
+        seen_keys: set[str] = set()
+        self.manifest["bindings"] = {}
+        for lineno, key, value in entries:
+            if not is_ident(key):
+                self.diag(rel, lineno, 1, "E_MANIFEST_KEY", f"binding key '{key}' is not an ident")
+                continue
+            if key in seen_keys:
+                self.diag(rel, lineno, 1, "E_MANIFEST_DUP", f"duplicate binding '{key}'")
+                continue
+            seen_keys.add(key)
+            tokens = value.split()
+            if not (1 <= len(tokens) <= 8):
+                self.diag(rel, lineno, 1, "E_MANIFEST_VALUE", f"binding '{key}' must have 1..=8 tokens")
+                continue
+            if len(set(tokens)) != len(tokens):
+                self.diag(rel, lineno, 1, "E_MANIFEST_BINDING_DUP", f"duplicate token in binding '{key}'")
+            bad = False
+            for tok in tokens:
+                if tok not in allowed:
+                    self.diag(rel, lineno, 1, "E_MANIFEST_BINDING_TOKEN", f"unknown input token '{tok}'")
+                    bad = True
+            if not bad:
+                self.manifest["bindings"][key] = tokens
+        if len(seen_keys) > 64:
+            self.diag(rel, 1, 1, "E_MANIFEST_VALUE", "more than 64 binding actions")
+        for action in ("use", "pause"):
+            if action not in seen_keys:
+                self.diag(rel, 1, 1, "E_MANIFEST_MISSING", f"missing required binding '{action}'")
+
+    def check_ui_v2(self, rel: str, entries) -> None:
+        if len(entries) != 1 or entries[0][1] != "file":
+            self.diag(rel, entries[0][0] if entries else 1, 1, "E_MANIFEST_KEY", "[ui] must contain exactly the key 'file'")
+            if not entries:
+                return
+        lineno, _key, value = entries[0]
+        parsed, err = parse_string_token(value, 96)
+        if err:
+            self.diag(rel, lineno, 1, "E_MANIFEST_PATH", f"ui file: {err}")
+            return
+        if not parsed.endswith(".kui"):
+            self.diag(rel, lineno, 1, "E_MANIFEST_PATH", "ui file must end in .kui")
+            return
+        if self.resolve_file(parsed, rel, lineno, 1, "E_MANIFEST_PATH") is None:
+            return
+        lines = self.read_text(parsed, 128 * 1024, "E_UI_HEADER")
+        if lines is None:
+            return
+        if not lines or lines[0] != "kiln-ui 1":
+            self.diag(parsed, 1, 1, "E_UI_HEADER", "first line must be exactly 'kiln-ui 1'")
+            return
+        screens: list[str] = []
+        for idx in range(1, len(lines)):
+            stripped = split_comment(lines[idx]).strip()
+            if not stripped or not stripped.startswith("["):
+                continue
+            inner = stripped[1:-1] if stripped.endswith("]") else ""
+            if inner.startswith("screen "):
+                sid = inner[len("screen "):]
+                if not re.match(r"^[a-z][a-z0-9_]{0,23}$", sid):
+                    self.diag(parsed, idx + 1, 1, "E_UI_SCREEN", f"invalid screen id '{sid}'")
+                    continue
+                if sid in screens:
+                    self.diag(parsed, idx + 1, 1, "E_UI_DUP", f"duplicate screen id '{sid}'")
+                else:
+                    screens.append(sid)
+        if "play" not in screens:
+            self.diag(parsed, 1, 1, "E_UI_SECTION", "missing required [screen play] section")
+        self.ui_screens = set(screens)
+        self.manifest["ui"] = parsed
+
+    def check_fonts_v2(self, rel: str, entries) -> None:
+        table: dict[str, str] = {}
+        for lineno, key, value in entries:
+            if not is_ident(key):
+                self.diag(rel, lineno, 1, "E_MANIFEST_KEY", f"[fonts] id '{key}' is not an ident")
+                continue
+            if key in table:
+                self.diag(rel, lineno, 1, "E_MANIFEST_DUP", f"duplicate [fonts] id '{key}'")
+                continue
+            parsed, err = parse_string_token(value, 96)
+            if err or not parsed.endswith(".kfont"):
+                self.diag(rel, lineno, 1, "E_MANIFEST_PATH", f"[fonts] '{key}' must be a .kfont path")
+                continue
+            if self.resolve_file(parsed, rel, lineno, 1, "E_MANIFEST_PATH") is None:
+                continue
+            self.check_font(parsed)
+            try:
+                ftext = (self.root / parsed).read_text(encoding="utf-8").splitlines()
+                fname = None
+                for fl in ftext:
+                    if fl.strip().startswith("name") and "=" in fl:
+                        fname = fl.split("=", 1)[1].strip()
+                        break
+                if fname != key:
+                    self.diag(rel, lineno, 1, "E_MANIFEST_NAME", f"font '{key}' file name is '{fname}'")
+            except OSError:
+                pass
+            table[key] = parsed
+        if not (1 <= len(table) <= 32):
+            self.diag(rel, 1, 1, "E_MANIFEST_VALUE", "[fonts] must contain 1..=32 entries")
+        self.fonts = table
+        self.manifest["fonts"] = table
+
+    def check_scripts_v2(self, rel: str, entries) -> None:
+        table: dict[str, str] = {}
+        for lineno, key, value in entries:
+            if not is_ident(key):
+                self.diag(rel, lineno, 1, "E_MANIFEST_KEY", f"[scripts] unit '{key}' is not an ident")
+                continue
+            if key in table:
+                self.diag(rel, lineno, 1, "E_MANIFEST_DUP", f"duplicate [scripts] unit '{key}'")
+                continue
+            parsed, err = parse_string_token(value, 96)
+            if err or not parsed.endswith(".ks"):
+                self.diag(rel, lineno, 1, "E_MANIFEST_PATH", f"[scripts] '{key}' must be a .ks path")
+                continue
+            if self.resolve_file(parsed, rel, lineno, 1, "E_MANIFEST_PATH") is None:
+                continue
+            table[key] = parsed
+        if not (1 <= len(table) <= 32):
+            self.diag(rel, 1, 1, "E_MANIFEST_VALUE", "[scripts] must contain 1..=32 entries")
+        self.scripts_list = list(table.values())
+        self.manifest["scripts"] = table
+
     def check_bindings(self, rel: str, entries) -> None:
         required = ["move_forward", "move_back", "strafe_left", "strafe_right", "fire", "use", "pause", "weapon_next"]
-        allowed_tokens = {"Enter", "Escape", "Tab", "Backspace", "Space", "MouseLeft", "MouseRight", "MouseMiddle"}
-        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-            allowed_tokens.add("Key" + letter)
-        for digit in "0123456789":
-            allowed_tokens.add("Digit" + digit)
-        for arrow in ("Up", "Down", "Left", "Right"):
-            allowed_tokens.add("Arrow" + arrow)
-        for mod in ("ShiftLeft", "ShiftRight", "ControlLeft", "ControlRight"):
-            allowed_tokens.add(mod)
+        allowed_tokens = self.allowed_binding_tokens()
         seen_keys: set[str] = set()
         tokens_used: dict[str, str] = {}
         self.manifest["bindings"] = {}
@@ -2178,44 +2380,38 @@ class PackChecker:
 
     # -- script -------------------------------------------------------------
 
-    def check_script(self, rel: str) -> None:
+    def read_script_file(self, rel: str):
         lines = self.read_text(rel, TEXT_LIMITS[".ks"], "E_SCRIPT_HEADER")
         if lines is None:
-            return
-        # Re-read raw text to keep exact positions (read_text validated encoding/newline).
+            return None
         text = (self.root / rel).read_text(encoding="utf-8")
         if text.startswith("\ufeff"):
             text = text[1:]
         first_line = text.split("\n", 1)[0].rstrip("\r")
-        if first_line != "kiln-script 1":
-            self.diag(rel, 1, 1, "E_SCRIPT_HEADER", "first line must be exactly 'kiln-script 1'")
-        else:
-            rest = text.split("\n", 1)[1] if "\n" in text else ""
-            # Preserve line numbers by prefixing a blank line for line 1.
-            body_text = "\n" + rest
-            try:
-                tokens = lex_script(body_text)
-            except ScriptError as exc:
-                self.diag(rel, exc.line, exc.col, exc.code, exc.msg)
-                return
-            try:
-                parser = ScriptParser(tokens)
-                decls = parser.parse_program()
-            except ScriptError as exc:
-                self.diag(rel, exc.line, exc.col, exc.code, exc.msg)
-                return
-            sem = ScriptSemantics(rel, self.diags)
-            sem.check_program(decls)
-            self.script = sem
-            self.script_decls = decls
-            self.stats["script_functions"] = len(sem.functions)
-            self.stats["script_globals"] = len(sem.globals)
+        expected = "kiln-script 2" if getattr(self, "manifest_version", 1) == 2 else "kiln-script 1"
+        if first_line != expected:
+            self.diag(rel, 1, 1, "E_SCRIPT_HEADER", f"first line must be exactly '{expected}'")
+            return None
+        rest = text.split("\n", 1)[1] if "\n" in text else ""
+        body_text = "\n" + rest
+        try:
+            tokens = lex_script(body_text)
+        except ScriptError as exc:
+            self.diag(rel, exc.line, exc.col, exc.code, exc.msg)
+            return None
+        try:
+            parser = ScriptParser(tokens)
+            return parser.parse_program()
+        except ScriptError as exc:
+            self.diag(rel, exc.line, exc.col, exc.code, exc.msg)
+            return None
 
     def check_script_lints(self, rel: str) -> None:
         """Project lints: literal hosts ids must resolve against the pack."""
         if self.script is None:
             return
-        for ns, fn_name, node, args in self.script.calls:
+        for call_path, ns, fn_name, node, args in self.script.calls:
+            rel = call_path
             line, col = node[1], node[2]
             if ns == "audio" and fn_name in ("play", "music") and args and args[0][0] == "str":
                 snd = args[0][3]
@@ -2240,7 +2436,8 @@ class PackChecker:
                     self.diag(rel, line, col, "E_CONTENT_ENTITY", f"entity.find id '{eid}' is not a level record")
                 self.used_entity_ids.add(eid)
             if ns == "hud" and fn_name == "screen" and args and args[0][0] == "str":
-                if args[0][3] not in HUD_SCREENS:
+                allowed_screens = self.ui_screens if getattr(self, "manifest_version", 1) == 2 else HUD_SCREENS
+                if args[0][3] not in allowed_screens:
                     self.diag(rel, line, col, "E_CONTENT_HUD", f"unknown HUD screen '{args[0][3]}'")
             if ns == "hud" and fn_name == "flash" and args and args[0][0] == "int":
                 if not (1 <= args[0][3] <= 60):
@@ -2273,11 +2470,126 @@ class PackChecker:
                     if params != ["string"] or fn["ret"] != "void":
                         self.diag(rel, rec["line"], 1, "E_SCRIPT_HANDLE_SIG", f"handler '{handler}' must be fn(string) -> void")
 
+    def level_stats(self, level_id: str) -> dict:
+        lv = self.levels.get(level_id)
+        if lv is None:
+            return {}
+        recs = lv["records"]
+        kinds: dict[str, int] = {}
+        sprites: dict[str, int] = {}
+        keys: set[str] = set()
+        door_keys: set[str] = set()
+        door_tex: dict[str, int] = {}
+        for rec in recs:
+            k = rec["kind"]
+            kinds[k] = kinds.get(k, 0) + 1
+            attrs = rec.get("attrs", {})
+            if k in ("enemy", "entity", "item", "key") and "sprite" in attrs:
+                sprites[attrs["sprite"]] = sprites.get(attrs["sprite"], 0) + 1
+            if k == "key" and "key" in attrs:
+                keys.add(attrs["key"])
+            if k == "door":
+                if "key" in attrs:
+                    door_keys.add(attrs["key"])
+                tex = attrs.get("texture", "")
+                door_tex[tex] = door_tex.get(tex, 0) + 1
+        floor = sum(1 for row in lv["grid"] for ch in row if lv["legend"].get(ch, ("",))[0] == "floor")
+        return {"w": lv["width"], "h": lv["height"], "floor": floor, "records": len(recs), "kinds": kinds,
+                "sprites": sprites, "keys": keys, "door_keys": door_keys, "door_tex": door_tex}
+
+    def check_counts(self) -> None:
+        """Project count assertions for the Redoubt Phase 2 Chapter 2 content."""
+        rel = "game.kiln"
+        c2 = ("sluice", "foundry", "barracks", "reliquary")
+        for lid in ("landing", "vault") + c2:
+            if lid not in self.levels:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"missing required level '{lid}'")
+        if len(self.levels) < 6:
+            self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"expected 6 levels, found {len(self.levels)}")
+        if len(self.scripts_list) < 5:
+            self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"expected multi-file [scripts] with >=5 units, found {len(self.scripts_list)}")
+        if self.script is not None:
+            for name in ("ammo_rivet", "ammo_shell", "ammo_cell", "ammo_charge"):
+                if name not in self.script.globals:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"missing script-owned ammo pool global '{name}'")
+            called = {(ns, fn) for _p, ns, fn, _n, _a in self.script.calls}
+            for need in (("entity", "set_int"), ("entity", "get_int"), ("entity", "spawn")):
+                if need not in called:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"scripts do not use v2 host call {need[0]}.{need[1]}")
+        if any(s.get("kind") == "sfx" for s in self.sounds.values()):
+            sfx = sum(1 for s in self.sounds.values() if s["kind"] == "sfx")
+            music = sum(1 for s in self.sounds.values() if s["kind"] == "music")
+            if sfx < 51 or music < 3:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"sound bank needs >=51 sfx and >=3 music, found {sfx}/{music}")
+        specs = {
+            "sluice": dict(min_wh=(64, 44), alt_wh=(48, 48), floor=1900, records=64, enemies=10, items=8, triggers=3,
+                           sprites={"emplacement": 4, "sentinel": 3, "hound": 3, "mechanism_valve": 3, "mechanism_vent": 2,
+                                    "item_weapon_arclance": 1, "item_ammo_cell": 1},
+                           keys={"cobalt"}, door_keys={"cobalt"}, door_tex={"door_key_cobalt": 1, "door_secret": 1}),
+            "foundry": dict(min_wh=(64, 48), floor=2000, records=74, enemies=12, items=10, triggers=3,
+                            sprites={"striker": 5, "hound": 4, "sentinel": 3, "mechanism_keg": 5, "mechanism_vent": 2,
+                                     "item_weapon_flenser": 1},
+                            door_tex={}),
+            "barracks": dict(min_wh=(64, 64), floor=2600, records=96, enemies=18, items=14, triggers=6,
+                             sprites={"striker": 6, "sentinel": 6, "hound": 4, "emplacement": 2, "mechanism_pylon": 1,
+                                      "mechanism_plate": 1, "item_weapon_hailcaster": 1, "item_ammo_charge": 1},
+                             keys={"ivory"}, door_keys={"ivory"}, door_tex={"door_beacon_shutter": 4, "door_secret": 1}),
+            "reliquary": dict(min_wh=(48, 48), floor=1500, records=64, enemies=8, items=14, triggers=4,
+                              sprites={"emplacement": 2, "sentinel": 3, "hound": 3, "mechanism_switch": 2},
+                              keys={"amber", "verdigris", "crimson", "cobalt", "ivory"},
+                              door_keys={"amber", "verdigris", "crimson", "cobalt", "ivory"},
+                              door_tex={"door_key_amber": 1, "door_key_verdigris": 1, "door_key_crimson": 1,
+                                        "door_key_cobalt": 1, "door_key_ivory": 1, "door_secret": 2}),
+        }
+        summary = []
+        for lid in c2:
+            st = self.level_stats(lid)
+            if not st:
+                continue
+            sp = specs[lid]
+            min_w, min_h = sp["min_wh"]
+            ok_wh = (st["w"] >= min_w and st["h"] >= min_h) or (("alt_wh" in sp) and st["w"] >= sp["alt_wh"][0] and st["h"] >= sp["alt_wh"][1])
+            if not ok_wh:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: grid {st['w']}x{st['h']} below minimum {min_w}x{min_h}")
+            for field, key in (("floor", "floor"), ("records", "records")):
+                if st[key] < sp[field]:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: {field} {st[key]} below minimum {sp[field]}")
+            en = st["kinds"].get("enemy", 0)
+            if en < sp["enemies"]:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: enemies {en} below minimum {sp['enemies']}")
+            it = st["kinds"].get("item", 0)
+            if it < sp["items"]:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: items {it} below minimum {sp['items']}")
+            tr = st["kinds"].get("trigger", 0)
+            if tr < sp["triggers"]:
+                self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: triggers {tr} below minimum {sp['triggers']}")
+            for sprite, need in sp["sprites"].items():
+                have = st["sprites"].get(sprite, 0)
+                if have < need:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: sprite '{sprite}' count {have} below minimum {need}")
+            for key in sp.get("keys", set()):
+                if key not in st["keys"]:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: missing key record '{key}'")
+            for key in sp.get("door_keys", set()):
+                if key not in st["door_keys"]:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: missing keyed door for '{key}'")
+            for tex, need in sp.get("door_tex", {}).items():
+                have = st["door_tex"].get(tex, 0)
+                if have < need:
+                    self.diag(rel, 1, 1, "E_CONTENT_COUNT", f"{lid}: door texture '{tex}' count {have} below minimum {need}")
+            summary.append(f"{lid}:{st['w']}x{st['h']}/{st['floor']}f/{st['records']}r/{en}e/{it}i/{tr}t")
+        if not any(d.code == "E_CONTENT_COUNT" for d in self.diags):
+            self.stats["count_assertions"] = summary
+
     def run(self) -> int:
+        self.manifest_version = 1
         self.check_manifest()
         if "palette" in self.manifest:
             self.check_palette(self.manifest["palette"])
-        if "font" in self.manifest:
+        if getattr(self, "manifest_version", 1) == 2:
+            for fid, path in self.fonts.items():
+                pass
+        elif "font" in self.manifest:
             self.check_font(self.manifest["font"])
         if "sound_bank" in self.manifest:
             self.check_sound_bank(self.manifest["sound_bank"])
@@ -2287,14 +2599,37 @@ class PackChecker:
         for sid, path in self.sprites.items():
             self.check_ktex(path, sid, "sprite")
             self.stats["sprites"] += 1
-        if "entry_script" in self.manifest:
-            self.check_script(self.manifest["entry_script"])
+        if self.scripts_list:
+            all_decls = []
+            paths = []
+            for rel in self.scripts_list:
+                decls = self.read_script_file(rel)
+                if decls is not None:
+                    all_decls.extend(decls)
+                    paths.extend([rel] * len(decls))
+            if all_decls:
+                sem = ScriptSemantics(self.scripts_list[0], self.diags, v2=(getattr(self, "manifest_version", 1) == 2))
+                sem.check_program(all_decls, paths)
+                self.script = sem
+                self.script_decls = all_decls
+                self.stats["script_functions"] = len(sem.functions)
+                self.stats["script_globals"] = len(sem.globals)
+        elif "entry_script" in self.manifest:
+            decls = self.read_script_file(self.manifest["entry_script"])
+            if decls is not None:
+                sem = ScriptSemantics(self.manifest["entry_script"], self.diags, v2=False)
+                sem.check_program(decls)
+                self.script = sem
+                self.script_decls = decls
+                self.stats["script_functions"] = len(sem.functions)
+                self.stats["script_globals"] = len(sem.globals)
         for level_id, info in list(self.levels.items()):
             self.check_level(level_id, info["path"])
         self.check_trigger_bounds()
         self.check_cross_file()
-        if "entry_script" in self.manifest and self.script is not None:
-            self.check_script_lints(self.manifest["entry_script"])
+        if self.script is not None:
+            self.check_script_lints(self.scripts_list[0] if self.scripts_list else self.manifest.get("entry_script", "scripts"))
+        self.check_counts()
         errors = len(self.diags)
         self.diags.sort(key=lambda d: d.key())
         for diag in self.diags:
@@ -2311,6 +2646,8 @@ class PackChecker:
             f"{self.stats['script_functions']} script functions; "
             f"{self.stats['script_globals']} globals; 0 errors"
         )
+        if self.stats.get("count_assertions"):
+            print("count assertions OK: " + "; ".join(self.stats["count_assertions"]))
         return 0
 
 

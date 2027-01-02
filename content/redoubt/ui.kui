@@ -1,0 +1,76 @@
+kiln-ui 1
+; Redoubt UI descriptor (kiln-ui 1). Keel P2 Wave 6B minimal functional
+; descriptor migrated so the pack validates as kiln-manifest 2; Wave 7B owns
+; the final HUD/boss-bar/chapter-select layout.
+[screen play]
+flash 0 0 320 160 13
+message 10 8 redoubt_ui 15 left max=36
+prompt 10 154 redoubt_ui 14 left max=36
+field 0 28 186 redoubt_ui 15 left label="VIT" label_x=2 digits=3
+field 1 82 186 redoubt_ui 15 left label="RIV" label_x=56 digits=3
+field 2 136 186 redoubt_ui 15 left label="SHL" label_x=110 digits=3
+field 12 190 186 redoubt_ui 15 left label="CEL" label_x=164 digits=3
+field 13 244 186 redoubt_ui 15 left label="CHG" label_x=218 digits=3
+field 4 4 176 redoubt_ui 15 left
+field 3 272 176 redoubt_ui 15 left label="SCORE" label_x=220 digits=6
+field 5 316 166 redoubt_ui 15 right
+field 11 316 176 redoubt_ui 14 right
+field 6 4 166 redoubt_ui 14 left
+field 7 60 166 redoubt_ui 14 left
+field 8 116 166 redoubt_ui 14 left
+field 9 172 166 redoubt_ui 14 left
+field 10 228 166 redoubt_ui 14 left
+field 14 4 156 redoubt_ui 14 left
+field 15 100 156 redoubt_ui 14 left
+sprite 0 key_slot_amber 4 158
+sprite 1 key_slot_verdigris 24 158
+sprite 2 key_slot_crimson 44 158
+sprite 3 key_slot_cobalt 64 158
+sprite 4 key_slot_ivory 84 158
+
+[screen title]
+text 160 24 redoubt_ui 15 center "REDOUBT"
+text 160 40 redoubt_ui 14 center "KEEL ENGINE DEMO"
+row 80 80 160 16 redoubt_ui 15 10 13 "START" action=start
+row 80 100 160 16 redoubt_ui 15 10 13 "CONTROLS" action=controls
+row 80 120 160 16 redoubt_ui 15 10 13 "VOLUME" action=volume
+row 80 140 160 16 redoubt_ui 15 10 13 "CREDITS" action=credits
+
+[screen controls]
+text 16 8 redoubt_ui 15 left "CONTROLS"
+bindings 16 20 8 redoubt_ui 14
+host sensitivity
+text 160 180 redoubt_ui 14 center "PRESS ENTER TO RETURN"
+
+[screen credits]
+text 160 32 redoubt_ui 15 center "REDOUBT"
+text 160 52 redoubt_ui 14 center "KEEL ENGINE DEMO"
+text 160 76 redoubt_ui 14 center "ORIGINAL CONTENT CC0-1.0"
+text 160 92 redoubt_ui 14 center "ENGINE CODE MIT OR APACHE-2.0"
+text 160 112 redoubt_ui 14 center "AUDIO PROCEDURAL SYNTHESIS"
+text 160 180 redoubt_ui 14 center "PRESS ENTER TO RETURN"
+
+[screen pause]
+text 160 36 redoubt_ui 15 center "PAUSED"
+row 60 76 200 16 redoubt_ui 15 10 13 "RESUME" action=resume
+row 60 96 200 16 redoubt_ui 15 10 13 "RESTART LEVEL" action=restart
+row 60 116 200 16 redoubt_ui 15 10 13 "CONTROLS" action=controls
+row 60 136 200 16 redoubt_ui 15 10 13 "QUIT TO TITLE" action=title
+
+[screen death]
+text 160 44 redoubt_ui 15 center "YOU DIED"
+row 100 84 120 16 redoubt_ui 15 10 13 "RETRY LEVEL" action=retry
+row 100 104 120 16 redoubt_ui 15 10 13 "TITLE" action=title
+
+[screen win]
+text 160 40 redoubt_ui 15 center "REDOUBT"
+message 160 64 redoubt_ui 15 center max=32
+row 100 92 120 16 redoubt_ui 15 10 13 "CONTINUE" action=continue
+row 100 112 120 16 redoubt_ui 15 10 13 "TITLE" action=title
+
+[weapon_overlay]
+slot 0 = weapon_tidecaster 128 104
+slot 1 = weapon_breacher 128 104
+slot 2 = weapon_arclance 128 104
+slot 3 = weapon_flenser 128 104
+slot 4 = weapon_hailcaster 128 104
