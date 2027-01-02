@@ -938,3 +938,331 @@ fn v2_cross_file_key_callback_and_shared_binding_tokens_work() {
     assert_eq!(pause.1, vec!["Escape".to_string(), "KeyP".to_string()]);
     assert!(sim.input_key("KeyP", true));
 }
+
+fn v2_fixture_package() -> keel_content::Package {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/v2_pack");
+    validate_root(&root).expect("v2 fixture validates")
+}
+
+fn copy_dir(src: &std::path::Path, dst: &std::path::Path) {
+    std::fs::create_dir_all(dst).unwrap();
+    for entry in std::fs::read_dir(src).unwrap() {
+        let entry = entry.unwrap();
+        let ty = entry.file_type().unwrap();
+        let to = dst.join(entry.file_name());
+        if ty.is_dir() {
+            copy_dir(&entry.path(), &to);
+        } else {
+            std::fs::copy(entry.path(), to).unwrap();
+        }
+    }
+}
+
+fn v2_fixture_with_mouse_look(no: bool) -> keel_content::Package {
+    if !no {
+        return v2_fixture_package();
+    }
+    let n = std::process::id();
+    let root = std::env::temp_dir().join(format!("keel-sim-mouselook-{n}"));
+    let _ = std::fs::remove_dir_all(&root);
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/v2_pack");
+    copy_dir(&src, &root);
+    let path = root.join("game.kiln");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replace("mouse_look = yes", "mouse_look = no")).unwrap();
+    let pkg = validate_root(&root).expect("mouse_look=no fixture validates");
+    let _ = std::fs::remove_dir_all(&root);
+    pkg
+}
+
+#[test]
+fn legacy_v1_pack_has_no_ui_descriptor_and_keeps_legacy_screens() {
+    let example = example_package();
+    assert!(example.ui.is_none(), "v1 pack has no .kui");
+    let mut sim = Sim::new(example).expect("sim init");
+    assert_eq!(sim.hud_screen(), "play");
+    let play_frame = sim.frame_hash();
+    let set = sim
+        .call(HostFn::HudScreen, &[Value::String("title".to_string())])
+        .expect("hud screen");
+    assert_eq!(set, Value::Bool(true));
+    let legacy_field = sim
+        .call(
+            HostFn::HudField,
+            &[Value::Int(0), Value::String("87".to_string())],
+        )
+        .expect("hud field");
+    assert_eq!(legacy_field, Value::Bool(false));
+    assert_eq!(sim.ui_field(0), "");
+    assert_eq!(sim.ui_sprite_frame(0), -1);
+    assert_eq!(sim.ui_selection("title"), 0);
+    sim.step().expect("render legacy title screen");
+    assert_eq!(sim.hud_screen(), "title");
+    assert_ne!(sim.frame_hash(), play_frame);
+
+    let v2 = v2_fixture_package();
+    assert!(v2.ui.is_some(), "v2 pack has a .kui");
+}
+
+#[test]
+fn v2_fixture_golden_frame_and_state_hash_checkpoints() {
+    let checkpoints: &[(u32, &str, &str)] = &[
+        (0, "39850d10f04fc8e5", "83745a9f869cae84"),
+        (2, "f0d5eae6308efcdc", "4aa0645c9bee253b"),
+        (5, "42fe8637992bff07", "6f9af4b6ba856cbd"),
+        (6, "89b63081f3d35d42", "88558157d9b342a8"),
+        (8, "186046294542c2d1", "37d9abbd2ad4ba72"),
+        (10, "bb11adb126c9a0f4", "a85acf9d1710e9b9"),
+        (12, "550a0bc775a20e01", "375672549ae9761a"),
+        (14, "3f2410805365a1b9", "ea7222c28533305d"),
+        (16, "34026344e384dae7", "285a4deeb25310a7"),
+        (18, "d064a635364d79bb", "dd26f8a859c259f8"),
+        (20, "292a0d21b099fbcf", "81b19e924ad1c294"),
+        (22, "04e8fb4ef03a0ce6", "c9571ce451ddf975"),
+        (24, "3dcab19eb96dad44", "4a021e74a2be6b14"),
+        (26, "d870c8cdad7aa2f1", "2be5409f48c1cb5e"),
+        (27, "d6e1e6320fabf1ec", "48ac4d026306e8e7"),
+        (28, "dcaa2be0bfa73a04", "48ac4d026306e8e7"),
+        (29, "d71aa97f3318a708", "48ac4d026306e8e7"),
+        (30, "407272a8f11762b8", "48ac4d026306e8e7"),
+        (32, "692304f299515de4", "e1db6fe0c3f5982e"),
+    ];
+    let mut sim = Sim::new(v2_fixture_package()).expect("v2 sim init");
+    assert_eq!(
+        format!("{:016x}", sim.state_hash()),
+        checkpoints[0].1,
+        "tick 0 state"
+    );
+    assert_eq!(
+        format!("{:016x}", sim.frame_hash()),
+        checkpoints[0].2,
+        "tick 0 frame"
+    );
+    for t in 1..=32u32 {
+        match t {
+            9 => assert!(sim.input_key("KeyW", true)),
+            19 => assert!(sim.input_key("KeyW", false)),
+            27 => assert!(sim.input_mouse(1, true)),
+            29 => assert!(sim.input_mouse(1, false)),
+            _ => {}
+        }
+        sim.step()
+            .unwrap_or_else(|e| panic!("step {t}: {}", e.format()));
+        if t == 20 {
+            // HUD field/sprite slots are preserved across level changes.
+            assert_eq!(sim.level_id(), "room2");
+            assert_eq!(sim.ui_field(0), "-7");
+            assert_eq!(sim.ui_field(3), "42");
+            assert_eq!(sim.ui_field(15), "62");
+            assert_eq!(sim.ui_sprite_frame(0), 0);
+        }
+        if let Some((_, es, ef)) = checkpoints.iter().find(|(ct, _, _)| *ct == t) {
+            assert_eq!(format!("{:016x}", sim.state_hash()), *es, "tick {t} state");
+            assert_eq!(format!("{:016x}", sim.frame_hash()), *ef, "tick {t} frame");
+        }
+    }
+    // A second fresh run reproduces every checkpoint identically.
+    let mut again = Sim::new(v2_fixture_package()).expect("v2 sim init 2");
+    for t in 1..=16u32 {
+        if t == 9 {
+            again.input_key("KeyW", true);
+        }
+        again.step().unwrap();
+    }
+    let mut first = Sim::new(v2_fixture_package()).expect("v2 sim init 3");
+    for t in 1..=16u32 {
+        if t == 9 {
+            first.input_key("KeyW", true);
+        }
+        first.step().unwrap();
+    }
+    assert_eq!(again.state_hash(), first.state_hash());
+    assert_eq!(again.frame_hash(), first.frame_hash());
+    assert_eq!(again.framebuffer(), first.framebuffer());
+}
+
+#[test]
+fn v2_hud_field_and_sprite_slots_validate_and_change_state() {
+    let mut sim = Sim::new(v2_fixture_package()).expect("v2 sim init");
+    assert_eq!(sim.ui_field(0), "87");
+    assert_eq!(sim.ui_field(3), "42");
+    assert_eq!(sim.ui_field(14), "");
+    assert_eq!(sim.ui_field(15), "62");
+    assert_eq!(sim.ui_field(16), "");
+    assert_eq!(sim.ui_sprite_frame(0), 1);
+    assert_eq!(sim.ui_sprite_frame(1), 0);
+    assert_eq!(sim.ui_sprite_frame(2), -1);
+    assert_eq!(sim.ui_sprite_frame(16), -1);
+
+    let before = sim.compute_state_hash();
+    // Undeclared index, out-of-range index, invalid text (non-printable/too long).
+    for (idx, text) in [(2, "X"), (16, "X"), (0, "bad\ntext"), (0, &"A".repeat(65))] {
+        let ok = sim
+            .call(
+                HostFn::HudField,
+                &[Value::Int(idx), Value::String(text.to_string())],
+            )
+            .unwrap();
+        assert_eq!(ok, Value::Bool(false), "HudField({idx}, {text:?})");
+    }
+    assert_eq!(
+        before,
+        sim.compute_state_hash(),
+        "failed calls change nothing"
+    );
+
+    let ok = sim
+        .call(
+            HostFn::HudField,
+            &[Value::Int(0), Value::String("-7".to_string())],
+        )
+        .unwrap();
+    assert_eq!(ok, Value::Bool(true));
+    assert_eq!(sim.ui_field(0), "-7");
+    assert_ne!(
+        before,
+        sim.compute_state_hash(),
+        "field update changes state hash"
+    );
+    // Clearing is allowed (0 bytes of printable ASCII).
+    let ok = sim
+        .call(
+            HostFn::HudField,
+            &[Value::Int(0), Value::String(String::new())],
+        )
+        .unwrap();
+    assert_eq!(ok, Value::Bool(true));
+    assert_eq!(sim.ui_field(0), "");
+
+    // Sprite frames: slot 0 is guard (2 frames), slot 1 key_red (1 frame).
+    let before = sim.compute_state_hash();
+    for (idx, frame, expect) in [
+        (0, 0, true),
+        (0, 1, true),
+        (0, 2, false),
+        (0, -1, false),
+        (1, 0, true),
+        (1, 1, false),
+        (2, 0, false),
+        (16, 0, false),
+    ] {
+        let ok = sim
+            .call(HostFn::HudSprite, &[Value::Int(idx), Value::Int(frame)])
+            .unwrap_or_else(|e| panic!("HudSprite({idx},{frame}): {e:?}"));
+        assert_eq!(ok, Value::Bool(expect), "HudSprite({idx},{frame})");
+    }
+    assert_eq!(sim.ui_sprite_frame(0), 1);
+    assert_eq!(sim.ui_sprite_frame(1), 0);
+    let ok = sim
+        .call(HostFn::HudSprite, &[Value::Int(0), Value::Int(0)])
+        .unwrap();
+    assert_eq!(ok, Value::Bool(true));
+    assert_ne!(
+        before,
+        sim.compute_state_hash(),
+        "sprite frame change changes state hash"
+    );
+}
+
+#[test]
+fn v2_selection_globals_modulo_and_declared_screens() {
+    let mut sim = Sim::new(v2_fixture_package()).expect("v2 sim init");
+    assert_eq!(sim.hud_screen(), "play");
+    assert_eq!(sim.ui_selection("title"), 1);
+    assert_eq!(sim.ui_selection("pause"), -1);
+    assert_eq!(sim.ui_selection("unknown"), 0);
+    assert_eq!(sim.ui_selection(""), 0);
+
+    // Step to tick 6: script switches to the title screen; ui_sel_title = 1
+    // selects row 1 of 2.
+    for _ in 0..6 {
+        sim.step().unwrap();
+    }
+    assert_eq!(sim.hud_screen(), "title");
+    assert_eq!(sim.active_ui_selection(), 1);
+
+    let bad = sim
+        .call(HostFn::HudScreen, &[Value::String("chapters".to_string())])
+        .unwrap();
+    assert_eq!(bad, Value::Bool(false));
+    assert_eq!(
+        sim.hud_screen(),
+        "title",
+        "unknown screen leaves screen unchanged"
+    );
+    let ok = sim
+        .call(HostFn::HudScreen, &[Value::String("play".to_string())])
+        .unwrap();
+    assert_eq!(ok, Value::Bool(true));
+
+    // Step to tick 16: pause screen with ui_sel_pause = -1 wraps to row 1.
+    for _ in 7..=16 {
+        sim.step().unwrap();
+    }
+    assert_eq!(sim.hud_screen(), "pause");
+    assert_eq!(sim.active_ui_selection(), 1);
+    assert_eq!(sim.ui_selection("pause"), -1);
+}
+
+#[test]
+fn v2_mouse_look_optional_and_weapon_slot_range() {
+    // mouse_look = yes: mouse delta turns the player.
+    let mut look = Sim::new(v2_fixture_package()).expect("sim init");
+    let yaw0 = look.player_yaw();
+    look.input_delta(10, 0);
+    look.step().unwrap();
+    assert_ne!(look.player_yaw(), yaw0, "mouse_look=yes applies mouse look");
+
+    // mouse_look = no: mouse delta is ignored for look.
+    let mut no_look = Sim::new(v2_fixture_with_mouse_look(true)).expect("sim init");
+    let yaw0 = no_look.player_yaw();
+    let pitch0 = no_look.player_pitch();
+    no_look.input_delta(10, 5);
+    no_look.step().unwrap();
+    assert_eq!(
+        no_look.player_yaw(),
+        yaw0,
+        "mouse_look=no ignores yaw delta"
+    );
+    assert_eq!(
+        no_look.player_pitch(),
+        pitch0,
+        "mouse_look=no ignores pitch delta"
+    );
+
+    // Version 2 weapon slots 0..=7; version 1 stays 0..=1.
+    let mut v2 = Sim::new(v2_fixture_package()).expect("sim init");
+    for slot in 0..=7 {
+        let ok = v2
+            .call(HostFn::PlayerSetWeapon, &[Value::Int(slot)])
+            .unwrap();
+        assert_eq!(ok, Value::Bool(true), "v2 slot {slot}");
+        assert_eq!(v2.player_weapon(), slot);
+    }
+    let ok = v2.call(HostFn::PlayerSetWeapon, &[Value::Int(8)]).unwrap();
+    assert_eq!(ok, Value::Bool(false));
+    assert_eq!(v2.player_weapon(), 7);
+
+    let mut v1 = Sim::new(example_package()).expect("sim init");
+    let ok = v1.call(HostFn::PlayerSetWeapon, &[Value::Int(1)]).unwrap();
+    assert_eq!(ok, Value::Bool(true));
+    let ok = v1.call(HostFn::PlayerSetWeapon, &[Value::Int(2)]).unwrap();
+    assert_eq!(ok, Value::Bool(false));
+    assert_eq!(v1.player_weapon(), 1);
+}
+
+#[test]
+fn field_digits_and_alignment_helpers() {
+    use crate::render::format_field_digits;
+    assert_eq!(format_field_digits("7", None), "7");
+    assert_eq!(format_field_digits("7", Some(3)), "007");
+    assert_eq!(format_field_digits("-7", Some(3)), "-007");
+    assert_eq!(format_field_digits("1234", Some(3)), "1234");
+    assert_eq!(format_field_digits("abc", Some(3)), "abc");
+    assert_eq!(format_field_digits("", Some(3)), "");
+    assert_eq!(format_field_digits("-", Some(3)), "-");
+    use keel_content::{ui_align_x, UiAlign};
+    assert_eq!(ui_align_x(100, UiAlign::Left, 20), 100);
+    assert_eq!(ui_align_x(100, UiAlign::Right, 20), 80);
+    assert_eq!(ui_align_x(100, UiAlign::Center, 20), 90);
+}

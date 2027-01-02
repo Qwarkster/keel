@@ -311,6 +311,8 @@ pub enum HostFn {
     AudioMusic,
     HudScreen,
     HudCurrentScreen,
+    HudField,
+    HudSprite,
     HudMessage,
     HudPrompt,
     HudFlash,
@@ -413,6 +415,8 @@ host_specs! {
     AudioMusic => ("audio", "music", [String] -> Bool),
     HudScreen => ("hud", "screen", [String] -> Bool),
     HudCurrentScreen => ("hud", "current_screen", [] -> String),
+    HudField => ("hud", "field", [Int, String] -> Bool),
+    HudSprite => ("hud", "sprite", [Int, Int] -> Bool),
     HudMessage => ("hud", "message", [String, Int] -> Bool),
     HudPrompt => ("hud", "prompt", [String] -> Bool),
     HudFlash => ("hud", "flash", [Int] -> Bool),
@@ -466,6 +470,8 @@ pub fn is_v2_host(f: HostFn) -> bool {
             | HostFn::EntitySpawn
             | HostFn::EntityDespawn
             | HostFn::EntityIsTransient
+            | HostFn::HudField
+            | HostFn::HudSprite
     )
 }
 
