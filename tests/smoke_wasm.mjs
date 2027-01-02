@@ -214,8 +214,13 @@ function applyEvents(wasm, keyPtr, events) {
   }
 }
 
-async function runPlayback(wasmBytes, packBytes, replay) {
+async function runPlayback(wasmBytes, packBytes, replay, checkpoints) {
   const loaded = await loadInstance(wasmBytes, packBytes);
+  const want = new Set(checkpoints || []);
+  const at = new Map();
+  if (want.has(0)) {
+    at.set(0, { state: loaded.initState, frame: loaded.initFrame });
+  }
   const { wasm, keyPtr, drainPtr } = loaded;
   const allEvents = [...loaded.initAudio];
   const byTick = new Map();
@@ -232,6 +237,9 @@ async function runPlayback(wasmBytes, packBytes, replay) {
     const rc = wasm.keel_step();
     expect(rc === 0, `keel_step failed at tick ${t}: ${readError(wasm)}`);
     expect(wasm.keel_tick() === t, `keel_tick mismatch at tick ${t}`);
+    if (want.has(t)) {
+      at.set(t, { state: hex64(wasm.keel_state_hash()), frame: hex64(wasm.keel_frame_hash()) });
+    }
     if (BigInt.asUintN(64, BigInt(wasm.keel_frame_hash())) !== loaded.initFrameBits) {
       frameChanged = true;
     }
@@ -254,7 +262,7 @@ async function runPlayback(wasmBytes, packBytes, replay) {
   const pal = new Uint8Array(wasm.memory.buffer, palPtr, 768).slice();
   return {
     state, frame, events: allEvents, fb, pal, wasm, keyPtr, frameChanged, fbChanged,
-    initState: loaded.initState, initFrame: loaded.initFrame, initFb: loaded.initFb,
+    initState: loaded.initState, initFrame: loaded.initFrame, initFb: loaded.initFb, at,
   };
 }
 
@@ -268,11 +276,19 @@ async function main() {
   const replayPath = path.resolve(argv[2]);
   let expectState = null;
   let expectFrame = null;
+  const expectAt = [];
   for (let i = 3; i < argv.length; i += 1) {
     if (argv[i] === "--expect-state") {
       expectState = argv[++i];
     } else if (argv[i] === "--expect-frame") {
       expectFrame = argv[++i];
+    } else if (argv[i] === "--expect-at") {
+      const spec = argv[++i] || "";
+      const parts = spec.split(":");
+      if (parts.length !== 3 || !/^[0-9]+$/.test(parts[0])) {
+        fail(`invalid --expect-at ${spec}; expected <tick>:<state16hex>:<frame16hex>`);
+      }
+      expectAt.push({ tick: Number(parts[0]), state: parts[1], frame: parts[2] });
     } else {
       fail(`unknown argument ${argv[i]}`);
     }
@@ -282,8 +298,9 @@ async function main() {
   const replay = parseReplay(fs.readFileSync(replayPath, "utf8"));
   console.log(`smoke wasm: ${wasmPath} (${wasmBytes.length} bytes), pack ${packBytes.length} bytes, replay ${replay.ticks} ticks`);
 
-  const first = await runPlayback(wasmBytes, packBytes, replay);
-  const second = await runPlayback(wasmBytes, packBytes, replay);
+  const checkpoints = expectAt.map((e) => e.tick);
+  const first = await runPlayback(wasmBytes, packBytes, replay, checkpoints);
+  const second = await runPlayback(wasmBytes, packBytes, replay, checkpoints);
   expect(first.state === second.state, `non-deterministic state hash ${first.state} vs ${second.state}`);
   expect(first.frame === second.frame, `non-deterministic frame hash ${first.frame} vs ${second.frame}`);
   expect(first.fb.length === 64000 && second.fb.length === 64000, "framebuffer size mismatch");
@@ -326,6 +343,14 @@ async function main() {
   }
   if (expectFrame !== null) {
     expect(first.frame === expectFrame, `frame hash ${first.frame} != expected ${expectFrame}`);
+  }
+  for (const exp of expectAt) {
+    const got = first.at.get(exp.tick);
+    expect(got !== undefined, `missing wasm checkpoint tick ${exp.tick}`);
+    expect(got.state === exp.state, `tick ${exp.tick} wasm state ${got.state} != expected ${exp.state}`);
+    expect(got.frame === exp.frame, `tick ${exp.tick} wasm frame ${got.frame} != expected ${exp.frame}`);
+    const got2 = second.at.get(exp.tick);
+    expect(got2 && got2.state === got.state && got2.frame === got.frame, `tick ${exp.tick} wasm replay nondeterministic`);
   }
 
   // Invalid/truncated pack: nonzero init, readable diagnostic containing E_PACK_.

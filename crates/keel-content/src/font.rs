@@ -22,6 +22,8 @@ pub fn parse_font(path: &str, bytes: &[u8], diags: &mut Vec<Diag>) -> Option<Fon
     let mut font_section_seen = false;
     let mut glyphs_seen = false;
     let mut name: Option<String> = None;
+    let mut name_line: u32 = 1;
+    let mut name_col: u32 = 1;
     let mut height: Option<u32> = None;
     let mut line_height: Option<u32> = None;
     let mut fallback: Option<u8> = None;
@@ -132,6 +134,11 @@ pub fn parse_font(path: &str, bytes: &[u8], diags: &mut Vec<Diag>) -> Option<Fon
                         ));
                     } else {
                         name = Some(value.to_string());
+                        name_line = line_no;
+                        name_col = crate::diag::col_at(
+                            stripped,
+                            eq + 1 + stripped[eq + 1..].find(value).unwrap_or(0),
+                        );
                     }
                 }
                 "height" => {
@@ -406,6 +413,8 @@ pub fn parse_font(path: &str, bytes: &[u8], diags: &mut Vec<Diag>) -> Option<Fon
     }
     Some(FontDef {
         name: name?,
+        name_line,
+        name_col,
         height: height?,
         line_height: line_height?,
         fallback: fallback_val,

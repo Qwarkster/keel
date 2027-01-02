@@ -1,0 +1,37 @@
+kiln-manifest 2
+[manifest]
+title = "VM v2 Fixture"
+start_level = room1
+palette = "art/palette.kpal"
+sound_bank = "audio/bank.ksnd"
+seed = 1337
+tick_rate = 60
+script_fuel = 100000
+[meta]
+slug = vmv2
+tagline = "Script VM and content v2 fixture"
+mouse_look = yes
+[bindings]
+use = KeyE
+pause = Escape KeyP
+move_forward = KeyW
+move_back = KeyS
+strafe_left = KeyA
+strafe_right = KeyD
+menu_confirm = Enter
+[ui]
+file = "ui.kui"
+[fonts]
+hud = "fonts/hud.kfont"
+[scripts]
+core = "scripts/core.ks"
+entities = "scripts/entities.ks"
+[levels]
+room1 = "maps/room1.lvl"
+room2 = "maps/room2.lvl"
+[textures]
+brick = "textures/brick.ktex"
+[sprites]
+key_red = "sprites/key_red.ktex"
+scout = "sprites/scout.ktex"
+guard = "sprites/guard.ktex"

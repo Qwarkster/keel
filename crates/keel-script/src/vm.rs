@@ -43,6 +43,8 @@ struct Frame {
     /// Call site in the caller; for the outermost engine-hook frame this is
     /// the hook function's definition location.
     call_loc: Loc,
+    /// Path index of `call_loc`.
+    call_path: u16,
 }
 
 pub struct Vm {
@@ -52,6 +54,7 @@ pub struct Vm {
     tick: u32,
     frames: Vec<Frame>,
     stack: Vec<Value>,
+    current_path: u16,
 }
 
 impl Vm {
@@ -64,6 +67,7 @@ impl Vm {
             tick: 0,
             frames: Vec::new(),
             stack: Vec::new(),
+            current_path: 0,
         }
     }
 
@@ -118,6 +122,12 @@ impl Vm {
         self.tick = tick;
         let Some(fn_idx) = self.script.function_index(name) else {
             let loc = Loc::new(1, 1);
+            self.current_path = self
+                .script
+                .functions
+                .first()
+                .map(|f| f.path_idx)
+                .unwrap_or(0);
             return Err(self.make_fault(
                 loc,
                 "E_SCRIPT_CALL",
@@ -138,6 +148,8 @@ impl Vm {
         self.tick = tick;
         let def_loc = self.script.functions[fn_idx].loc;
         let entry = self.script.functions[fn_idx].entry;
+        let def_path = self.script.functions[fn_idx].path_idx;
+        self.current_path = def_path;
         if self.frames.len() >= MAX_CALL_DEPTH {
             return Err(self.make_fault(
                 def_loc,
@@ -156,6 +168,7 @@ impl Vm {
             locals,
             stack_base: self.stack.len(),
             call_loc: def_loc,
+            call_path: def_path,
         });
         self.run(host)
     }
@@ -172,8 +185,19 @@ impl Vm {
             } else {
                 self.frames[i + 1].call_loc
             };
+            let path_idx = if i == 0 {
+                caller.call_path
+            } else {
+                self.frames[i + 1].call_path
+            };
             out.push(StackEntry {
                 function: self.script.functions[caller.fn_idx].name.clone(),
+                path: self
+                    .script
+                    .paths
+                    .get(path_idx as usize)
+                    .cloned()
+                    .unwrap_or_else(|| self.script.path.clone()),
                 line: loc.line,
                 col: loc.col,
             });
@@ -182,6 +206,12 @@ impl Vm {
             let f = &self.frames[0];
             out.push(StackEntry {
                 function: self.script.functions[f.fn_idx].name.clone(),
+                path: self
+                    .script
+                    .paths
+                    .get(f.call_path as usize)
+                    .cloned()
+                    .unwrap_or_else(|| self.script.path.clone()),
                 line: f.call_loc.line,
                 col: f.call_loc.col,
             });
@@ -202,7 +232,12 @@ impl Vm {
             stack_override.to_vec()
         };
         RuntimeError {
-            path: self.script.path.clone(),
+            path: self
+                .script
+                .paths
+                .get(self.current_path as usize)
+                .cloned()
+                .unwrap_or_else(|| self.script.path.clone()),
             line: loc.line,
             col: loc.col,
             code,
@@ -229,6 +264,9 @@ impl Vm {
                 ));
             };
             let loc = self.script.locs.get(pc).copied().unwrap_or(Loc::new(1, 1));
+            if let Some(&pid) = self.script.loc_paths.get(pc) {
+                self.current_path = pid;
+            }
             if self.fuel == 0 {
                 return Err(self.make_fault(
                     loc,
@@ -488,6 +526,7 @@ impl Vm {
                         locals,
                         stack_base: base,
                         call_loc: loc,
+                        call_path: self.current_path,
                     });
                 }
                 Instr::CallBuiltin(builtin) => {
@@ -560,6 +599,7 @@ impl Vm {
         let float = |i: usize| args.get(i).and_then(|v| v.as_float()).unwrap_or(0.0);
         Ok(match builtin {
             Builtin::ToFloat => Value::Float(int(0) as f32),
+            Builtin::ToString => Value::String(int(0).to_string()),
             Builtin::ToInt => {
                 let f = float(0);
                 let t = f.trunc();

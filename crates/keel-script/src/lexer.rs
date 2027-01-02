@@ -1,6 +1,6 @@
 //! Lexer for the Keel script language.
 
-use crate::{Loc, ScriptError};
+use crate::{Loc, ScriptError, ScriptVersion};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kw {
@@ -92,7 +92,18 @@ fn is_ident_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-pub fn check_header(path: &str, source: &str) -> Result<usize, ScriptError> {
+pub fn header_line(version: ScriptVersion) -> &'static str {
+    match version {
+        ScriptVersion::V1 => "kiln-script 1",
+        ScriptVersion::V2 => "kiln-script 2",
+    }
+}
+
+pub fn check_header_for(
+    path: &str,
+    source: &str,
+    version: ScriptVersion,
+) -> Result<usize, ScriptError> {
     // Returns the byte offset just past the header line (including its LF).
     let bytes = source.as_bytes();
     let (line_end, after) = match bytes.iter().position(|&b| b == b'\n') {
@@ -111,20 +122,29 @@ pub fn check_header(path: &str, source: &str) -> Result<usize, ScriptError> {
             (end, bytes.len())
         }
     };
-    if &source[..line_end] != "kiln-script 1" {
+    let want = header_line(version);
+    if &source[..line_end] != want {
         return Err(ScriptError::new(
             path,
             1,
             1,
             "E_SCRIPT_HEADER",
-            "expected header line `kiln-script 1`",
+            format!("expected header line `{want}`"),
         ));
     }
     Ok(after)
 }
 
-pub fn lex(path: &str, source: &str) -> Result<Vec<TokenSpan>, ScriptError> {
-    let start = check_header(path, source)?;
+pub fn check_header(path: &str, source: &str) -> Result<usize, ScriptError> {
+    check_header_for(path, source, ScriptVersion::V1)
+}
+
+pub fn lex_for(
+    path: &str,
+    source: &str,
+    version: ScriptVersion,
+) -> Result<Vec<TokenSpan>, ScriptError> {
+    let start = check_header_for(path, source, version)?;
     if !source.ends_with('\n') {
         return Err(ScriptError::new(
             path,
@@ -581,4 +601,8 @@ pub fn lex(path: &str, source: &str) -> Result<Vec<TokenSpan>, ScriptError> {
         loc: Loc::new(line, col),
     });
     Ok(tokens)
+}
+
+pub fn lex(path: &str, source: &str) -> Result<Vec<TokenSpan>, ScriptError> {
+    lex_for(path, source, ScriptVersion::V1)
 }

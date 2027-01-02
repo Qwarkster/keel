@@ -72,6 +72,22 @@ cmp "$TMP/m3_a.kpak" "$TMP/m3_b.kpak"
 M3_SHA=$(sha256sum "$TMP/m3_a.kpak" | awk '{print $1}')
 echo "Redoubt pack sha256: $M3_SHA"
 
+echo "==> v2 fixture validation, deterministic kpak v2 and pack-local golden"
+"$KILN" validate --root tests/fixtures/v2_pack
+"$KILN" pack --root tests/fixtures/v2_pack --out "$TMP/v2_a.kpak"
+"$KILN" pack --root tests/fixtures/v2_pack --out "$TMP/v2_b.kpak"
+cmp "$TMP/v2_a.kpak" "$TMP/v2_b.kpak"
+python3 - "$TMP/v2_a.kpak" <<'PYV2'
+import pathlib, struct, sys
+b = pathlib.Path(sys.argv[1]).read_bytes()
+assert b[:4] == b"KPAK", "bad magic"
+version = struct.unpack_from("<H", b, 4)[0]
+assert version == 2, f"expected kpak version 2, got {version}"
+print("v2 fixture kpak version: 2")
+PYV2
+V2_SHA=$(sha256sum "$TMP/v2_a.kpak" | awk '{print $1}')
+echo "v2 fixture pack sha256: $V2_SHA"
+
 echo "==> invalid input error gate (line-numbered diagnostics, no pack output)"
 mkdir -p "$TMP/bad"
 cp -R content/examples/. "$TMP/bad/"
@@ -98,6 +114,8 @@ echo "==> golden-state tests (example; M3 full Redoubt loop; M3 death/retry/quit
 "$KILN" test --golden tests/goldens/example.kgolden --pack "$TMP/a.kpak" --replay tests/replays/example.kreplay
 "$KILN" test --golden tests/goldens/m3_loop.kgolden --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_loop.kreplay
 "$KILN" test --golden tests/goldens/m3_death.kgolden --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_death.kreplay
+
+"$KILN" test --golden tests/fixtures/v2_pack/goldens/v2_smoke.kgolden --pack "$TMP/v2_a.kpak" --replay tests/fixtures/v2_pack/replays/v2_smoke.kreplay
 
 echo "==> web build (wasm32-unknown-unknown + deterministic Redoubt game.kpak)"
 if ! rustup target list --installed | grep -qx 'wasm32-unknown-unknown'; then
@@ -178,13 +196,20 @@ node tests/smoke_wasm.mjs dist/keel.wasm dist/game.kpak "$TMP/redoubt_smoke.krep
   --expect-state "$RD_STATE" --expect-frame "$RD_FRAME"
 echo "native==wasm Redoubt pack: state=$RD_STATE frame=$RD_FRAME"
 
+echo "==> native==wasm v2 fixture (all golden checkpoints)"
+mapfile -t V2_EXPECT < <(awk '$1 == "tick" {printf "--expect-at\n%s:%s:%s\n", $2, $4, $6}' tests/fixtures/v2_pack/goldens/v2_smoke.kgolden)
+node tests/smoke_wasm.mjs dist/keel.wasm "$TMP/v2_a.kpak" tests/fixtures/v2_pack/replays/v2_smoke.kreplay "${V2_EXPECT[@]}"
+echo "native==wasm v2 fixture: ${#V2_EXPECT[@]} args (8 checkpoints) matched"
+
 echo "==> sound bank coverage (all bank WAVs resolve; scripts only use declared ids)"
 node tests/sound_bank.mjs dist/keel.wasm "$TMP/a.kpak" content/examples/audio/bank.ksnd content/examples/scripts/main.ks
 node tests/sound_bank.mjs dist/keel.wasm dist/game.kpak content/redoubt/audio/bank.ksnd content/redoubt/scripts/redoubt.ks
+node tests/sound_bank.mjs dist/keel.wasm "$TMP/v2_a.kpak" tests/fixtures/v2_pack/audio/bank.ksnd tests/fixtures/v2_pack/scripts/core.ks tests/fixtures/v2_pack/scripts/entities.ks
 
 echo "==> native bench (<=16.6 ms frame budget)"
 "$KILN" bench --pack "$TMP/a.kpak" --ticks 600
 "$KILN" bench --pack dist/game.kpak --ticks 600
 "$KILN" bench --pack "$TMP/m3_a.kpak" --replay tests/replays/m3_loop.kreplay
+"$KILN" bench --pack "$TMP/v2_a.kpak" --replay tests/fixtures/v2_pack/replays/v2_smoke.kreplay
 
 echo "verify.sh: OK"
