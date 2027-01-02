@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" width="880" height="640" role="img" aria-label="LOOMBRIGHT - SCREEN AND CHAMBER FLOW (WAVE 6C)">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5d6a8f"/></marker></defs>
+<rect x="0" y="0" width="880" height="640" fill="#0a0d18"/>
+<rect x="20" y="16" width="840" height="58" rx="6" fill="#11182c" stroke="#5d6a8f" stroke-width="1"/>
+<text x="36" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#ffce5c">LOOMBRIGHT - SCREEN AND CHAMBER FLOW (WAVE 6C)</text>
+<text x="36" y="60" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#9aa6c0">Keyboard-only, turn-based puzzle-adventure. Screens are declared in content/loombright/ui.kui (Wave 7B); this board records the source layout.</text>
+<rect x="40" y="110" width="150" height="54" rx="5" fill="#11182c" stroke="#ffce5c" stroke-width="2"/>
+<text x="115" y="130" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffce5c">TITLE</text>
+<text x="115" y="146" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">START / CHAPTER SELECT /</text>
+<text x="115" y="156" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">CONTROLS / VOLUME /</text>
+<text x="115" y="166" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">CREDITS</text>
+<rect x="230" y="110" width="150" height="54" rx="5" fill="#11182c" stroke="#5d6a8f" stroke-width="2"/>
+<text x="305" y="130" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f6eed8">CHAPTERS (GALLERY)</text>
+<text x="305" y="146" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">Draft Floor, Gantry,</text>
+<text x="305" y="156" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">Loomheart, BACK</text>
+<rect x="420" y="110" width="150" height="54" rx="5" fill="#11182c" stroke="#ffce5c" stroke-width="2"/>
+<text x="495" y="130" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffce5c">PLAY (TURN-BASED)</text>
+<text x="495" y="146" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">HUD fields 0-5 + prompt +</text>
+<text x="495" y="156" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">message; no crosshair</text>
+<rect x="610" y="110" width="150" height="54" rx="5" fill="#11182c" stroke="#5d6a8f" stroke-width="2"/>
+<text x="685" y="130" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f6eed8">PAUSE</text>
+<text x="685" y="146" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">RESUME / RESET CHAMBER /</text>
+<text x="685" y="156" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">CONTROLS / VOLUME / RETURN</text>
+<text x="685" y="166" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">TO TITLE</text>
+<rect x="420" y="380" width="150" height="54" rx="5" fill="#11182c" stroke="#ffce5c" stroke-width="2"/>
+<text x="495" y="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffce5c">WIN - THE LOOM SINGS</text>
+<text x="495" y="416" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">CONTINUE / TITLE + moves</text>
+<text x="495" y="426" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">and solved stats</text>
+<rect x="40" y="300" width="150" height="54" rx="5" fill="#11182c" stroke="#5d6a8f" stroke-width="2"/>
+<text x="115" y="320" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f6eed8">CONTROLS</text>
+<text x="115" y="336" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">bindings widget; no mouse</text>
+<text x="115" y="346" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">rows</text>
+<rect x="230" y="300" width="150" height="54" rx="5" fill="#11182c" stroke="#5d6a8f" stroke-width="2"/>
+<text x="305" y="320" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f6eed8">VOLUME</text>
+<text x="305" y="336" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">host volume widget</text>
+<rect x="610" y="300" width="150" height="54" rx="5" fill="#11182c" stroke="#5d6a8f" stroke-width="2"/>
+<text x="685" y="320" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#f6eed8">CREDITS</text>
+<text x="685" y="336" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">original work + CC0-1.0 +</text>
+<text x="685" y="346" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" fill="#9aa6c0">BACK</text>
+<line x1="190" y1="130" x2="228" y2="130" stroke="#ffce5c" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="192" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">ENTER on CHAPTER SELECT</text>
+<line x1="380" y1="130" x2="418" y2="130" stroke="#ffce5c" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="382" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">ENTER open chamber</text>
+<line x1="570" y1="130" x2="608" y2="130" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="572" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">ESC / P</text>
+<line x1="610" y1="150" x2="570" y2="300" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+<text x="590" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">return</text>
+<line x1="495" y1="164" x2="495" y2="378" stroke="#68c478" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="503" y="250" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#68c478">solve loomheart</text>
+<text x="503" y="264" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#68c478">-&gt; win sequence</text>
+<line x1="420" y1="400" x2="150" y2="400" stroke="#ecc25c" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 150 400 L 150 420 L 115 420 L 115 166" fill="none" stroke="#ecc25c" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="200" y="414" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#ecc25c">CONTINUE / TITLE -&gt; title</text>
+<line x1="115" y1="164" x2="115" y2="298" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="121" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">CONTROLS</text>
+<line x1="190" y1="326" x2="228" y2="326" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+<text x="194" y="318" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">BACK</text>
+<line x1="380" y1="326" x2="608" y2="326" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+<text x="430" y="318" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">BACK / ESC</text>
+<line x1="685" y1="164" x2="685" y2="298" stroke="#5d6a8f" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="691" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">CREDITS</text>
+<rect x="24" y="450" width="832" height="150" fill="#11182c" stroke="#5d6a8f" stroke-width="1"/>
+<text x="36" y="468" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#ffce5c">CHAPTER / CHAMBER MAP - 9 CHAMBERS, 0 WEAPONS, 0 ENEMIES</text>
+<text x="40" y="490" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ecc25c">DRAFT FLOOR</text>
+<rect x="150" y="478" width="96" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="198" y="492" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">A1 WAKE</text>
+<rect x="254" y="478" width="128" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="318" y="492" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">A2 COUNTERWEIGHT</text>
+<rect x="390" y="478" width="100" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="440" y="492" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">A3 RELAY ROW</text>
+<rect x="498" y="478" width="96" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="546" y="492" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">A4 DIALS</text>
+<text x="40" y="520" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ecc25c">GANTRY</text>
+<rect x="150" y="508" width="96" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="198" y="522" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">B1 BRIDGE</text>
+<rect x="254" y="508" width="96" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="302" y="522" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">B2 CIRCUIT</text>
+<rect x="358" y="508" width="100" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="408" y="522" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">B3 INTERLOCK</text>
+<rect x="466" y="508" width="96" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="514" y="522" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">B4 LANTERN</text>
+<text x="40" y="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#ecc25c">FINALE</text>
+<rect x="150" y="538" width="352" height="20" rx="3" fill="#0a0d18" stroke="#5d6a8f" stroke-width="1"/>
+<text x="326" y="552" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#f6eed8">L1 LOOMHEART (ALL FOUR FAMILIES + 10-FRAME LOOM)</text>
+<text x="36" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#9aa6c0">HUD on play: field 0 chamber, 1 objective, 2 moves (digits=4), 3 progress, 4 solved, 5 chapter; prompt and message widgets; no death screen.</text>
+<text x="24" y="626" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#9aa6c0">All screens are keyboard reachable; 320x200 stage; no mouse look, no pointer lock, no crosshair, no weapon overlay.</text>
+</svg>

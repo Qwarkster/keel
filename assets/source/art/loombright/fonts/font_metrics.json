@@ -1,0 +1,66 @@
+{
+  "schema": "keel.font-metrics.v1",
+  "name": "Loombright bitmap fonts",
+  "license": "CC0-1.0",
+  "fonts": {
+    "ui": {
+      "file": "loombright/fonts/font_ui_8x8.png",
+      "kfont": "loombright/fonts/ui.kfont",
+      "image_size": [
+        128,
+        48
+      ],
+      "cell": [
+        8,
+        8
+      ],
+      "columns": 16,
+      "rows": 6,
+      "first_codepoint": 32,
+      "last_codepoint": 126,
+      "advance": 8,
+      "glyph_ink": [
+        5,
+        7
+      ],
+      "ink_offset_in_cell": [
+        1,
+        0
+      ],
+      "descender_row": 7,
+      "transparent_index": 0,
+      "ink_index": 1,
+      "ink_hex": "#fffaf0",
+      "metrics": "uppercase/digits rows 0-6; lowercase x-height rows 2-6; descenders row 7; 40 columns at 320 px."
+    },
+    "display": {
+      "file": "loombright/fonts/font_display_16x16.png",
+      "kfont": "loombright/fonts/display.kfont",
+      "image_size": [
+        256,
+        48
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "columns": 16,
+      "rows": 3,
+      "scale": 2,
+      "order": " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-x/%:.!?",
+      "advance": 16,
+      "ink_size": [
+        10,
+        14
+      ],
+      "ink_offset_in_cell": [
+        2,
+        0
+      ],
+      "transparent_index": 0,
+      "ink_index": 1,
+      "ink_hex": "#fffaf0",
+      "metrics": "Loombright display glyphs for headings, chamber names and large fields; uppercase, digits and signs only; missing characters fall back to ?."
+    }
+  }
+}

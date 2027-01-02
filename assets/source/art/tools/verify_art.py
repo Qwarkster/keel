@@ -113,6 +113,46 @@ def main():
         colour_lines = [l for l in gpl.splitlines() if re.match(r"^\s*\d+\s+\d+\s+\d+\t", l)]
         check(len(colour_lines) == 256, "palette.gpl must have 256 colour lines, got %d" % len(colour_lines))
 
+    # ---- Loombright palette (own 256-colour .kpal source, distinct from Redoubt) ----
+    loom_pal_json_path = ART_ROOT / "loombright/palette/palette.json"
+    check(loom_pal_json_path.exists(), "loombright/palette/palette.json missing")
+    loom_pal_doc = json.loads(loom_pal_json_path.read_text(encoding="utf-8")) if loom_pal_json_path.exists() else {}
+    loom_entries = loom_pal_doc.get("entries", [])
+    check(len(loom_entries) == 256, "Loombright palette must have 256 entries, got %d" % len(loom_entries))
+    loom_hexes = [e.get("hex") for e in loom_entries]
+    check(len(set(loom_hexes)) == 256, "Loombright palette colours must be unique")
+    check([e.get("index") for e in loom_entries] == list(range(256)), "Loombright palette indices must be 0..255")
+    check(loom_pal_doc.get("transparent_index") == 0, "Loombright palette transparent_index must be 0")
+    check(loom_pal_doc.get("name") == "Loombright 256", "Loombright palette name mismatch")
+    check(len(loom_pal_doc.get("ramps", {})) == 15, "Loombright palette must define 15 ramps")
+    check(len(loom_pal_doc.get("system", {})) == 16, "Loombright palette must define 16 system colours")
+    check(set(loom_hexes) != set(hexes), "Loombright palette must be distinct from the Redoubt palette")
+    loom_palette_rgb = b"".join(bytes(e["rgb"]) for e in loom_entries)
+    check(len(loom_palette_rgb) == 768, "Loombright palette RGB table must hold 256 colours")
+    expected_palettes = {"redoubt-256": palette_rgb, "loombright-256": loom_palette_rgb}
+
+    kpal_path = ART_ROOT / "loombright/palette/palette.kpal"
+    check(kpal_path.exists(), "loombright/palette/palette.kpal missing")
+    if kpal_path.exists():
+        klines = [l.strip() for l in kpal_path.read_text(encoding="utf-8").splitlines()]
+        check(bool(klines) and klines[0] == "kiln-palette 1", "Loombright palette.kpal header must be kiln-palette 1")
+        body = [l for l in klines[1:] if l and not l.startswith(";")]
+        check(len(body) == 256, "Loombright palette.kpal must have 256 entries, got %d" % len(body))
+        kpal_hex = ["#" + l.lower() for l in body]
+        check(kpal_hex == loom_hexes, "Loombright palette.kpal entries must match palette.json")
+    loom_pal_png = ART_ROOT / "loombright/palette/palette.png"
+    if loom_pal_png.exists():
+        pi = parse_png_header(loom_pal_png.read_bytes(), "loombright/palette/palette.png")
+        check(pi["w"] == 256 and pi["h"] == 1, "Loombright palette.png must be 256x1")
+        check(pi["pixels"] == bytes(range(256)), "Loombright palette.png pixels must be indices 0..255")
+        check(pi["palette"] == loom_palette_rgb, "Loombright palette.png PLTE must match palette.json")
+    loom_gpl = ART_ROOT / "loombright/palette/palette.gpl"
+    if loom_gpl.exists():
+        gpl = loom_gpl.read_text(encoding="utf-8")
+        check(gpl.startswith("GIMP Palette"), "Loombright palette.gpl header missing")
+        colour_lines = [l for l in gpl.splitlines() if re.match(r"^\s*\d+\s+\d+\s+\d+\t", l)]
+        check(len(colour_lines) == 256, "Loombright palette.gpl must have 256 colour lines, got %d" % len(colour_lines))
+
     # ---- assets: hash, PNG/SVG/JSON validity, dimensions, coverage ----
     parsed = {}
     kinds = {}
@@ -136,7 +176,12 @@ def main():
             info = parse_png_header(data, rel)
             parsed[rel] = info
             check(info["w"] == a.get("w") and info["h"] == a.get("h"), rel + ": manifest dimensions mismatch")
-            check(info["palette"] == palette_rgb, rel + ": PLTE does not match shared Redoubt palette")
+            pal_key = a.get("palette", "redoubt-256")
+            check(pal_key in expected_palettes, rel + ": unknown palette key " + str(pal_key))
+            expected_plte = expected_palettes.get(pal_key, palette_rgb)
+            if rel.startswith("loombright/"):
+                check(pal_key == "loombright-256", rel + ": Loombright assets must use the loombright-256 palette")
+            check(info["palette"] == expected_plte, rel + ": PLTE does not match declared palette " + str(pal_key))
             transparent = bool(a.get("transparent"))
             if transparent:
                 check(info["trns"] == b"\x00", rel + ": transparent PNG must have tRNS for index 0")
@@ -208,6 +253,18 @@ def main():
         check(parsed.get(rel, {}).get("trns") == b"\x00", rel + ": font sheet must be transparent")
     check_kind("fonts/font_ui_8x8.png", 128, 48, True)
     check_kind("fonts/font_hud_16x16.png", 256, 16, True)
+    for rel in kinds.get("sprite.loom", []):
+        check_kind(rel, 64, 64, True)
+        check(rel.endswith(".png"), rel + ": Loom frames must be PNG")
+    for rel in kinds.get("hud.loom.bar", []):
+        check_kind(rel, 320, 32, False)
+    for rel in kinds.get("hud.loom.emblem", []):
+        check_kind(rel, 64, 64, True)
+    # Loombright font sheets (own 8x8 UI and 16x16 display)
+    check_kind("loombright/fonts/font_ui_8x8.png", 128, 48, True)
+    check_kind("loombright/fonts/font_display_16x16.png", 256, 48, True)
+    for rel in ("loombright/fonts/font_ui_8x8.png", "loombright/fonts/font_display_16x16.png"):
+        check(parsed.get(rel, {}).get("trns") == b"\x00", rel + ": font sheet must be transparent")
 
     # ---- explicit coverage checks ----
     def has(rel):
@@ -363,7 +420,156 @@ def main():
     check(len(exp_set_names) >= 28, "need at least 28 expansion sprite sets, got %d" % len(exp_set_names))
     check(exp_sprite_frames >= 100, "need at least 100 expansion sprite frames, got %d" % exp_sprite_frames)
 
+    # ---- Phase 2 Wave 6C Loombright package coverage ----
+    check(manifest.get("version", 0) >= 3, "manifest version must be at least 3 (Wave 6C)")
+    check("loombright" in manifest.get("palettes", {}), "manifest palettes must declare loombright")
+    loom_meta = manifest.get("loombright", {})
+    check(loom_meta.get("palette") == "loombright/palette/palette.kpal", "manifest loombright palette must be loombright/palette/palette.kpal")
+    check("loombright/fonts/font_ui_8x8.png" in paths, "missing Loombright 8x8 UI font sheet")
+    check("loombright/fonts/font_display_16x16.png" in paths, "missing Loombright 16x16 display font sheet")
+    check("loombright/fonts/font_metrics.json" in paths, "missing Loombright font metrics")
+    check(manifest.get("constraints", {}).get("loombright_palette") == "loombright-256", "manifest constraint loombright_palette missing")
+
+    loom_walls_req = (
+        "wall_workshop_plaster", "wall_timber", "wall_brass_plate", "wall_loom_frame",
+        "wall_axle", "wall_blueprint_panel", "wall_gantry_grate", "wall_glass",
+        "wall_lamp_housing", "wall_curtain",
+    )
+    loom_wall_paths = [rel for rel in walls if rel.startswith("loombright/")]
+    check(len(loom_wall_paths) >= 10, "need at least 10 Loombright wall textures, got %d" % len(loom_wall_paths))
+    for req in loom_walls_req:
+        check(("loombright/textures/walls/%s.png" % req) in walls, "missing Loombright wall texture " + req)
+    loom_doors_req = ("door_gate_brass", "door_gate_iron", "door_shutter_loom", "door_exit_loom")
+    loom_door_paths = [rel for rel in doors if rel.startswith("loombright/")]
+    check(len(loom_door_paths) >= 3, "need at least 3 Loombright gate/door textures, got %d" % len(loom_door_paths))
+    for req in loom_doors_req:
+        check(("loombright/textures/doors/%s.png" % req) in doors, "missing Loombright gate/door texture " + req)
+
+    # own .kfont engine sources (standalone parser; no generator imports)
+    def validate_kfont(rel, expect_name, expect_height, min_glyphs):
+        p = ART_ROOT / rel
+        check(p.exists(), rel + ": missing kfont")
+        if not p.exists():
+            return {}
+        lines = p.read_text(encoding="utf-8").splitlines()
+        check(bool(lines) and lines[0] == "kiln-font 1", rel + ": header must be kiln-font 1")
+        if len(lines) < 2 or lines[1] != "[font]":
+            check(False, rel + ": missing [font] section")
+            return {}
+        fields = {}
+        i = 2
+        while i < len(lines) and lines[i] != "[glyphs]":
+            if "=" in lines[i]:
+                k, v = [x.strip() for x in lines[i].split("=", 1)]
+                fields[k] = v
+            i += 1
+        check(i < len(lines) and lines[i] == "[glyphs]", rel + ": missing [glyphs] section")
+        i += 1
+        glyphs = {}
+        while i < len(lines):
+            line = lines[i]
+            if not line.strip() or line.strip().startswith(";"):
+                i += 1
+                continue
+            parts = line.split()
+            if len(parts) != 4 or parts[0] != "glyph":
+                ERRORS.append(rel + ": bad glyph header at line %d" % (i + 1))
+                break
+            cp, width, advance = int(parts[1]), int(parts[2]), int(parts[3])
+            rows = lines[i + 1:i + 1 + expect_height]
+            check(len(rows) == expect_height, rel + ": glyph %d has %d rows, expected %d" % (cp, len(rows), expect_height))
+            check(all(len(r) == width and set(r) <= set(".#") for r in rows), rel + ": glyph %d rows invalid" % cp)
+            check(1 <= width <= 16 and width <= advance <= 16, rel + ": glyph %d width/advance out of range" % cp)
+            check(cp not in glyphs, rel + ": duplicate glyph %d" % cp)
+            glyphs[cp] = (width, advance, rows)
+            i += 1 + expect_height
+        check(fields.get("name") == expect_name, rel + ": [font] name must equal " + expect_name)
+        check(fields.get("height") == str(expect_height), rel + ": [font] height must be %d" % expect_height)
+        try:
+            lh = int(fields.get("line_height", "0"))
+            fb = int(fields.get("fallback", "0"))
+        except ValueError:
+            lh, fb = 0, 0
+        check(expect_height <= lh <= 24, rel + ": [font] line_height out of range")
+        check(32 <= fb <= 126 and fb in glyphs, rel + ": [font] fallback missing or not a glyph")
+        check(32 in glyphs, rel + ": glyph 32 (space) required")
+        check(len(glyphs) >= min_glyphs, rel + ": need at least %d glyphs, got %d" % (min_glyphs, len(glyphs)))
+        check(len(glyphs) <= 95, rel + ": at most 95 glyphs allowed")
+        return glyphs
+
+    ui_kf = validate_kfont("loombright/fonts/ui.kfont", "ui", 8, 95)
+    check(len(ui_kf) == 95 and sorted(ui_kf) == list(range(32, 127)),
+          "Loombright ui.kfont must cover ASCII 32..126 (95 glyphs)")
+    disp_kf = validate_kfont("loombright/fonts/display.kfont", "display", 16, 46)
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-x/%:.!?":
+        check(ord(ch) in disp_kf, "Loombright display.kfont missing glyph " + ch)
+    check(has("loombright/fonts/font_ui_8x8.png") and has("loombright/fonts/font_display_16x16.png"),
+          "missing Loombright font sheet PNG sources")
+    check(has("loombright/palette/palette.kpal") and has("loombright/palette/palette.gpl"),
+          "missing Loombright palette sources")
+
+    # Loombright sprite sets / frames (21 sets, 58 frames; plus Loom, icons)
+    loom_sprite_frames = 0
+    loom_set_names = set()
+    loom_asset_by_path = {a["path"]: a for a in assets}
+    for rel in paths:
+        if rel.startswith("loombright/sprites/") and rel.endswith(".png"):
+            loom_sprite_frames += 1
+            grp = loom_asset_by_path.get(rel, {}).get("group")
+            check(bool(grp), rel + ": Loombright sprite needs a manifest group")
+            if grp:
+                loom_set_names.add(grp)
+        if rel.startswith("loombright/"):
+            low = rel.lower()
+            for bad in ("weapon", "enemy", "crosshair", "damage", "death"):
+                check(bad not in low, rel + ": Loombright paths must not carry Redoubt combat concept " + bad)
+    check(len(loom_set_names) >= 18, "need at least 18 Loombright sprite sets, got %d" % len(loom_set_names))
+    check(loom_sprite_frames >= 50, "need at least 50 Loombright sprite frames, got %d" % loom_sprite_frames)
+    for req in ("mechanism_toggle", "mechanism_relay", "mechanism_socket", "mechanism_shuttle",
+                "mechanism_dial", "mechanism_gate", "mechanism_lamp",
+                "token_spindle", "token_weft",
+                "loom_centrepiece",
+                "fx_spark", "fx_glow", "fx_solved_sigil"):
+        check(req in loom_set_names, "missing Loombright sprite set " + req)
+    for req, minf in (("mechanism_toggle", 2), ("mechanism_relay", 3), ("mechanism_socket", 2),
+                      ("mechanism_shuttle", 2), ("mechanism_dial", 4), ("mechanism_gate", 2),
+                      ("mechanism_lamp", 2), ("token_spindle", 2),
+                      ("fx_spark", 2), ("fx_glow", 2), ("fx_solved_sigil", 3)):
+        n = sum(1 for rel in paths if rel.startswith("loombright/sprites/") and rel.endswith(".png")
+                and (rel.rsplit("/", 1)[-1].startswith(req + "_")))
+        check(n >= minf, "Loombright set %s needs at least %d frames, got %d" % (req, minf, n))
+    loom_frames = [rel for rel in paths if rel.startswith("loombright/sprites/machines/loom_centrepiece_")]
+    check(len(loom_frames) >= 8, "Loom centrepiece needs at least 8 animation frames, got %d" % len(loom_frames))
+
+    # Loombright HUD icons, emblem, HUD bar, overlay, mockups, layouts, preview
+    loom_icons = [rel for rel in kinds.get("hud.icon", []) if rel.startswith("loombright/")]
+    check(len(loom_icons) >= 6, "need at least 6 Loombright UI icons, got %d" % len(loom_icons))
+    for icon in ("icon_toggle", "icon_relay", "icon_socket", "icon_shuttle", "icon_dial",
+                 "icon_moves", "icon_chamber", "icon_solved", "icon_lamp", "icon_loom"):
+        check(("loombright/hud/%s_16x16.png" % icon) in loom_icons, "missing Loombright UI icon " + icon)
+    check(has("loombright/hud/emblem_loom_64x64.png"), "missing Loombright emblem")
+    check(has("loombright/hud/hud_bar_320x32.png"), "missing Loombright HUD bar")
+    check(has("loombright/hud/overlay_dim_320x200.png"), "missing Loombright dim overlay")
+    loom_mockups_required = ("title_320x200.png", "chapter_select_320x200.png",
+                             "win_320x200.png", "credits_320x200.png")
+    for mock in loom_mockups_required:
+        check(has("loombright/mockups/" + mock), "missing Loombright mockup " + mock)
+    check(len([rel for rel in kinds.get("mockup", []) if rel.startswith("loombright/")]) >= 4,
+          "need at least 4 Loombright mockups")
+    for layout in ("hud_field_layout.svg", "screen_flow.svg"):
+        check(has("loombright/layouts/" + layout), "missing Loombright layout " + layout)
+    check(has("loombright/previews/overview.png"), "missing Loombright overview contact sheet")
+    counts_meta = loom_meta.get("counts", {})
+    check(counts_meta.get("wall_textures") == len(loom_wall_paths), "manifest loombright wall count mismatch")
+    check(counts_meta.get("gate_textures") == len(loom_door_paths), "manifest loombright gate count mismatch")
+    check(counts_meta.get("sprite_sets") == len(loom_set_names), "manifest loombright sprite set count mismatch")
+    check(counts_meta.get("sprite_frames") == loom_sprite_frames,
+          "manifest loombright sprite frame count mismatch (%s vs %d)" % (counts_meta.get("sprite_frames"), loom_sprite_frames))
+    check(counts_meta.get("loom_frames") == len(loom_frames), "manifest loombright Loom frame count mismatch")
+    check(counts_meta.get("ui_icons") == len(loom_icons), "manifest loombright UI icon count mismatch")
+
     # manifest groups: frames must exist on disk
+    loom_group_names = set()
     for g in manifest.get("groups", []):
         check(bool(g.get("name")) and bool(g.get("frames", g.get("states"))), "group missing frames")
         if g["name"] == "crosshair_states":
@@ -372,6 +578,27 @@ def main():
         elif g["name"] == "emblem_states":
             for st in g["states"]:
                 check(has("hud/emblem_%s_28x28.png" % st), "group emblem missing state " + st)
+        if g["name"] in loom_set_names or g["name"] in ("loom_ui_icons", "loom_emblem"):
+            loom_group_names.add(g["name"])
+            if g["name"] == "loom_ui_icons":
+                for st in g.get("states", []):
+                    check(has("loombright/hud/%s_16x16.png" % st), "loom_ui_icons missing icon state " + st)
+            elif g["name"] == "loom_emblem":
+                check(has("loombright/hud/emblem_loom_64x64.png"), "loom_emblem group missing emblem asset")
+            else:
+                check("frames" in g, "Loombright sprite group %s must list frames" % g["name"])
+                for fr in g.get("frames", []):
+                    fname = fr["frame"]
+                    candidates = [
+                        "loombright/sprites/mechanisms/%s_%s.png" % (g["name"], fname),
+                        "loombright/sprites/items/%s_%s.png" % (g["name"], fname),
+                        "loombright/sprites/machines/%s_%s.png" % (g["name"], fname),
+                        "loombright/sprites/fx/%s_%s.png" % (g["name"], fname),
+                    ]
+                    check(any(has(c) for c in candidates),
+                          "Loombright group %s missing frame %s" % (g["name"], fname))
+    check(loom_group_names == loom_set_names | {"loom_ui_icons", "loom_emblem"},
+          "Loombright manifest groups must cover every Loombright sprite set plus icons and emblem")
 
     # ---- no stray files inside assets/source/art ----
     covered = set(paths)
@@ -400,6 +627,14 @@ def main():
                        "warden", "cobalt", "ivory", "loombright", "kui", "expansion",
                        "mechanism", "chapter select"):
             check(needle in low, "docs/ART.md missing required content: " + needle)
+        for needle in ("loombright/palette/palette.kpal", "kiln-palette 1", "font_ui_8x8.png",
+                       "font_display_16x16.png", "ui.kfont", "display.kfont",
+                       "wall_workshop_plaster", "wall_loom_frame", "wall_blueprint_panel",
+                       "door_gate_brass", "door_exit_loom", "loom_centrepiece",
+                       "fx_solved_sigil", "title_320x200.png", "chapter_select_320x200.png",
+                       "win_320x200.png", "credits_320x200.png", "the loom sings",
+                       "hud_field_layout.svg"):
+            check(needle in low, "docs/ART.md missing Loombright content: " + needle)
         check("TBD" not in t and "TODO" not in t, "docs/ART.md contains TBD/TODO")
     if hud_doc.exists():
         t = hud_doc.read_text(encoding="utf-8")
@@ -409,6 +644,10 @@ def main():
                        "chapter select", "warden", "kui", "cobalt", "ivory", "expanded",
                        "hud.field", "hud.sprite", "ammo", "boss"):
             check(needle in low, "docs/HUD.md missing required content: " + needle)
+        for needle in ("loombright", "hud_bar_320x32", "field 0", "field 5",
+                       "reset chamber", "prompt", "no crosshair", "no weapon overlay",
+                       "keyboard", "hud_field_layout.svg", "the loom sings"):
+            check(needle in low, "docs/HUD.md missing Loombright content: " + needle)
         check("TBD" not in t and "TODO" not in t, "docs/HUD.md contains TBD/TODO")
 
     # ---- credits ----
@@ -416,10 +655,20 @@ def main():
     check(credits_path.exists(), "assets/CREDITS.md missing")
     if credits_path.exists():
         ct = credits_path.read_text(encoding="utf-8")
+        credit_lines = ct.splitlines()
         for rel in sorted(paths):
             check(rel in ct, "assets/CREDITS.md missing provenance row for " + rel)
+            if rel.startswith("loombright/"):
+                rows = [ln for ln in credit_lines if rel in ln]
+                check(any("CC0-1.0" in ln for ln in rows),
+                      "assets/CREDITS.md provenance row for %s must state CC0-1.0" % rel)
         for rel in ["README.md", "manifest.json"] + ["tools/" + p.name for p in sorted(TOOLS_DIR.glob("*.py"))]:
             check(rel in ct, "assets/CREDITS.md missing provenance row for " + rel)
+        for p in sorted(TOOLS_DIR.glob("loom_*.py")):
+            rel = "tools/" + p.name
+            rows = [ln for ln in credit_lines if rel in ln]
+            check(any("MIT OR Apache-2.0" in ln for ln in rows),
+                  "assets/CREDITS.md provenance row for %s must state MIT OR Apache-2.0" % rel)
         low = ct.lower()
         check("cc0-1.0" in low, "CREDITS missing CC0-1.0")
         check("wolfenstein" in low, "CREDITS missing Wolf3D/id exclusion statement")
