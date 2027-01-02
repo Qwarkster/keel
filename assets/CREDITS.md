@@ -649,3 +649,143 @@ merge.
 | Path | Description | Author / tool | Date | Licence |
 |---|---|---|---|---|
 | `assets/source/README.md` | Source-asset directory index: original source art and audio live under `assets/source/` before pipeline conversion and every asset is recorded in `assets/CREDITS.md`. | M0 bootstrap | 2026-12-30 | CC0-1.0 |
+
+## Phase 2 Wave 6C - Loombright original art package (2027-01-02)
+
+- **Author:** `frontend` (UI/design engineer), created for Qwarkster/keel.
+- **Method:** authored from scratch with the in-repo deterministic generator
+  `assets/source/art/tools/generate_art.py` plus the Loombright modules
+  `loom_artlib.py`, `loom_textures.py`, `loom_sprites.py` and `loom_screens.py`
+  (Python 3 standard library only; no third-party packages, network calls, stock
+  art, ripped art or third-party fonts). The small raycaster in `loom_screens.py`
+  is mockup composition tooling, not engine code.
+- **Originality:** the Loombright 256-colour palette, 8x8 UI and 16x16 display
+  bitmap fonts, `.kfont` sources, 12 wall textures, 4 gate/door textures, 21 sprite
+  sets (58 frames, including the 10-frame Great Loom centrepiece), 10 UI icons,
+  emblem, HUD bar, overlay, 8 mockups, 2 SVG layouts and contact sheet are all
+  original to Keel. Motifs are original to Loombright: warp/weft grid, shuttle
+  chevron, thread spindle, clock gear, loom comb and lantern frame. No weapons,
+  enemies, gore, crosshair or damage art; no Wolfenstein 3D / id Software assets,
+  names, textures, sprites, fonts, logos or trademarks; no third-party insignia.
+- **Licence:** all Loombright art, palette, fonts, `.kfont`, mockups, layouts and
+  docs below are **CC0-1.0**; the Loombright generator modules
+  (`assets/source/art/tools/loom_*.py`) are **MIT OR Apache-2.0**.
+- **Verification:** `python3 -B assets/source/art/tools/generate_art.py --check`
+  and `python3 -B assets/source/art/tools/verify_art.py` (see `docs/ART.md`
+  section 12 and `docs/HUD.md` section 11). The SHA-256 digest of every asset is
+  recorded in `assets/source/art/manifest.json` (manifest version 3).
+
+| File | Description | Author / generator | Date | Licence |
+|---|---|---|---|---|
+| `assets/source/art/tools/loom_artlib.py` | Loombright 256-colour palette (.kpal/JSON/GPL), original 8x8 UI and 16x16 display bitmap fonts, .kfont writers, palette-aware Canvas/PNG helpers. | frontend | 2027-01-02 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/loom_textures.py` | Loombright 64x64 wall and gate/door texture generators (12 walls, 4 gates). | frontend | 2027-01-02 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/loom_sprites.py` | Loombright sprite generators: 9 mechanisms, 3 tokens, 3 chamber machines, 10-frame Great Loom centrepiece, 5 FX sets, 10 UI icons and emblem. | frontend | 2027-01-02 | MIT OR Apache-2.0 |
+| `assets/source/art/tools/loom_screens.py` | Loombright HUD bar, dim overlay, 8 mockups, 2 annotated SVG layouts and review contact sheet. | frontend | 2027-01-02 | MIT OR Apache-2.0 |
+| `assets/source/art/loombright/fonts/display.kfont` | Loombright 16x16 display font in kiln-font 1 format: 16 px height, 16 px line height, uppercase, digits and signs with 16 px advance. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/fonts/font_display_16x16.png` | Original Loombright 16x16 display bitmap font: space, A-Z, digits and signs in 16x3 cells of 16x16 px, white ink on transparent. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/fonts/font_metrics.json` | Loombright bitmap font metrics: 8x8 UI and 16x16 display cell sizes, advances, glyph order and baseline rules. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/fonts/font_ui_8x8.png` | Original Loombright bitmap UI font: ASCII 32-126 in 16x6 cells of 8x8 px, white ink on transparent. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/fonts/ui.kfont` | Loombright 8x8 UI font in kiln-font 1 format: 8 px height, 8 px line height, ASCII 32-126, 5 px glyph masks with 8 px advance. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/emblem_loom_64x64.png` | Loombright emblem: brass-rimmed indigo seal with warp grid, central lantern-shuttle motif and gear teeth. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/hud_bar_320x32.png` | Loombright minimal HUD bar base (320x32 at y=168): chamber, objective, chapter, moves, progress and solved wells plus icon sockets; no crosshair or weapon overlay. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_chamber_16x16.png` | Chamber doorway UI icon with lantern. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_dial_16x16.png` | Four-position dial UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_lamp_16x16.png` | Lantern UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_loom_16x16.png` | Great Loom UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_moves_16x16.png` | Move-counter step UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_relay_16x16.png` | Relay/coil UI icon with chevron. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_shuttle_16x16.png` | Shuttle block UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_socket_16x16.png` | Socket plate UI icon (seated). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_solved_16x16.png` | Chamber-solved tick UI icon. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/icon_toggle_16x16.png` | Toggle lever UI icon (on state). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/hud/overlay_dim_320x200.png` | Transparent indexed 50 percent 1 px checker dim overlay for the Loombright pause screen. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/layouts/hud_field_layout.svg` | Annotated Loombright 320x32 HUD field layout: embedded populated example at 2x, exact field wells 0-5, prompt/message widgets, icon slots and no-crosshair notes. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/layouts/screen_flow.svg` | Loombright screen and chamber flow diagram: title, chapter gallery, controls, volume, credits, play, pause, win and the nine-chamber map. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/chapter_select_320x200.png` | Loombright Chapter Select gallery mockup: Draft Floor and Gantry chamber rows, Loomheart finale, locked/solved/selected states, nine-pip progress strip and BACK row. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/controls_320x200.png` | Loombright Controls mockup: keyboard-only bindings (step, turn, use, reset, pause, menu), no mouse rows because mouse look is off. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/credits_320x200.png` | Loombright Credits mockup: Loombright emblem, original-work statement, licences and no-third-party copy. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/gameplay_320x200.png` | Loombright gameplay reference: raycast chamber view from Loombright textures with mechanism sprites, prompt and message lines and the populated 320x32 HUD bar; no crosshair or weapon overlay. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/pause_320x200.png` | Loombright pause mockup: dim overlay, PAUSED panel and RESUME/RESET CHAMBER/CONTROLS/VOLUME/RETURN TO TITLE rows. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/title_320x200.png` | Loombright title mockup: indigo mill hall with lantern posts and the Great Loom, LOOMBRIGHT logo lockup, START/CHAPTER SELECT/CONTROLS/VOLUME/CREDITS menu. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/volume_320x200.png` | Loombright Volume mockup: Master/Music/SFX ten-segment meters, host volume note and selected-row state. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/mockups/win_320x200.png` | Loombright win screen mockup: THE LOOM SINGS with the radiant Loom centrepiece, moves and chambers-solved stats, CONTINUE/TITLE rows. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/palette/palette.gpl` | GIMP/Aseprite palette swatch file for authoring Loombright art in external pixel tools. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/palette/palette.json` | Loombright 256-colour palette metadata: 16 system colours and 15 sixteen-step ramps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/palette/palette.kpal` | Loombright 256-colour indexed palette in kiln-palette 1 format: 16 system colours and 15 sixteen-step ramps; warm workshop/blueprint palette distinct from Redoubt. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/palette/palette.png` | Loombright 256x1 indexed palette strip; pixel x maps to palette index x. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/palette/palette_sheet.png` | Labeled Loombright palette swatch sheet showing all 15 ramps and 16 system colours. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/previews/overview.png` | Review contact sheet of the Loombright palette, fonts, textures, sprites, Loom frames, HUD and mockups (not a runtime asset). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_glow_00.png` | Warm glow pulse, small warm halo. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_glow_01.png` | Warm glow pulse, bright halo core. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_glow_02.png` | Warm glow pulse, fading ring. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_lantern_halo_00.png` | Lantern halo pulse, soft halo ring. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_lantern_halo_01.png` | Lantern halo pulse, wide halo ring with spark. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_solved_sigil_00.png` | Chamber-solved warp sigil, seed cross. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_solved_sigil_01.png` | Chamber-solved warp sigil, expanding diamond. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_solved_sigil_02.png` | Chamber-solved warp sigil, full warp sigil with lantern. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_solved_sigil_03.png` | Chamber-solved warp sigil, settled sigil with green ticks. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_spark_00.png` | Mechanism spark burst, seed spark. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_spark_01.png` | Mechanism spark burst, star burst. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_spark_02.png` | Mechanism spark burst, fading specks. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_thread_trail_00.png` | Golden thread trail, dash frame A. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/fx/fx_thread_trail_01.png` | Golden thread trail, dash frame B with bright head. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_bobbin_00.png` | Collectible wound bobbin token, idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_bobbin_01.png` | Collectible wound bobbin token, hover (-1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_spindle_00.png` | Collectible thread spindle token, idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_spindle_01.png` | Collectible thread spindle token, hover (-1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_weft_00.png` | Collectible weft shuttle token, idle frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/items/token_weft_01.png` | Collectible weft shuttle token, hover (-1 px) and glint frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_00.png` | The Great Loom centrepiece, 00 dormant frame (unpowered loom, dark warp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_01.png` | The Great Loom centrepiece, 01 spark frame (first spark at the heddle). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_02.png` | The Great Loom centrepiece, 02 gears turn frame (drive gears begin to rotate). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_03.png` | The Great Loom centrepiece, 03 warp tension frame (warp threads tighten and brighten). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_04.png` | The Great Loom centrepiece, 04 shuttle enters frame (shuttle crosses left to right). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_05.png` | The Great Loom centrepiece, 05 weft laid frame (woven band appears on the cloth beam). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_06.png` | The Great Loom centrepiece, 06 lanterns lit frame (twin lanterns glow warm). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_07.png` | The Great Loom centrepiece, 07 golden weave frame (golden weft threads glow across the warp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_08.png` | The Great Loom centrepiece, 08 full song frame (loom singing at full brightness with halo). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/loom_centrepiece_09.png` | The Great Loom centrepiece, 09 sustained glow frame (settled radiant loom, holds). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_bell_00.png` | Brass signal bell on a timber post, rest frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_bell_01.png` | Brass signal bell on a timber post, active/animated frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_dye_vat_00.png` | Copper dye vat, rest frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_dye_vat_01.png` | Copper dye vat, active/animated frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_winding_drum_00.png` | Winding drum on an oak stand, rest frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/machines/machine_winding_drum_01.png` | Winding drum on an oak stand, active/animated frame. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_counterweight_00.png` | Hanging brass counterweight in timber guides, low stop. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_counterweight_01.png` | Hanging brass counterweight in timber guides, high stop (green latch lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_dial_00.png` | Four-position brass dial wheel, position 0 (pointer up). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_dial_01.png` | Four-position brass dial wheel, position 1 (pointer right). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_dial_02.png` | Four-position brass dial wheel, position 2 (pointer down). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_dial_03.png` | Four-position brass dial wheel, position 3 (pointer left). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_gate_00.png` | Brass sliding gate in a timber-and-brass frame, closed (brass leaves across the opening). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_gate_01.png` | Brass sliding gate in a timber-and-brass frame, open (leaves retracted, warm passage). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_lamp_00.png` | Hanging brass lantern, off (dark glass). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_lamp_01.png` | Hanging brass lantern, lit (flame core and halo). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_relay_00.png` | Relay coil box with status lamp, off (dark coil, red lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_relay_01.png` | Relay coil box with status lamp, on (warm coil, amber lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_relay_02.png` | Relay coil box with status lamp, powered (bright core, gold chevrons and halo). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_shuttle_00.png` | Solid cloth-wrapped shuttle block with brass caps, rest block. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_shuttle_01.png` | Solid cloth-wrapped shuttle block with brass caps, contact highlight rim. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_shuttle_02.png` | Solid cloth-wrapped shuttle block with brass caps, seated on socket with glow. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_socket_00.png` | Floor socket plate, empty (recess with chevron outline). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_socket_01.png` | Floor socket plate, pressed (seated brass pad, green ring). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_toggle_00.png` | Wall-mounted toggle lever, off (lever down, red lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_toggle_01.png` | Wall-mounted toggle lever, on (lever up, green lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_valve_00.png` | Dye valve wheel with spout, closed (red lamp). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/sprites/mechanisms/mechanism_valve_01.png` | Dye valve wheel with spout, open (green lamp, patina drip). | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/doors/door_exit_loom.png` | Loomheart exit door: oak double leaves, glowing lantern window, golden warp sunburst, brass rings and chevron threshold. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/doors/door_gate_brass.png` | Brass sliding gate: twin slatted leaves, gear crest, warp-chevron seam, escutcheon and riveted kick plate. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/doors/door_gate_iron.png` | Iron portcullis gate: dark passage behind five collared bars with a brass lock box. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/doors/door_shutter_loom.png` | Timber loft shutter: horizontal oak boards, diagonal brass braces, amber peek window, hinge plates and pull ring. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_axle.png` | Line-shaft axle with steel shaft, brass bearing collars, central drive gear and oil drips. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_blueprint_panel.png` | Indigo blueprint panel in an oak frame: cream warp-grid schematic, gear drawing and dimension marks. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_brass_plate.png` | Riveted brass plates with a stamped gear-and-warp medallion, brushed highlights and patina drips. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_curtain.png` | Heavy wool curtain with indigo and rose folds, woven gold trim bands and a braided tie-back. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_gantry_grate.png` | Iron catwalk grating over a dark pit: diagonal mesh, load bars, riveted plates and brass pins. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_glass.png` | Leaded mill window: indigo panes with mist reflections and a warm candle-lit centre pane. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_lamp_housing.png` | Brass wall lantern with amber glass panes, caged bars, flame core and warm halo on an indigo wall. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_loom_frame.png` | Oak loom frame with warp threads, brass heddle comb crossbar and hanging tension weights. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_timber.png` | Vertical oak timber boards with grain, knots, iron cross beam and riveted strap. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_warp_thread.png` | Loom warp wall variant: dense bone, gold and rose threads between oak beams with a brass heddle bar. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_weft_rack.png` | Loom weft rack variant: oak shelves lined with dyed thread spools and brass end caps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+| `assets/source/art/loombright/textures/walls/wall_workshop_plaster.png` | Workshop lime-plaster wall: exposed brick patch, hairline cracks, damp patina stain, timber skirting and peg rail. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
