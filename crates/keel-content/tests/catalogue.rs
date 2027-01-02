@@ -107,13 +107,19 @@ fn legacy_v1_catalogue_entry_is_deterministic_fallback() {
     let game = catalogue_game(&pkg, "redoubt").expect("legacy catalogue entry");
     assert_eq!(game.slug, "redoubt");
     assert_eq!(game.title, "Redoubt");
-    assert_eq!(game.tagline, "Redoubt - Keel engine demo");
+    assert_eq!(game.tagline, "Signal fortress action");
     assert_eq!(game.pack, "games/redoubt.kpak");
-    assert_eq!(game.abi, 1);
+    assert_eq!(game.abi, 2);
     assert!(game.mouse_look);
     assert!(!game.crosshair);
-    assert!(!game.weapon_overlay);
-    assert!(game.screens.is_empty());
+    assert!(game.weapon_overlay);
+    assert_eq!(
+        game.screens
+            .iter()
+            .map(|s| s.id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["play", "title", "controls", "credits", "pause", "death", "win"]
+    );
     assert_eq!(game.controls[0].action, "move_forward");
     assert_eq!(game.controls[0].label, "Move forward");
     assert_eq!(game.controls[0].tokens, vec!["KeyW"]);
@@ -125,8 +131,9 @@ fn legacy_v1_catalogue_entry_is_deterministic_fallback() {
     let pos_vmv2 = json.find("\"slug\": \"vmv2\"").unwrap();
     assert!(pos_redoubt < pos_vmv2, "games must sort by slug bytewise");
 
-    let bad = catalogue_game(&pkg, "Bad Slug").unwrap_err();
-    assert!(bad.contains("slug"), "{bad}");
+    // Version 2 packs take their slug from [meta]; the legacy_slug argument is unused.
+    let ignored = catalogue_game(&pkg, "Bad Slug").expect("v2 slug comes from [meta]");
+    assert_eq!(ignored.slug, "redoubt");
 }
 
 #[test]

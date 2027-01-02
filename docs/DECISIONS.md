@@ -157,7 +157,7 @@ remains the bootstrap verbatim copy and its direction is unchanged:
 5. **Scope:** no phase-2 work (WebGL2, hi-res, editor, touch/gamepad, saves,
    demo hosting hardening) before M4 sign-off.
 
-## DR-003 — Content-defined UI/HUD/screens and additive ABI v2 (2027-01-01) — proposed
+## DR-003 — Content-defined UI/HUD/screens and additive ABI v2 (2027-01-01) — accepted (2027-01-02)
 
 **Decision.** UI/HUD/screen layout becomes content: a versioned `.kui` descriptor
 referenced by `game.kiln`, parsed/validated by `keel-content` and rendered by
@@ -181,7 +181,7 @@ from the same source as the framebuffer screens.
 golden render tests; grep proves no Redoubt strings in `crates/**` and
 `web/**`; both packs validate and replay deterministically.
 
-## DR-004 — Script VM and content contract v2 (2027-01-01) — proposed
+## DR-004 — Script VM and content contract v2 (2027-01-01) — accepted (2027-01-02)
 
 **Decision.** Packages may split scripts across multiple `.ks` files via a
 manifest `[scripts]` list compiled into one flat-namespace program (deterministic
@@ -204,7 +204,7 @@ duplicate-name diagnostics; entity-var/spawn determinism (state hashes stable
 across replays, change when vars/spawns change, identical native vs wasm);
 existing replays pass with documented golden updates.
 
-## DR-005 — Player/weapon generalisation and multi-game packaging (2027-01-01) — proposed
+## DR-005 — Player/weapon generalisation and multi-game packaging (2027-01-01) — accepted (2027-01-02)
 
 **Decision.** Weapon slots extend to `0..=7`; ammo pools are script-owned (the
 engine `player.ammo` remains for compatibility); `.kui` selects whether a

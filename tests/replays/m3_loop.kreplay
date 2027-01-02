@@ -1,5 +1,5 @@
 kiln-replay 1
-pack_sha256 = 02c4f81ed9e23f2ed1b18ad6636d00cb437481e9c87b0e994b6db616174104b0
+pack_sha256 = 4b1c3fe0a3923bad6d2c4d076942d2e0eaf672c7fa41f0b0230477375ea98011
 seed = 1337
 ticks = 2785
 ; Redoubt final loop: title/controls/credits/volume -> landing (keys, doors, triggers, pickups, treasures, both weapons, sentinel+hound AI, pause/resume, exit) -> vault (crimson gate, ambush, core, vault gate, exit gate) -> win -> title.
