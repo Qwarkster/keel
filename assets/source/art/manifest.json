@@ -1,13 +1,40 @@
 {
   "schema": "keel.art-manifest.v1",
-  "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion",
-  "version": 2,
+  "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion + Phase 2 Wave 6C Loombright original art package",
+  "version": 3,
   "generated_on": "2026-12-30",
   "expansion_on": "2027-01-01",
+  "loombright_on": "2027-01-02",
   "generated_by": "assets/source/art/tools/generate_art.py",
   "license": "CC0-1.0",
   "palette": "palette/palette.json",
   "palette_entries": 256,
+  "palettes": {
+    "redoubt": "palette/palette.json",
+    "loombright": "loombright/palette/palette.json"
+  },
+  "loombright": {
+    "palette": "loombright/palette/palette.kpal",
+    "palette_json": "loombright/palette/palette.json",
+    "palette_entries": 256,
+    "fonts": {
+      "ui": "loombright/fonts/font_ui_8x8.png",
+      "display": "loombright/fonts/font_display_16x16.png",
+      "metrics": "loombright/fonts/font_metrics.json",
+      "ui_kfont": "loombright/fonts/ui.kfont",
+      "display_kfont": "loombright/fonts/display.kfont"
+    },
+    "counts": {
+      "wall_textures": 12,
+      "gate_textures": 4,
+      "sprite_sets": 21,
+      "sprite_frames": 58,
+      "loom_frames": 10,
+      "ui_icons": 10,
+      "mockups": 8,
+      "layouts": 2
+    }
+  },
   "constraints": {
     "logical_resolution": [
       320,
@@ -99,6 +126,55 @@
       "shell",
       "cell",
       "charge"
+    ],
+    "loombright_palette": "loombright-256",
+    "loombright_wall_textures": 12,
+    "loombright_gate_textures": 4,
+    "loombright_sprite_sets": 21,
+    "loombright_sprite_frames": 58,
+    "loombright_loom_frames": 10,
+    "loombright_ui_icons": 10,
+    "loombright_mockups": 8,
+    "loombright_layouts": 2,
+    "loombright_font_cell_ui": [
+      8,
+      8
+    ],
+    "loombright_font_cell_display": [
+      16,
+      16
+    ],
+    "loombright_hud_bar": [
+      320,
+      32
+    ],
+    "loombright_mechanism_sets": [
+      "mechanism_counterweight",
+      "mechanism_dial",
+      "mechanism_gate",
+      "mechanism_lamp",
+      "mechanism_relay",
+      "mechanism_shuttle",
+      "mechanism_socket",
+      "mechanism_toggle",
+      "mechanism_valve"
+    ],
+    "loombright_token_sets": [
+      "token_bobbin",
+      "token_spindle",
+      "token_weft"
+    ],
+    "loombright_machine_sets": [
+      "machine_bell",
+      "machine_dye_vat",
+      "machine_winding_drum"
+    ],
+    "loombright_fx_sets": [
+      "fx_glow",
+      "fx_lantern_halo",
+      "fx_solved_sigil",
+      "fx_spark",
+      "fx_thread_trail"
     ]
   },
   "groups": [
@@ -1005,6 +1081,523 @@
         }
       ],
       "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts."
+    },
+    {
+      "name": "mechanism_toggle",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_relay",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        },
+        {
+          "frame": "02",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_socket",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_shuttle",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        },
+        {
+          "frame": "02",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_dial",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        },
+        {
+          "frame": "02",
+          "ticks": 0
+        },
+        {
+          "frame": "03",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_gate",
+      "category": "mechanism",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_lamp",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_counterweight",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "mechanism_valve",
+      "category": "mechanism",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 0
+        }
+      ],
+      "loop": "state frames are driven by scripts/content; each frame holds until state changes."
+    },
+    {
+      "name": "token_spindle",
+      "category": "item",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 20
+        },
+        {
+          "frame": "01",
+          "ticks": 20
+        }
+      ],
+      "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint."
+    },
+    {
+      "name": "token_weft",
+      "category": "item",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 20
+        },
+        {
+          "frame": "01",
+          "ticks": 20
+        }
+      ],
+      "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint."
+    },
+    {
+      "name": "token_bobbin",
+      "category": "item",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 20
+        },
+        {
+          "frame": "01",
+          "ticks": 20
+        }
+      ],
+      "loop": "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint."
+    },
+    {
+      "name": "machine_winding_drum",
+      "category": "machine",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 12
+        }
+      ],
+      "loop": "frame 00 idle holds; frame 01 is the active loop (12 ticks); driven by scripts/content."
+    },
+    {
+      "name": "machine_dye_vat",
+      "category": "machine",
+      "frame_size": [
+        48,
+        48
+      ],
+      "anchor": "bottom-center (24, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 12
+        }
+      ],
+      "loop": "frame 00 idle holds; frame 01 is the active loop (12 ticks); driven by scripts/content."
+    },
+    {
+      "name": "machine_bell",
+      "category": "machine",
+      "frame_size": [
+        32,
+        48
+      ],
+      "anchor": "bottom-center (16, 47) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 12
+        }
+      ],
+      "loop": "frame 00 idle holds; frame 01 is the active loop (12 ticks); driven by scripts/content."
+    },
+    {
+      "name": "fx_spark",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "anchor": "bottom-center (8, 15) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 3
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        },
+        {
+          "frame": "02",
+          "ticks": 6
+        }
+      ],
+      "loop": "short loop while active; hidden otherwise."
+    },
+    {
+      "name": "fx_glow",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "anchor": "bottom-center (8, 15) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 5
+        },
+        {
+          "frame": "02",
+          "ticks": 7
+        }
+      ],
+      "loop": "short loop while active; hidden otherwise."
+    },
+    {
+      "name": "fx_thread_trail",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "anchor": "bottom-center (8, 15) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 3
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        }
+      ],
+      "loop": "short loop while active; hidden otherwise."
+    },
+    {
+      "name": "fx_lantern_halo",
+      "category": "fx",
+      "frame_size": [
+        16,
+        16
+      ],
+      "anchor": "bottom-center (8, 15) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 6
+        },
+        {
+          "frame": "01",
+          "ticks": 8
+        }
+      ],
+      "loop": "short loop while active; hidden otherwise."
+    },
+    {
+      "name": "fx_solved_sigil",
+      "category": "fx",
+      "frame_size": [
+        32,
+        32
+      ],
+      "anchor": "bottom-center (16, 31) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 4
+        },
+        {
+          "frame": "01",
+          "ticks": 5
+        },
+        {
+          "frame": "02",
+          "ticks": 6
+        },
+        {
+          "frame": "03",
+          "ticks": 0
+        }
+      ],
+      "loop": "one-shot burst ending in the held final frame."
+    },
+    {
+      "name": "loom_centrepiece",
+      "category": "machine",
+      "frame_size": [
+        64,
+        64
+      ],
+      "anchor": "bottom-center (32, 63) in frame",
+      "frames": [
+        {
+          "frame": "00",
+          "ticks": 0
+        },
+        {
+          "frame": "01",
+          "ticks": 4
+        },
+        {
+          "frame": "02",
+          "ticks": 6
+        },
+        {
+          "frame": "03",
+          "ticks": 6
+        },
+        {
+          "frame": "04",
+          "ticks": 5
+        },
+        {
+          "frame": "05",
+          "ticks": 5
+        },
+        {
+          "frame": "06",
+          "ticks": 6
+        },
+        {
+          "frame": "07",
+          "ticks": 6
+        },
+        {
+          "frame": "08",
+          "ticks": 10
+        },
+        {
+          "frame": "09",
+          "ticks": 0
+        }
+      ],
+      "loop": "one-shot on solve: frame 00 (dormant) holds; 01 -> 08 plays once (48 ticks); frame 09 (sustained glow) holds."
+    },
+    {
+      "name": "loom_ui_icons",
+      "category": "hud",
+      "frame_size": [
+        16,
+        16
+      ],
+      "states": [
+        "icon_chamber",
+        "icon_dial",
+        "icon_lamp",
+        "icon_loom",
+        "icon_moves",
+        "icon_relay",
+        "icon_shuttle",
+        "icon_socket",
+        "icon_solved",
+        "icon_toggle"
+      ],
+      "loop": "static 16x16 UI icons (toggle, relay, socket, shuttle, dial, moves, chamber, solved, lamp, loom); index 0 transparent."
+    },
+    {
+      "name": "loom_emblem",
+      "category": "hud",
+      "frame_size": [
+        64,
+        64
+      ],
+      "states": [
+        "default"
+      ],
+      "loop": "static emblem used by the title, credits and win mockups."
     }
   ],
   "assets": [
@@ -1343,6 +1936,1498 @@
       "bytes": 24761,
       "sha256": "2b6f31b5aa5c18419c7bad708efddea53533ad26c0edea54afa1a00e7ddb1c6f",
       "self_contained": true
+    },
+    {
+      "path": "loombright/fonts/display.kfont",
+      "kind": "font.kfont",
+      "format": "kfont",
+      "description": "Loombright 16x16 display font in kiln-font 1 format: 16 px height, 16 px line height, uppercase, digits and signs with 16 px advance.",
+      "bytes": 10345,
+      "sha256": "4dbeb95ade075225630ec565f51a6287d4c76a9169563ade00beb8d2bd3589cc",
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/fonts/font_display_16x16.png",
+      "kind": "font",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 256,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Original Loombright 16x16 display bitmap font: space, A-Z, digits and signs in 16x3 cells of 16x16 px, white ink on transparent.",
+      "bytes": 1276,
+      "sha256": "3a0fb2f08bfc2d7e8a5dd8c4459b8fc118eecf508601e0e83507a6558f638d91"
+    },
+    {
+      "path": "loombright/fonts/font_metrics.json",
+      "kind": "font.metrics",
+      "format": "json",
+      "description": "Loombright bitmap font metrics: 8x8 UI and 16x16 display cell sizes, advances, glyph order and baseline rules.",
+      "bytes": 1506,
+      "sha256": "a503bb1954f51ea29d22c18b2d2a5804b3289a4915150b91690c08049e3da68a",
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/fonts/font_ui_8x8.png",
+      "kind": "font",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 128,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Original Loombright bitmap UI font: ASCII 32-126 in 16x6 cells of 8x8 px, white ink on transparent.",
+      "bytes": 1451,
+      "sha256": "b0a5afcfb41cbc8476830ff9d1111885ae2e71dcf6118a05f42cb2c16bdb8d39"
+    },
+    {
+      "path": "loombright/fonts/ui.kfont",
+      "kind": "font.kfont",
+      "format": "kfont",
+      "description": "Loombright 8x8 UI font in kiln-font 1 format: 8 px height, 8 px line height, ASCII 32-126, 5 px glyph masks with 8 px advance.",
+      "bytes": 5901,
+      "sha256": "c9219eb47568a62fe2876cfb0947bd86c68623ef9a87cab929f8d34fbac9d155",
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/hud/emblem_loom_64x64.png",
+      "kind": "hud.loom.emblem",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Loombright emblem: brass-rimmed indigo seal with warp grid, central lantern-shuttle motif and gear teeth.",
+      "bytes": 1415,
+      "sha256": "d28a5543818cb3d6083d212ad5aeb3719228a084aaf49e26e100303405439225"
+    },
+    {
+      "path": "loombright/hud/hud_bar_320x32.png",
+      "kind": "hud.loom.bar",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 32,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright minimal HUD bar base (320x32 at y=168): chamber, objective, chapter, moves, progress and solved wells plus icon sockets; no crosshair or weapon overlay.",
+      "bytes": 1661,
+      "sha256": "da6530cd3097a40fc6f0d73563f2de08969e2fb56192aa0c2c3353f90ecfa4bc"
+    },
+    {
+      "path": "loombright/hud/icon_chamber_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber doorway UI icon with lantern.",
+      "bytes": 900,
+      "sha256": "a419e5bdc29c4582d24b0d6e8d49261ac2d7f0ed3419ad0300880ddbc0b84635"
+    },
+    {
+      "path": "loombright/hud/icon_dial_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Four-position dial UI icon.",
+      "bytes": 932,
+      "sha256": "69f11b8c867148d8402e709ffacfc1dd84a159543703ea6665be9dd5ab3b2257"
+    },
+    {
+      "path": "loombright/hud/icon_lamp_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Lantern UI icon.",
+      "bytes": 909,
+      "sha256": "c30227f94a43e229c18f88d7d05db72759cfa89f444b88978d9bf076ba3620ea"
+    },
+    {
+      "path": "loombright/hud/icon_loom_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Great Loom UI icon.",
+      "bytes": 914,
+      "sha256": "38c62cfb924a95e95362cbc2603d208ef6b75666a2bdb5cfe3f51b3efdc63125"
+    },
+    {
+      "path": "loombright/hud/icon_moves_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Move-counter step UI icon.",
+      "bytes": 881,
+      "sha256": "d2cbdc80660c9dfb81e6be483d7c1a6f9557a5935231865897de80af1394db1c"
+    },
+    {
+      "path": "loombright/hud/icon_relay_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Relay/coil UI icon with chevron.",
+      "bytes": 910,
+      "sha256": "f49e3b9df06e519a82dac58f5ff4c2d1475f6bdb751464fbb5b9b395d0b42ec7"
+    },
+    {
+      "path": "loombright/hud/icon_shuttle_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Shuttle block UI icon.",
+      "bytes": 897,
+      "sha256": "ded6aedb1e31ec2a55dcde159793510848d6215bee072ead2bc307a4def228d3"
+    },
+    {
+      "path": "loombright/hud/icon_socket_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Socket plate UI icon (seated).",
+      "bytes": 907,
+      "sha256": "b5453e3f91aef61ae021f84933a9c3f5b7000c28d15beee946caeab0318dee04"
+    },
+    {
+      "path": "loombright/hud/icon_solved_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber-solved tick UI icon.",
+      "bytes": 917,
+      "sha256": "763daa7ea471c756d6fa39fe570dabb532294bef1698205a003748d087e60538"
+    },
+    {
+      "path": "loombright/hud/icon_toggle_16x16.png",
+      "kind": "hud.icon",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Toggle lever UI icon (on state).",
+      "bytes": 906,
+      "sha256": "b9f1079ec74b6d88e8971cd8cfef3eecad78270e1772efd88ddc28c0d5d15e20"
+    },
+    {
+      "path": "loombright/hud/overlay_dim_320x200.png",
+      "kind": "hud.overlay",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Transparent indexed 50 percent 1 px checker dim overlay for the Loombright pause screen.",
+      "bytes": 1056,
+      "sha256": "055dfc243abc0c8540c917cc31c54dade4ee9fe2aa4fa597561ca8b6edc34081"
+    },
+    {
+      "path": "loombright/layouts/hud_field_layout.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Annotated Loombright 320x32 HUD field layout: embedded populated example at 2x, exact field wells 0-5, prompt/message widgets, icon slots and no-crosshair notes.",
+      "bytes": 27579,
+      "sha256": "d1146bf338de95a0a6bc700bcfc31bb1f792fa790e20123e51d7c88343444adc",
+      "self_contained": true,
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/layouts/screen_flow.svg",
+      "kind": "layout.svg",
+      "format": "svg",
+      "description": "Loombright screen and chamber flow diagram: title, chapter gallery, controls, volume, credits, play, pause, win and the nine-chamber map.",
+      "bytes": 12628,
+      "sha256": "b8d3acfb53a9f1ba9d7a793b51b179d6faf0b47c134967ef650d18b296e94624",
+      "self_contained": true,
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/mockups/chapter_select_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright Chapter Select gallery mockup: Draft Floor and Gantry chamber rows, Loomheart finale, locked/solved/selected states, nine-pip progress strip and BACK row.",
+      "bytes": 5436,
+      "sha256": "75f09f25e5459bca5c16fd682177ee4b2318980a6de952e241e2acb8dd2caaf4"
+    },
+    {
+      "path": "loombright/mockups/controls_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright Controls mockup: keyboard-only bindings (step, turn, use, reset, pause, menu), no mouse rows because mouse look is off.",
+      "bytes": 4733,
+      "sha256": "90df36f3cf37998bcbf3669eed319467abf7cfc35982c4b6e4726fb57beda882"
+    },
+    {
+      "path": "loombright/mockups/credits_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright Credits mockup: Loombright emblem, original-work statement, licences and no-third-party copy.",
+      "bytes": 4952,
+      "sha256": "4434943d9fd2699c084bdf7ce7629ffa637b45fe560610356b49a897c7b9a546"
+    },
+    {
+      "path": "loombright/mockups/gameplay_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright gameplay reference: raycast chamber view from Loombright textures with mechanism sprites, prompt and message lines and the populated 320x32 HUD bar; no crosshair or weapon overlay.",
+      "bytes": 7609,
+      "sha256": "4a545b4e9c6c0b8c6e6ae2d90dc86163c39002b5de1a8dde92d730955781ba15"
+    },
+    {
+      "path": "loombright/mockups/pause_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright pause mockup: dim overlay, PAUSED panel and RESUME/RESET CHAMBER/CONTROLS/VOLUME/RETURN TO TITLE rows.",
+      "bytes": 7051,
+      "sha256": "3f22294b968fdfabf673ac2e473fc8b173bf74c536a24575ea7af83850160101"
+    },
+    {
+      "path": "loombright/mockups/title_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright title mockup: indigo mill hall with lantern posts and the Great Loom, LOOMBRIGHT logo lockup, START/CHAPTER SELECT/CONTROLS/VOLUME/CREDITS menu.",
+      "bytes": 10705,
+      "sha256": "37b767ce3bb9ff7c9374fa01e1e65687dbe8f35ba3d1f5134d8636dc1ebb08d4"
+    },
+    {
+      "path": "loombright/mockups/volume_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright Volume mockup: Master/Music/SFX ten-segment meters, host volume note and selected-row state.",
+      "bytes": 3770,
+      "sha256": "5a4f852ca1c433273791132af50b7236a2b21ab16eafcd8c099bf204cdc91089"
+    },
+    {
+      "path": "loombright/mockups/win_320x200.png",
+      "kind": "mockup",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 320,
+      "h": 200,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright win screen mockup: THE LOOM SINGS with the radiant Loom centrepiece, moves and chambers-solved stats, CONTINUE/TITLE rows.",
+      "bytes": 11309,
+      "sha256": "7f07690aafbf365873b690f3af5a4cd74ce068c2acad50f706cb150ddf35920e"
+    },
+    {
+      "path": "loombright/palette/palette.gpl",
+      "kind": "palette",
+      "format": "gimp-palette",
+      "description": "GIMP/Aseprite palette swatch file for authoring Loombright art in external pixel tools.",
+      "bytes": 6871,
+      "sha256": "69999b4ae8ef12a2ddfaf23a5643a52afb596411e02953f7030797c0f1ac2022",
+      "palette": "loombright-256"
+    },
+    {
+      "path": "loombright/palette/palette.json",
+      "kind": "palette",
+      "format": "json",
+      "description": "Loombright 256-colour palette metadata: 16 system colours and 15 sixteen-step ramps.",
+      "bytes": 49797,
+      "sha256": "b06629cac19fec58800819a67e53ac0777d7d24bf62094deddf7bf776d1d6268",
+      "palette": "loombright-256",
+      "entries": 256
+    },
+    {
+      "path": "loombright/palette/palette.kpal",
+      "kind": "palette.kpal",
+      "format": "kpal",
+      "description": "Loombright 256-colour indexed palette in kiln-palette 1 format: 16 system colours and 15 sixteen-step ramps; warm workshop/blueprint palette distinct from Redoubt.",
+      "bytes": 1807,
+      "sha256": "f33f80a8c9658ececba416a6ca2950632527e9df108ecabe0927bc289c8c856e",
+      "palette": "loombright-256",
+      "entries": 256
+    },
+    {
+      "path": "loombright/palette/palette.png",
+      "kind": "palette",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 256,
+      "h": 1,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loombright 256x1 indexed palette strip; pixel x maps to palette index x.",
+      "bytes": 1105,
+      "sha256": "81323ebcef423d96e064620b81982b28c6741f32bb4f6e82e9a74438481b26c2"
+    },
+    {
+      "path": "loombright/palette/palette_sheet.png",
+      "kind": "palette",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 640,
+      "h": 560,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Labeled Loombright palette swatch sheet showing all 15 ramps and 16 system colours.",
+      "bytes": 6611,
+      "sha256": "bee3606ed64a2557b5bdc544cca12fea52e307a5f37069797ba3e5dcf4782923"
+    },
+    {
+      "path": "loombright/previews/overview.png",
+      "kind": "preview",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 960,
+      "h": 1000,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Review contact sheet of the Loombright palette, fonts, textures, sprites, Loom frames, HUD and mockups (not a runtime asset).",
+      "bytes": 109546,
+      "sha256": "3bcdbea6c7a4a4a93bf7b33b82d1020ada2ee00d87d73fa71689a40b9fe201c9"
+    },
+    {
+      "path": "loombright/sprites/fx/fx_glow_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Warm glow pulse, small warm halo.",
+      "bytes": 886,
+      "sha256": "bc6c441b28f16d52588dd3b5cb48444ab08975f73e813355f47a51252ce42baa",
+      "group": "fx_glow",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/fx/fx_glow_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Warm glow pulse, bright halo core.",
+      "bytes": 912,
+      "sha256": "6155410969180fc9c7b34e1114920e4044d6cc0b2befe92b5618d7d1de9fe7ed",
+      "group": "fx_glow",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/fx/fx_glow_02.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Warm glow pulse, fading ring.",
+      "bytes": 920,
+      "sha256": "e6602489e26c76135a347847f365c059b82a562b5ba366aec434f790bf856cc6",
+      "group": "fx_glow",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/fx/fx_lantern_halo_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Lantern halo pulse, soft halo ring.",
+      "bytes": 911,
+      "sha256": "4094e88e390d32d364fef75187efdd72321878916e0bed90131dba6de09f3bf8",
+      "group": "fx_lantern_halo",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/fx/fx_lantern_halo_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Lantern halo pulse, wide halo ring with spark.",
+      "bytes": 932,
+      "sha256": "c9756943d27d102729ca5d46c99449625cd2292fee80569f963aa35bd6314b28",
+      "group": "fx_lantern_halo",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/fx/fx_solved_sigil_00.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber-solved warp sigil, seed cross.",
+      "bytes": 884,
+      "sha256": "8d05fff45a3498235d77c3894d5165b61595f3ff5273f2ecd51bc2b009006f0a",
+      "group": "fx_solved_sigil",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/fx/fx_solved_sigil_01.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber-solved warp sigil, expanding diamond.",
+      "bytes": 936,
+      "sha256": "ab2ddfaf09564ff0f4a57a353278f82762902f345b28ef8142066f57d07caa1c",
+      "group": "fx_solved_sigil",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/fx/fx_solved_sigil_02.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber-solved warp sigil, full warp sigil with lantern.",
+      "bytes": 1078,
+      "sha256": "329dfdc52761b65627dad5a48a3aa1f683291334e7c1c4ef1df81839b1761c0d",
+      "group": "fx_solved_sigil",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/fx/fx_solved_sigil_03.png",
+      "kind": "sprite.fx.large",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Chamber-solved warp sigil, settled sigil with green ticks.",
+      "bytes": 1068,
+      "sha256": "bd1c4a81fe1196593c651b07433a027e61077d63ed1e1cba0c0ee80b4efcb8be",
+      "group": "fx_solved_sigil",
+      "frame": 3
+    },
+    {
+      "path": "loombright/sprites/fx/fx_spark_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Mechanism spark burst, seed spark.",
+      "bytes": 874,
+      "sha256": "ed04ae746190f86236bb7e1ea14813636ef3fa6c5950b374a9d31f74674b2897",
+      "group": "fx_spark",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/fx/fx_spark_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Mechanism spark burst, star burst.",
+      "bytes": 905,
+      "sha256": "43e68264c7556ba6418c046e888de8993d557dbb68670438dc73681af68b9e21",
+      "group": "fx_spark",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/fx/fx_spark_02.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Mechanism spark burst, fading specks.",
+      "bytes": 879,
+      "sha256": "e0655ac6fa997ccacb85bff32bfb8e78de96e07e3d372e37e03b9fa021b13fa7",
+      "group": "fx_spark",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/fx/fx_thread_trail_00.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Golden thread trail, dash frame A.",
+      "bytes": 879,
+      "sha256": "1d5c51d680a08b9e3518db4b5aee691a909f21692702bf81bcc56a1382065742",
+      "group": "fx_thread_trail",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/fx/fx_thread_trail_01.png",
+      "kind": "sprite.fx",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 16,
+      "h": 16,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Golden thread trail, dash frame B with bright head.",
+      "bytes": 883,
+      "sha256": "01f4a9c88759d8eb72c745116ba2025edb3998838556b5b121cabc9e124a043b",
+      "group": "fx_thread_trail",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/items/token_bobbin_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible wound bobbin token, idle frame.",
+      "bytes": 1019,
+      "sha256": "d13bfe87458ded6495dacce8bf0f4c7f90e629ac28c61a67f3d7eb708cb3ec81",
+      "group": "token_bobbin",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/items/token_bobbin_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible wound bobbin token, hover (-1 px) and glint frame.",
+      "bytes": 1039,
+      "sha256": "83eb88c0ecb6c87d47db8c1de4edd76fbdb7fcdb3285f5d3b407128322ceb108",
+      "group": "token_bobbin",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/items/token_spindle_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible thread spindle token, idle frame.",
+      "bytes": 980,
+      "sha256": "26203b03c4313a77e775528721ddaaee86fb9941758684dcd99cd8345b27ef00",
+      "group": "token_spindle",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/items/token_spindle_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible thread spindle token, hover (-1 px) and glint frame.",
+      "bytes": 1004,
+      "sha256": "b9eefbda636a3610afd47bb657bdea279ad72774a7fac8edb71255f64259e955",
+      "group": "token_spindle",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/items/token_weft_00.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible weft shuttle token, idle frame.",
+      "bytes": 960,
+      "sha256": "a60bd7670462cc60242c1154b48ee5c616369e638524b6df19c8b933e753aeec",
+      "group": "token_weft",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/items/token_weft_01.png",
+      "kind": "sprite.item",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Collectible weft shuttle token, hover (-1 px) and glint frame.",
+      "bytes": 980,
+      "sha256": "a2a6a69058dee1fe46faeb1b2d9110e9ca50c3eefdde4dadb64b94bd0b0d4d57",
+      "group": "token_weft",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_00.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 00 dormant frame (unpowered loom, dark warp).",
+      "bytes": 1255,
+      "sha256": "dd0f753410d73a0d0b86f0805e89968890865bf6546d2b4f64c50d9c81b8954d",
+      "group": "loom_centrepiece",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_01.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 01 spark frame (first spark at the heddle).",
+      "bytes": 1255,
+      "sha256": "afcd0421c375c88a6177086fa0260e9c3cddf1f455a8ae3b42ef608a82fda4d1",
+      "group": "loom_centrepiece",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_02.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 02 gears turn frame (drive gears begin to rotate).",
+      "bytes": 1288,
+      "sha256": "6e1da5356bdf1dfb8c4dedfd76fc6707f883006bdd3f0710e8c018df3be258f7",
+      "group": "loom_centrepiece",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_03.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 03 warp tension frame (warp threads tighten and brighten).",
+      "bytes": 1318,
+      "sha256": "430d748bf559bbe36e74aca9024fe3e6270da08fdf666f00b24139e5626fc750",
+      "group": "loom_centrepiece",
+      "frame": 3
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_04.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 04 shuttle enters frame (shuttle crosses left to right).",
+      "bytes": 1440,
+      "sha256": "2cf9cf0bb296fc03435eb36bcee707853b70c62ab46f22f4e5e2e1241c2a4408",
+      "group": "loom_centrepiece",
+      "frame": 4
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_05.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 05 weft laid frame (woven band appears on the cloth beam).",
+      "bytes": 1506,
+      "sha256": "915b09b11aad60d5f9d599c3564fdf60a5c931f5860437fd55290401df653dc8",
+      "group": "loom_centrepiece",
+      "frame": 5
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_06.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 06 lanterns lit frame (twin lanterns glow warm).",
+      "bytes": 1574,
+      "sha256": "d8eae1b269da8520f2dd1f888ee7a85fdf5a73ab84ad5bb8465cc76510b6c99a",
+      "group": "loom_centrepiece",
+      "frame": 6
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_07.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 07 golden weave frame (golden weft threads glow across the warp).",
+      "bytes": 1546,
+      "sha256": "6091b872cc6a31d6069a3a2eae59867d7a7a39793d0cb745caee9af4568d613b",
+      "group": "loom_centrepiece",
+      "frame": 7
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_08.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 08 full song frame (loom singing at full brightness with halo).",
+      "bytes": 1518,
+      "sha256": "c35b347092121afee48863897c56e6866566b23cd39d589d682f4496c36ee2ee",
+      "group": "loom_centrepiece",
+      "frame": 8
+    },
+    {
+      "path": "loombright/sprites/machines/loom_centrepiece_09.png",
+      "kind": "sprite.loom",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "The Great Loom centrepiece, 09 sustained glow frame (settled radiant loom, holds).",
+      "bytes": 1536,
+      "sha256": "7bf5fe539207ad3c6ddee4053640a14779665921820ca5e8c2333dfeb32c2c78",
+      "group": "loom_centrepiece",
+      "frame": 9
+    },
+    {
+      "path": "loombright/sprites/machines/machine_bell_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Brass signal bell on a timber post, rest frame.",
+      "bytes": 1049,
+      "sha256": "c3d9bcb003f0eb3f7802a5ff24abafc8ebabe73c92a92fdc562d502bc6fbc7cc",
+      "group": "machine_bell",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/machines/machine_bell_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Brass signal bell on a timber post, active/animated frame.",
+      "bytes": 1112,
+      "sha256": "3da063411dc77f5409ca6b5c907e90047ed8905f90618223cfce57eb4dad66e9",
+      "group": "machine_bell",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/machines/machine_dye_vat_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Copper dye vat, rest frame.",
+      "bytes": 1016,
+      "sha256": "abffe8a1455ec6eb4e8b5572e9553a33fa3a3343f550fcc82a48afd795b884c7",
+      "group": "machine_dye_vat",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/machines/machine_dye_vat_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Copper dye vat, active/animated frame.",
+      "bytes": 1059,
+      "sha256": "8f96b4f54a9e9d3d2b84c3747af3f632b05637a0384a7da364c9c480acc65c1a",
+      "group": "machine_dye_vat",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/machines/machine_winding_drum_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Winding drum on an oak stand, rest frame.",
+      "bytes": 1156,
+      "sha256": "13ff9e849fe98ed156f8d1c3e8ff47bb284116aa5a6e802a213193ae728afbaa",
+      "group": "machine_winding_drum",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/machines/machine_winding_drum_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Winding drum on an oak stand, active/animated frame.",
+      "bytes": 1205,
+      "sha256": "6c8b970fc31b7ccb83769b723186a6748d14827c09f9567bce7b730ed4b7e9ab",
+      "group": "machine_winding_drum",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_counterweight_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Hanging brass counterweight in timber guides, low stop.",
+      "bytes": 1024,
+      "sha256": "9aa14bb500dc23d940936836bddd17d9e9303215b843a699ec3fcde063956bc7",
+      "group": "mechanism_counterweight",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_counterweight_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Hanging brass counterweight in timber guides, high stop (green latch lamp).",
+      "bytes": 1025,
+      "sha256": "f05bbe43b1a7611a0fe0094970dc7dc442cadf1813b20e4d78b8d847b57966ee",
+      "group": "mechanism_counterweight",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_dial_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Four-position brass dial wheel, position 0 (pointer up).",
+      "bytes": 1051,
+      "sha256": "d3f3028988b7f1b90ba2cb5c9d224c286a63dc47257f01cbe9da488913b78050",
+      "group": "mechanism_dial",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_dial_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Four-position brass dial wheel, position 1 (pointer right).",
+      "bytes": 1044,
+      "sha256": "226090da6f2a6bcb368f101a18005fe78f217090c85f6eb3a08aaf8d88c71178",
+      "group": "mechanism_dial",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_dial_02.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Four-position brass dial wheel, position 2 (pointer down).",
+      "bytes": 1051,
+      "sha256": "326928ce10c342dff1e2b14231391c47809c899f1ef0d1195fb102ccecd18b8b",
+      "group": "mechanism_dial",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_dial_03.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Four-position brass dial wheel, position 3 (pointer left).",
+      "bytes": 1046,
+      "sha256": "5e6a67c3a3941e4ef43a7917e62569fd6641b41224df9a4a9a2dd59ecff25042",
+      "group": "mechanism_dial",
+      "frame": 3
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_gate_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Brass sliding gate in a timber-and-brass frame, closed (brass leaves across the opening).",
+      "bytes": 1205,
+      "sha256": "6a5a783810415f903bb543d068c5f29469cb3dddea065a3ae195454ebc474c29",
+      "group": "mechanism_gate",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_gate_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 48,
+      "h": 48,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Brass sliding gate in a timber-and-brass frame, open (leaves retracted, warm passage).",
+      "bytes": 1225,
+      "sha256": "5b025edf55e14ae3945d0fecd7686f4e220e959228b4a93768562fb490c96fa8",
+      "group": "mechanism_gate",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_lamp_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Hanging brass lantern, off (dark glass).",
+      "bytes": 972,
+      "sha256": "c877dadfce72fc66fc5670bd2b830936424ac8ade96ea90b8ef9ae92cbe51cd6",
+      "group": "mechanism_lamp",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_lamp_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Hanging brass lantern, lit (flame core and halo).",
+      "bytes": 1059,
+      "sha256": "41770ee071b370fb83c3bc90b23f42fa15dec10905c49b28c6cd9c4d740b7f9d",
+      "group": "mechanism_lamp",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_relay_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Relay coil box with status lamp, off (dark coil, red lamp).",
+      "bytes": 989,
+      "sha256": "8191f37b59e02a6804d75168918cec2e433d1b38b2adb84e905bbdd065022e96",
+      "group": "mechanism_relay",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_relay_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Relay coil box with status lamp, on (warm coil, amber lamp).",
+      "bytes": 1018,
+      "sha256": "b9ab4231490b4a61831c06dc76884266b0cc6ec4c1b693b66969da3917ce8f40",
+      "group": "mechanism_relay",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_relay_02.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Relay coil box with status lamp, powered (bright core, gold chevrons and halo).",
+      "bytes": 1101,
+      "sha256": "fb745f0880c6c164f5422bfda8cae3c4ec312aef0c1de3a739a9e3cbf8f14212",
+      "group": "mechanism_relay",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_shuttle_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Solid cloth-wrapped shuttle block with brass caps, rest block.",
+      "bytes": 1010,
+      "sha256": "31177ec55517993e0ac97cd7e3849fa4f58398d52df6c4e5b7df46785406983e",
+      "group": "mechanism_shuttle",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_shuttle_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Solid cloth-wrapped shuttle block with brass caps, contact highlight rim.",
+      "bytes": 1026,
+      "sha256": "ec7a8c84c6917f9072a35740ee80fdffd902a9cd4d3c1b3fbe083ac62993aed1",
+      "group": "mechanism_shuttle",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_shuttle_02.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Solid cloth-wrapped shuttle block with brass caps, seated on socket with glow.",
+      "bytes": 1091,
+      "sha256": "df87d68552717a56873410c4310f73c50e65e342eecbfb59dd00550bbcfc862f",
+      "group": "mechanism_shuttle",
+      "frame": 2
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_socket_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Floor socket plate, empty (recess with chevron outline).",
+      "bytes": 989,
+      "sha256": "edfb319c36ff76e853cafa29b78fad0507e541da7bf23d091d6064d366b781da",
+      "group": "mechanism_socket",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_socket_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Floor socket plate, pressed (seated brass pad, green ring).",
+      "bytes": 1012,
+      "sha256": "752072ff9f3610903940e243d72dae1d91ac9023d2d4742947f214fe913f0267",
+      "group": "mechanism_socket",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_toggle_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Wall-mounted toggle lever, off (lever down, red lamp).",
+      "bytes": 1003,
+      "sha256": "3cbfd8c9645d0cb034d0febb010dcb6bff17c42b929dc5466ae35a6eb6f45cd1",
+      "group": "mechanism_toggle",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_toggle_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Wall-mounted toggle lever, on (lever up, green lamp).",
+      "bytes": 1017,
+      "sha256": "fecde80797478f437d34d30775e4c741a477fd57cfdc1933b250b42e3a46af00",
+      "group": "mechanism_toggle",
+      "frame": 1
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_valve_00.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Dye valve wheel with spout, closed (red lamp).",
+      "bytes": 1027,
+      "sha256": "390838c11b1724d6c97f2e270f62be0f2cec168c8081efd4461f95049044c2c5",
+      "group": "mechanism_valve",
+      "frame": 0
+    },
+    {
+      "path": "loombright/sprites/mechanisms/mechanism_valve_01.png",
+      "kind": "sprite.mechanism",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 32,
+      "h": 32,
+      "transparent": true,
+      "palette": "loombright-256",
+      "description": "Dye valve wheel with spout, open (green lamp, patina drip).",
+      "bytes": 1067,
+      "sha256": "40a55f62753bbf0de5e8e6267e3d9663be4067419c390116398d0e8efad37f5e",
+      "group": "mechanism_valve",
+      "frame": 1
+    },
+    {
+      "path": "loombright/textures/doors/door_exit_loom.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loomheart exit door: oak double leaves, glowing lantern window, golden warp sunburst, brass rings and chevron threshold.",
+      "bytes": 1875,
+      "sha256": "92265b21694444f335f031e63285690b5514af93174b7a45e87b01e573deeadf"
+    },
+    {
+      "path": "loombright/textures/doors/door_gate_brass.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Brass sliding gate: twin slatted leaves, gear crest, warp-chevron seam, escutcheon and riveted kick plate.",
+      "bytes": 1542,
+      "sha256": "0e8e88c9199e4accdb313e54e50864cac796be51b4438bdd040a5942cbb7c5d4"
+    },
+    {
+      "path": "loombright/textures/doors/door_gate_iron.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Iron portcullis gate: dark passage behind five collared bars with a brass lock box.",
+      "bytes": 1868,
+      "sha256": "94a9940cf9ae7c8ce0575b116e6f37a9eb09db6bd8e054732d6556b72ca631c9"
+    },
+    {
+      "path": "loombright/textures/doors/door_shutter_loom.png",
+      "kind": "texture.door",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Timber loft shutter: horizontal oak boards, diagonal brass braces, amber peek window, hinge plates and pull ring.",
+      "bytes": 1843,
+      "sha256": "333cf9500140e141335a1e2de7e72ead499aaa27bc9a74e5194400f162279ee0"
+    },
+    {
+      "path": "loombright/textures/walls/wall_axle.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Line-shaft axle with steel shaft, brass bearing collars, central drive gear and oil drips.",
+      "bytes": 2093,
+      "sha256": "61f01249cb7c8e01dc8d78426754181c5846e77ef28de239731d2020110d095e"
+    },
+    {
+      "path": "loombright/textures/walls/wall_blueprint_panel.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Indigo blueprint panel in an oak frame: cream warp-grid schematic, gear drawing and dimension marks.",
+      "bytes": 1702,
+      "sha256": "7eebfe6925c32b289402d08dc64799c4468755ac74c7be51df3022418d573d93"
+    },
+    {
+      "path": "loombright/textures/walls/wall_brass_plate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Riveted brass plates with a stamped gear-and-warp medallion, brushed highlights and patina drips.",
+      "bytes": 2289,
+      "sha256": "99a3f619b804ac4e5c2cb202b8fd59e149051326741af37c7f255774cda8f833"
+    },
+    {
+      "path": "loombright/textures/walls/wall_curtain.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Heavy wool curtain with indigo and rose folds, woven gold trim bands and a braided tie-back.",
+      "bytes": 2082,
+      "sha256": "08ca265e6b223bd6dfc0509af420bd10f053fec1cae7ef61e9129178fcec62d4"
+    },
+    {
+      "path": "loombright/textures/walls/wall_gantry_grate.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Iron catwalk grating over a dark pit: diagonal mesh, load bars, riveted plates and brass pins.",
+      "bytes": 1680,
+      "sha256": "0d9c88dd7d85b9abc759c7075b9d4b0655436654ea7caf8a2e612b51b4b92392"
+    },
+    {
+      "path": "loombright/textures/walls/wall_glass.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Leaded mill window: indigo panes with mist reflections and a warm candle-lit centre pane.",
+      "bytes": 1733,
+      "sha256": "f9e57b2bf9958b745912f1ec363d94e495edd64c0f5120b29819a16f4398c838"
+    },
+    {
+      "path": "loombright/textures/walls/wall_lamp_housing.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Brass wall lantern with amber glass panes, caged bars, flame core and warm halo on an indigo wall.",
+      "bytes": 1783,
+      "sha256": "b2d658a6a3b3ae816e725c37cc42b546f6ec926124a681dcf4b2536dcba1b18e"
+    },
+    {
+      "path": "loombright/textures/walls/wall_loom_frame.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Oak loom frame with warp threads, brass heddle comb crossbar and hanging tension weights.",
+      "bytes": 1626,
+      "sha256": "2818df505de9d15eae5c60c69f52995cbd35e8ce0711883ec39b54cbcec0e8e5"
+    },
+    {
+      "path": "loombright/textures/walls/wall_timber.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Vertical oak timber boards with grain, knots, iron cross beam and riveted strap.",
+      "bytes": 2054,
+      "sha256": "9b5c6082256d6fc612d608fd1c1cd44467c0730ebdcb2807533f65aef69001f2"
+    },
+    {
+      "path": "loombright/textures/walls/wall_warp_thread.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loom warp wall variant: dense bone, gold and rose threads between oak beams with a brass heddle bar.",
+      "bytes": 1957,
+      "sha256": "0a1c1cd8199fd130d5287a4a041101a982cff06c82dab899dbc2ade4b7be6514"
+    },
+    {
+      "path": "loombright/textures/walls/wall_weft_rack.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Loom weft rack variant: oak shelves lined with dyed thread spools and brass end caps.",
+      "bytes": 2012,
+      "sha256": "08cdb238f8e6800085d026b560d8a4713a319f3437c03f5e1220bfc3fcda1afc"
+    },
+    {
+      "path": "loombright/textures/walls/wall_workshop_plaster.png",
+      "kind": "texture.wall",
+      "format": "png-indexed",
+      "bit_depth": 8,
+      "w": 64,
+      "h": 64,
+      "transparent": false,
+      "palette": "loombright-256",
+      "description": "Workshop lime-plaster wall: exposed brick patch, hairline cracks, damp patina stain, timber skirting and peg rail.",
+      "bytes": 1987,
+      "sha256": "10b3943e93f1b18f7f04e192f7b813f5a2ab4aa9ac6ad0fbc567f03a63eb2c1e"
     },
     {
       "path": "mockups/boss_arena_320x200.png",

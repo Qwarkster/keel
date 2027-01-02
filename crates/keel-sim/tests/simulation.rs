@@ -280,6 +280,7 @@ fn on_tick(tick: int) {\n\
         },
         fonts: Vec::new(),
         ui_screens: Vec::new(),
+        ui: None,
         script_count: 1,
         sound_bank: Vec::<SoundDef>::new(),
         wav_infos: BTreeMap::<String, WavInfo>::new(),

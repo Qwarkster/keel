@@ -6,6 +6,7 @@
 //! golden file parsers. Runtime and wasm consume a validated `.kpak`.
 
 pub mod audio;
+pub mod catalogue;
 pub mod diag;
 pub mod font;
 pub mod hash;
@@ -21,6 +22,9 @@ pub mod util;
 pub mod validate;
 
 pub use audio::{parse_sound_bank, parse_wav};
+pub use catalogue::{
+    catalogue_game, catalogue_json, CatalogueControl, CatalogueGame, CatalogueRow, CatalogueScreen,
+};
 pub use diag::{sort_diags, Diag};
 pub use font::parse_font;
 pub use hash::{crc32, hex_u64, sha256, sha256_hex};
@@ -33,5 +37,5 @@ pub use replay::{
 };
 pub use texture::parse_texture;
 pub use types::*;
-pub use ui::parse_ui;
+pub use ui::{humanize_action, parse_ui, ui_align_x, ui_text_width, UiContext};
 pub use validate::{pack_root, validate_pack_bytes, validate_root, Package};

@@ -31,6 +31,10 @@ import layouts as L  # noqa: E402
 import exp_textures as ET  # noqa: E402
 import exp_sprites as ES  # noqa: E402
 import exp_screens as X  # noqa: E402
+import loom_artlib as LA  # noqa: E402
+import loom_textures as LT  # noqa: E402
+import loom_sprites as LS  # noqa: E402
+import loom_screens as LX  # noqa: E402
 
 GENERATED_ON = "2026-12-30"
 LICENSE = "CC0-1.0"
@@ -552,6 +556,199 @@ def build_all():
             "Review contact sheet of Phase 2 expansion textures, doors, sprites, mechanisms, FX, expanded HUD and mockups (not a runtime asset).",
             False)
 
+    # =======================================================================
+    # Phase 2 Wave 6C: Loombright original art package (own palette/fonts)
+    # =======================================================================
+
+    def add_loom_png(rel, canvas, kind, desc, transparent, group=None, extra=None):
+        data = LA.encode_png_indexed(canvas.w, canvas.h, canvas.p,
+                                     palette_rgb=LA.PALETTE_RGB,
+                                     transparent_index=0 if transparent else None)
+        files[rel] = data
+        entry = {
+            "path": rel, "kind": kind, "format": "png-indexed", "bit_depth": 8,
+            "w": canvas.w, "h": canvas.h, "transparent": bool(transparent),
+            "palette": "loombright-256", "description": desc,
+            "bytes": len(data), "sha256": sha256_hex(data),
+        }
+        if group:
+            entry["group"] = group
+        if extra:
+            entry.update(extra)
+        assets.append(entry)
+        return entry
+
+    # ---- Loombright palette (.kpal source + docs swatches) ----
+    add_bytes("loombright/palette/palette.kpal",
+              LA.palette_kpal().encode("utf-8"), "palette.kpal",
+              "Loombright 256-colour indexed palette in kiln-palette 1 format: 16 system colours and 15 sixteen-step ramps; warm workshop/blueprint palette distinct from Redoubt.",
+              "kpal", {"palette": "loombright-256", "entries": 256})
+    loom_pal_json = (json.dumps(LA.palette_json_document(), indent=2, sort_keys=False) + "\n").encode("utf-8")
+    add_bytes("loombright/palette/palette.json", loom_pal_json, "palette",
+              "Loombright 256-colour palette metadata: 16 system colours and 15 sixteen-step ramps.", "json",
+              {"palette": "loombright-256", "entries": 256})
+    add_loom_png("loombright/palette/palette.png", LA.draw_palette_strip(), "palette",
+                 "Loombright 256x1 indexed palette strip; pixel x maps to palette index x.", False)
+    add_loom_png("loombright/palette/palette_sheet.png", LA.draw_palette_sheet(), "palette",
+                 "Labeled Loombright palette swatch sheet showing all 15 ramps and 16 system colours.", False)
+    add_bytes("loombright/palette/palette.gpl", LA.palette_gpl().encode("utf-8"), "palette",
+              "GIMP/Aseprite palette swatch file for authoring Loombright art in external pixel tools.", "gimp-palette",
+              {"palette": "loombright-256"})
+
+    # ---- Loombright fonts (own 8x8 UI and 16x16 display sources + .kfont) ----
+    add_loom_png("loombright/fonts/font_ui_8x8.png", LA.draw_font_ui_sheet(), "font",
+                 "Original Loombright bitmap UI font: ASCII 32-126 in 16x6 cells of 8x8 px, white ink on transparent.", True)
+    add_loom_png("loombright/fonts/font_display_16x16.png", LA.draw_font_display_sheet(), "font",
+                 "Original Loombright 16x16 display bitmap font: space, A-Z, digits and signs in 16x3 cells of 16x16 px, white ink on transparent.", True)
+    add_bytes("loombright/fonts/font_metrics.json",
+              (json.dumps(LA.font_metrics_document(), indent=2) + "\n").encode("utf-8"), "font.metrics",
+              "Loombright bitmap font metrics: 8x8 UI and 16x16 display cell sizes, advances, glyph order and baseline rules.", "json",
+              {"palette": "loombright-256"})
+    add_bytes("loombright/fonts/ui.kfont", LA.ui_kfont().encode("utf-8"), "font.kfont",
+              "Loombright 8x8 UI font in kiln-font 1 format: 8 px height, 8 px line height, ASCII 32-126, 5 px glyph masks with 8 px advance.",
+              "kfont", {"palette": "loombright-256"})
+    add_bytes("loombright/fonts/display.kfont", LA.display_kfont().encode("utf-8"), "font.kfont",
+              "Loombright 16x16 display font in kiln-font 1 format: 16 px height, 16 px line height, uppercase, digits and signs with 16 px advance.",
+              "kfont", {"palette": "loombright-256"})
+
+    # ---- Loombright textures ----
+    loom_walls = {}
+    for name, fn in LT.WALL_TEXTURES.items():
+        cv = fn()
+        loom_walls[name] = cv
+        add_loom_png("loombright/textures/walls/" + name, cv, "texture.wall",
+                     LT.WALL_DESC[name[:-4]], False)
+    loom_doors = {}
+    for name, fn in LT.DOOR_TEXTURES.items():
+        cv = fn()
+        loom_doors[name] = cv
+        add_loom_png("loombright/textures/doors/" + name, cv, "texture.door",
+                     LT.DOOR_DESC[name[:-4]], False)
+
+    # ---- Loombright mechanisms, tokens, machines and FX ----
+    loom_sprites = {}
+    loom_groups = []
+    for group_name, builders, category, kind in (
+        ("mechanism", LS.MECHANISM_BUILDERS, "mechanism", "sprite.mechanism"),
+        ("token", LS.TOKEN_BUILDERS, "item", "sprite.item"),
+        ("machine", LS.MACHINE_BUILDERS, "machine", "sprite.mechanism"),
+        ("fx", LS.FX_BUILDERS, "fx", "sprite.fx"),
+    ):
+        for name, (fn, nframes, w, h) in builders.items():
+            loom_sprites[name] = []
+            for fi in range(nframes):
+                cv = fn(fi)
+                loom_sprites[name].append(cv)
+                if kind == "sprite.fx":
+                    out_kind = "sprite.fx.large" if (w, h) == (32, 32) else "sprite.fx"
+                else:
+                    out_kind = kind
+                if category == "mechanism":
+                    subdir = "sprites/mechanisms"
+                    role = LS.MECH_FRAME_ROLE[name][fi]
+                    desc = "%s, %s." % (LS.DESC[name], role)
+                elif category == "item":
+                    subdir = "sprites/items"
+                    role = LS.TOKEN_FRAME_ROLE[fi]
+                    desc = "%s, %s." % (LS.DESC[name], role)
+                elif category == "machine":
+                    subdir = "sprites/machines"
+                    role = LS.MACHINE_FRAME_ROLE[fi]
+                    desc = "%s, %s." % (LS.DESC[name], role)
+                else:
+                    subdir = "sprites/fx"
+                    role = LS.FX_FRAME_ROLE[name][fi]
+                    desc = "%s, %s." % (LS.DESC[name], role)
+                add_loom_png("loombright/%s/%s_%02d.png" % (subdir, name, fi), cv, out_kind, desc,
+                             True, group=name, extra={"frame": fi})
+            if category == "mechanism":
+                roles = LS.MECH_FRAME_ROLE[name]
+                if name in ("mechanism_toggle", "mechanism_socket", "mechanism_gate",
+                            "mechanism_lamp", "mechanism_counterweight", "mechanism_valve"):
+                    ticks = [0, 0]
+                elif name == "mechanism_dial":
+                    ticks = [0, 0, 0, 0]
+                else:
+                    ticks = [0, 0, 0]
+                loop = "state frames are driven by scripts/content; each frame holds until state changes."
+            elif category == "item":
+                ticks = [20, 20]
+                loop = "2-frame idle loop: frame 00 static, frame 01 hover -1 px + glint."
+            elif category == "machine":
+                ticks = [0, 12]
+                loop = "frame 00 idle holds; frame 01 is the active loop (12 ticks); driven by scripts/content."
+            else:
+                ticks = {"fx_spark": [3, 4, 6], "fx_glow": [4, 5, 7],
+                         "fx_thread_trail": [3, 4], "fx_lantern_halo": [6, 8],
+                         "fx_solved_sigil": [4, 5, 6, 0]}[name]
+                loop = ("one-shot burst ending in the held final frame."
+                        if name == "fx_solved_sigil" else
+                        "short loop while active; hidden otherwise.")
+            loom_groups.append({
+                "name": name, "category": category, "frame_size": [w, h],
+                "anchor": "bottom-center (%d, %d) in frame" % (w // 2, h - 1),
+                "frames": [{"frame": "%02d" % i, "ticks": ticks[i]} for i in range(nframes)],
+                "loop": loop,
+            })
+
+    # ---- Loombright Great Loom centrepiece (64x64, 10 frames) ----
+    loom_sprites["loom_centrepiece"] = []
+    loom_ticks = [0, 4, 6, 6, 5, 5, 6, 6, 10, 0]
+    for fi in range(10):
+        cv = LS.loom_centrepiece(fi)
+        loom_sprites["loom_centrepiece"].append(cv)
+        add_loom_png("loombright/sprites/machines/loom_centrepiece_%02d.png" % fi, cv,
+                     "sprite.loom",
+                     "The Great Loom centrepiece, %s." % LS.LOOM_FRAME_ROLES[fi],
+                     True, group="loom_centrepiece", extra={"frame": fi})
+    loom_groups.append({
+        "name": "loom_centrepiece", "category": "machine", "frame_size": [64, 64],
+        "anchor": "bottom-center (32, 63) in frame",
+        "frames": [{"frame": "%02d" % i, "ticks": loom_ticks[i]} for i in range(10)],
+        "loop": "one-shot on solve: frame 00 (dormant) holds; 01 -> 08 plays once (48 ticks); frame 09 (sustained glow) holds.",
+    })
+
+    # ---- Loombright UI icons and emblem ----
+    loom_icons = {}
+    for name, fn in LS.UI_ICONS.items():
+        cv = fn()
+        loom_icons[name] = cv
+        add_loom_png("loombright/hud/%s_16x16.png" % name, cv, "hud.icon",
+                     LS.UI_ICON_DESC[name], True)
+    add_loom_png("loombright/hud/emblem_loom_64x64.png", LS.emblem_loom(), "hud.loom.emblem",
+                 "Loombright emblem: brass-rimmed indigo seal with warp grid, central lantern-shuttle motif and gear teeth.", True)
+    loom_groups.append({
+        "name": "loom_ui_icons", "category": "hud", "frame_size": [16, 16],
+        "states": sorted(LS.UI_ICONS),
+        "loop": "static 16x16 UI icons (toggle, relay, socket, shuttle, dial, moves, chamber, solved, lamp, loom); index 0 transparent.",
+    })
+    loom_groups.append({
+        "name": "loom_emblem", "category": "hud", "frame_size": [64, 64],
+        "states": ["default"],
+        "loop": "static emblem used by the title, credits and win mockups.",
+    })
+
+    # ---- Loombright HUD bar, overlay, mockups, layouts and preview ----
+    add_loom_png("loombright/hud/hud_bar_320x32.png", LX.draw_hud_bar_base(), "hud.loom.bar",
+                 "Loombright minimal HUD bar base (320x32 at y=168): chamber, objective, chapter, moves, progress and solved wells plus icon sockets; no crosshair or weapon overlay.",
+                 False)
+    add_loom_png("loombright/hud/overlay_dim_320x200.png", LX.overlay_dim(), "hud.overlay",
+                 "Transparent indexed 50 percent 1 px checker dim overlay for the Loombright pause screen.", True)
+    loom_mockups = {}
+    for name, fn in LX.MOCKUPS.items():
+        cv = fn()
+        loom_mockups[name] = cv
+        add_loom_png("loombright/mockups/" + name, cv, "mockup", LX.MOCKUP_DESC[name], False)
+    for name, fn in LX.LAYOUTS.items():
+        add_bytes("loombright/layouts/" + name, fn().encode("utf-8"), "layout.svg",
+                  LX.LAYOUT_DESC[name], "svg",
+                  {"self_contained": True, "palette": "loombright-256"})
+    loom_overview = LX.build_overview(
+        loom_walls, loom_doors, loom_sprites, loom_icons, LS.emblem_loom(),
+        loom_mockups, LA.draw_palette_sheet(), LA.draw_font_ui_sheet(), LA.draw_font_display_sheet())
+    add_loom_png("loombright/previews/overview.png", loom_overview, "preview",
+                 "Review contact sheet of the Loombright palette, fonts, textures, sprites, Loom frames, HUD and mockups (not a runtime asset).",
+                 False)
     groups = [
         {
             "name": "sentinel", "category": "enemy", "frame_size": [48, 64],
@@ -694,16 +891,45 @@ def build_all():
             "loop": "projectile frames loop in flight; explosion and steam are one-shot bursts.",
         })
 
+    groups.extend(loom_groups)
+
     manifest = {
         "schema": "keel.art-manifest.v1",
-        "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion",
-        "version": 2,
+        "package": "Redoubt original source art, HUD and menu package (Keel W1C) + Phase 2 Wave 5B expansion + Phase 2 Wave 6C Loombright original art package",
+        "version": 3,
         "generated_on": GENERATED_ON,
         "expansion_on": "2027-01-01",
+        "loombright_on": "2027-01-02",
         "generated_by": "assets/source/art/tools/generate_art.py",
         "license": LICENSE,
         "palette": "palette/palette.json",
         "palette_entries": 256,
+        "palettes": {
+            "redoubt": "palette/palette.json",
+            "loombright": "loombright/palette/palette.json",
+        },
+        "loombright": {
+            "palette": "loombright/palette/palette.kpal",
+            "palette_json": "loombright/palette/palette.json",
+            "palette_entries": 256,
+            "fonts": {
+                "ui": "loombright/fonts/font_ui_8x8.png",
+                "display": "loombright/fonts/font_display_16x16.png",
+                "metrics": "loombright/fonts/font_metrics.json",
+                "ui_kfont": "loombright/fonts/ui.kfont",
+                "display_kfont": "loombright/fonts/display.kfont",
+            },
+            "counts": {
+                "wall_textures": len(LT.WALL_TEXTURES),
+                "gate_textures": len(LT.DOOR_TEXTURES),
+                "sprite_sets": 21,
+                "sprite_frames": 58,
+                "loom_frames": 10,
+                "ui_icons": len(LS.UI_ICONS),
+                "mockups": len(LX.MOCKUPS),
+                "layouts": len(LX.LAYOUTS),
+            },
+        },
         "constraints": {
             "logical_resolution": [320, 200],
             "aspect_ratio": "16:10",
@@ -730,6 +956,22 @@ def build_all():
             "expansion_fx": sorted(ES.FX_BUILDERS),
             "expansion_key_order": ["amber", "verdigris", "crimson", "cobalt", "ivory"],
             "expansion_ammo_fields": ["rivet", "shell", "cell", "charge"],
+            "loombright_palette": "loombright-256",
+            "loombright_wall_textures": len(LT.WALL_TEXTURES),
+            "loombright_gate_textures": len(LT.DOOR_TEXTURES),
+            "loombright_sprite_sets": 21,
+            "loombright_sprite_frames": 58,
+            "loombright_loom_frames": 10,
+            "loombright_ui_icons": len(LS.UI_ICONS),
+            "loombright_mockups": len(LX.MOCKUPS),
+            "loombright_layouts": len(LX.LAYOUTS),
+            "loombright_font_cell_ui": [8, 8],
+            "loombright_font_cell_display": [16, 16],
+            "loombright_hud_bar": [320, 32],
+            "loombright_mechanism_sets": sorted(LS.MECHANISM_BUILDERS),
+            "loombright_token_sets": sorted(LS.TOKEN_BUILDERS),
+            "loombright_machine_sets": sorted(LS.MACHINE_BUILDERS),
+            "loombright_fx_sets": sorted(LS.FX_BUILDERS),
         },
         "groups": groups,
         "assets": sorted(assets, key=lambda a: a["path"]),

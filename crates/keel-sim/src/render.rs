@@ -1,7 +1,10 @@
 //! Deterministic 320x200 indexed software renderer for pack levels, the
 //! Redoubt presentation contract (docs/HUD.md) and menu screens.
 
-use keel_content::{FontDef, LegendEntry, Package, TextureDef};
+use keel_content::{
+    ui_align_x, ui_text_width, CrosshairState, FontDef, LegendEntry, Package, TextureDef, UiDoc,
+    UiScreen, UiWidget,
+};
 use keel_core::{Angle, VIEW_HEIGHT, VIEW_WIDTH};
 use keel_render::{Framebuffer, FOCAL_PER_WIDTH};
 
@@ -140,7 +143,23 @@ pub(crate) fn render_frame(
     fire_fx_ticks: u16,
     hit_fx_ticks: u16,
     aim_use: bool,
+    ui_selection: i32,
 ) {
+    if let Some(ui) = &pkg.ui {
+        render_ui_frame(
+            pkg,
+            ui,
+            level,
+            player,
+            hud,
+            fb,
+            fire_fx_ticks,
+            hit_fx_ticks,
+            aim_use,
+            ui_selection,
+        );
+        return;
+    }
     let roles = Roles::from_package(pkg);
     fb.clear(roles.black);
     match hud.screen.as_str() {
@@ -180,7 +199,7 @@ fn render_play(
     aim_use: bool,
     roles: &Roles,
 ) {
-    render_world(pkg, level, player, fb, roles);
+    render_world(pkg, level, player, fb, roles, PLAY_H);
 
     // First-person weapon frame at (128, 104), bottom-aligned above the bar.
     let weapon_frame = if fire_fx_ticks > 4 {
@@ -244,13 +263,14 @@ fn render_world(
     player: &PlayerState,
     fb: &mut Framebuffer,
     roles: &Roles,
+    view_h: i32,
 ) {
-    let horizon = (PLAY_H as f32 * 0.5 + player.pitch * 1.2) as i32;
-    let horizon = horizon.clamp(20, PLAY_H - 20);
+    let horizon = (view_h as f32 * 0.5 + player.pitch * 1.2) as i32;
+    let horizon = horizon.clamp(20, (view_h - 20).max(21));
     let (floor_color, ceiling_color) = floor_ceiling_colors(level, player);
     {
         let pixels = fb.pixels_mut();
-        for y in 0..PLAY_H {
+        for y in 0..view_h {
             let color = if y < horizon {
                 ceiling_color
             } else {
@@ -336,7 +356,7 @@ fn render_world(
         let draw_start = horizon - wall_height / 2;
         let draw_end = draw_start + wall_height;
         let y0 = draw_start.max(0);
-        let y1 = draw_end.min(PLAY_H);
+        let y1 = draw_end.min(view_h);
         if y1 <= y0 {
             continue;
         }
@@ -432,7 +452,7 @@ fn render_world(
             let tex_x = tex_x.min(tw - 1);
             for sy in 0..height_px {
                 let y = draw_start_y + sy;
-                if !(0..PLAY_H).contains(&y) {
+                if !(0..view_h).contains(&y) {
                     continue;
                 }
                 let tex_y = (((sy as f32 * th as f32) / height_px as f32) as usize).min(th - 1);
@@ -1168,7 +1188,7 @@ fn render_pause_menu(
     roles: &Roles,
 ) {
     // Frozen play frame, then dim checker over the whole 320x200 frame.
-    render_world(pkg, level, player, fb, roles);
+    render_world(pkg, level, player, fb, roles, PLAY_H);
     draw_weapon(pkg, player.weapon, 0, fb);
     draw_status_bar(pkg, player, hud, fb, roles);
     let pixels = fb.pixels_mut();
@@ -1608,6 +1628,297 @@ fn draw_menu_rows(
             draw_text(fb, font, row, text_x, y, 1, roles.amber, None, H);
         } else {
             draw_text(fb, font, row, text_x, y, 1, roles.cream, Some(roles.ink), H);
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_ui_frame(
+    pkg: &Package,
+    ui: &UiDoc,
+    level: &RuntimeLevel,
+    player: &PlayerState,
+    hud: &HudState,
+    fb: &mut Framebuffer,
+    fire_fx_ticks: u16,
+    hit_fx_ticks: u16,
+    aim_use: bool,
+    ui_selection: i32,
+) {
+    let Some(screen) = ui.screen(&hud.screen) else {
+        fb.clear(0);
+        return;
+    };
+    if screen.id == "play" {
+        let roles = Roles::from_package(pkg);
+        render_world(pkg, level, player, fb, &roles, H);
+        if let Some(overlay) = ui.overlay(player.weapon) {
+            if let Some(sprite) = pkg.sprite(&overlay.sprite) {
+                let frame = weapon_overlay_frame(fire_fx_ticks, sprite.frames.len());
+                draw_sprite_frame(fb, sprite, frame, overlay.x, overlay.y, 1);
+            }
+        }
+        let state = match crosshair_state(hit_fx_ticks, aim_use, fire_fx_ticks) {
+            "hit" => CrosshairState::Hit,
+            "use" => CrosshairState::Use,
+            "fire" => CrosshairState::Fire,
+            _ => CrosshairState::Normal,
+        };
+        if let Some(entry) = ui
+            .crosshair(state)
+            .or_else(|| ui.crosshair(CrosshairState::Normal))
+        {
+            if let Some(sprite) = pkg.sprite(&entry.sprite) {
+                draw_sprite_frame(fb, sprite, 0, entry.x, entry.y, 1);
+            }
+        }
+        draw_ui_widgets(pkg, screen, hud, fb, ui_selection);
+    } else {
+        fb.clear(0);
+        draw_ui_widgets(pkg, screen, hud, fb, ui_selection);
+    }
+}
+
+fn weapon_overlay_frame(ticks: u16, frame_count: usize) -> usize {
+    if frame_count == 0 {
+        return 0;
+    }
+    let index = if ticks > 4 {
+        1
+    } else if ticks > 2 {
+        2
+    } else if ticks > 0 {
+        3
+    } else {
+        0
+    };
+    index.min(frame_count - 1)
+}
+
+pub(crate) fn format_field_digits(text: &str, digits: Option<u8>) -> String {
+    let Some(n) = digits else {
+        return text.to_string();
+    };
+    let (sign, body) = match text.strip_prefix('-') {
+        Some(rest) => ("-", rest),
+        None => ("", text),
+    };
+    if body.is_empty() || !body.bytes().all(|b| b.is_ascii_digit()) || body.len() >= n as usize {
+        return text.to_string();
+    }
+    let pad = n as usize - body.len();
+    format!("{sign}{}{body}", "0".repeat(pad))
+}
+
+fn draw_sprite_frame(
+    fb: &mut Framebuffer,
+    tex: &TextureDef,
+    frame_idx: usize,
+    x: i32,
+    y: i32,
+    scale: i32,
+) {
+    if tex.frames.is_empty() || tex.width == 0 || tex.height == 0 {
+        return;
+    }
+    let fi = frame_idx.min(tex.frames.len() - 1);
+    let frame = &tex.frames[fi];
+    let tw = tex.width as i32;
+    let th = tex.height as i32;
+    let scale = scale.max(1);
+    let pixels = fb.pixels_mut();
+    for sy in 0..th * scale {
+        let dy = y + sy;
+        if !(0..H).contains(&dy) {
+            continue;
+        }
+        let ty = (sy / scale) as usize;
+        for sx in 0..tw * scale {
+            let dx = x + sx;
+            if !(0..W).contains(&dx) {
+                continue;
+            }
+            let tx = (sx / scale) as usize;
+            let color = frame[ty * tw as usize + tx];
+            if tex.transparent >= 0 && color as i32 == tex.transparent {
+                continue;
+            }
+            pixels[(dy as usize) * (W as usize) + dx as usize] = color;
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_ui_widgets(
+    pkg: &Package,
+    screen: &UiScreen,
+    hud: &HudState,
+    fb: &mut Framebuffer,
+    selection: i32,
+) {
+    let mut row_index = 0i32;
+    for widget in &screen.widgets {
+        match widget {
+            UiWidget::Rect { x, y, w, h, color } => {
+                fill_rect(fb, *x, *y, *w as u32, *h as u32, *color, H)
+            }
+            UiWidget::Panel {
+                x,
+                y,
+                w,
+                h,
+                fill,
+                border,
+            } => {
+                fill_rect(fb, *x, *y, *w as u32, *h as u32, *fill, H);
+                fill_rect(fb, *x, *y, *w as u32, 1, *border, H);
+                fill_rect(fb, *x, *y + *h - 1, *w as u32, 1, *border, H);
+                fill_rect(fb, *x, *y, 1, *h as u32, *border, H);
+                fill_rect(fb, *x + *w - 1, *y, 1, *h as u32, *border, H);
+            }
+            UiWidget::Flash { x, y, w, h, color } => {
+                if hud.flash_ticks > 0 {
+                    fill_rect(fb, *x, *y, *w as u32, *h as u32, *color, H);
+                }
+            }
+            UiWidget::Image {
+                sprite,
+                x,
+                y,
+                scale,
+            } => {
+                if let Some(tex) = pkg.sprite(sprite) {
+                    draw_sprite_frame(fb, tex, 0, *x, *y, *scale);
+                }
+            }
+            UiWidget::Text {
+                x,
+                y,
+                font,
+                color,
+                align,
+                text,
+                shadow,
+            } => {
+                if let Some(f) = pkg.font_by_id(font) {
+                    let width = ui_text_width(f, text);
+                    let start_x = ui_align_x(*x, *align, width);
+                    draw_text(fb, f, text, start_x, *y, 1, *color, *shadow, H);
+                }
+            }
+            UiWidget::Message {
+                x,
+                y,
+                font,
+                color,
+                align,
+                max,
+            } => {
+                if hud.message_ticks > 0 && !hud.message.is_empty() {
+                    if let Some(f) = pkg.font_by_id(font) {
+                        let text: String = hud.message.chars().take(*max).collect();
+                        let width = ui_text_width(f, &text);
+                        let start_x = ui_align_x(*x, *align, width);
+                        draw_text(fb, f, &text, start_x, *y, 1, *color, None, H);
+                    }
+                }
+            }
+            UiWidget::Prompt {
+                x,
+                y,
+                font,
+                color,
+                align,
+                max,
+            } => {
+                if !hud.prompt.is_empty() {
+                    if let Some(f) = pkg.font_by_id(font) {
+                        let text: String = hud.prompt.chars().take(*max).collect();
+                        let width = ui_text_width(f, &text);
+                        let start_x = ui_align_x(*x, *align, width);
+                        draw_text(fb, f, &text, start_x, *y, 1, *color, None, H);
+                    }
+                }
+            }
+            UiWidget::Field {
+                index,
+                x,
+                y,
+                font,
+                color,
+                align,
+                label,
+                label_x,
+                digits,
+            } => {
+                if let Some(f) = pkg.font_by_id(font) {
+                    if let (Some(label), Some(lx)) = (label, label_x) {
+                        draw_text(fb, f, label, *lx, *y, 1, *color, None, H);
+                    }
+                    let display = format_field_digits(&hud.fields[*index as usize], *digits);
+                    if !display.is_empty() {
+                        let width = ui_text_width(f, &display);
+                        let start_x = ui_align_x(*x, *align, width);
+                        draw_text(fb, f, &display, start_x, *y, 1, *color, None, H);
+                    }
+                }
+            }
+            UiWidget::Sprite {
+                index,
+                sprite,
+                x,
+                y,
+                scale,
+            } => {
+                if let Some(tex) = pkg.sprite(sprite) {
+                    let frame = (hud.sprite_frames[*index as usize] as usize)
+                        .min(tex.frames.len().saturating_sub(1));
+                    draw_sprite_frame(fb, tex, frame, *x, *y, *scale);
+                }
+            }
+            UiWidget::Row {
+                x,
+                y,
+                w,
+                h,
+                font,
+                color,
+                selected_color,
+                bar_color,
+                label,
+                ..
+            } => {
+                let this_row = row_index;
+                row_index += 1;
+                if let Some(f) = pkg.font_by_id(font) {
+                    let ty = *y + (*h - f.height as i32) / 2;
+                    if this_row == selection {
+                        fill_rect(fb, *x, *y, *w as u32, *h as u32, *bar_color, H);
+                        draw_text(fb, f, label, *x + 8, ty, 1, *selected_color, None, H);
+                    } else {
+                        draw_text(fb, f, label, *x + 8, ty, 1, *color, None, H);
+                    }
+                }
+            }
+            UiWidget::Bindings {
+                x,
+                y,
+                row_h,
+                font,
+                color,
+            } => {
+                if let Some(f) = pkg.font_by_id(font) {
+                    for (i, (action, tokens)) in pkg.manifest.bindings.iter().enumerate() {
+                        let line = format!(
+                            "{}: {}",
+                            keel_content::humanize_action(action),
+                            tokens.join(" / ")
+                        );
+                        draw_text(fb, f, &line, *x, *y + i as i32 * *row_h, 1, *color, None, H);
+                    }
+                }
+            }
+            UiWidget::Host { .. } => {}
         }
     }
 }

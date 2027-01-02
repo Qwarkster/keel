@@ -712,3 +712,89 @@ records the Wave 5B evidence. Do not hard-code expanded HUD coordinates
 outside `exp_screens.py`, `layouts/status_bar_expanded_320x32.svg` and this
 document; change generated files through `generate_art.py` so `--check` stays
 green.
+
+## 11. Loombright HUD, screens and field layout (Wave 6C)
+
+Loombright is turn-based, non-violent and keyboard-only, so its HUD is
+deliberately minimal: chamber name, objective, move count, mechanism progress,
+solved count and chapter label, with a prompt line and a message line. There is
+**no crosshair, no weapon overlay, no ammo or key strip, no damage overlay and
+no death screen** (see `content/loombright/DESIGN.md` section 5).
+
+This section pins the Wave 6C source-art contract: the 320x32 bottom bar, its
+field wells and the prompt/message anchors. `content/loombright/ui.kui` is
+authored in Wave 7B; Wave 6C only provides the source art and this layout so
+the `.kui` file and the engine renderer agree on coordinates. The same
+geometry is encoded in `assets/source/art/loombright/layouts/hud_field_layout.svg`
+and in `loom_screens.py` (`FIELD_WELLS`, `ICON_SLOTS`).
+
+### 11.1 HUD bar (`loombright/hud/hud_bar_320x32.png`)
+
+Opaque indexed 320x32 bar blitted at screen `(0, 168)`. It carries recessed
+wells and three icon sockets; no Loombright text is baked into the bar, so the
+engine writes every value through `hud.field(index, text)` (or the `.kui`
+field widgets bound to the same indices). Bar-local coordinates below: screen
+`y = 168 + bar y`.
+
+| Field | Widget / well (bar-local) | Example | Notes |
+|---|---|---|---|
+| field 0 | chamber name; well x=23..166, y=3..13 | `A3 RELAY ROW` | 18-character chamber title, candle ink. |
+| field 1 | objective line; well x=5..166, y=17..27 | `POWER THE RELAY GRAPH` | 20-character objective / direction hint, bone ink. |
+| field 2 | move count (`digits=4`); well x=190..222, y=17..27 | `0012` | Right-aligned four-digit counter next to `icon_moves`. |
+| field 3 | mechanism progress; well x=250..315, y=3..13 | `POWER 2/3` | Right-aligned up to 8 characters (`POWER n/m`, socket/dial progress), gold ink. |
+| field 4 | solved count; well x=252..292, y=17..27 | `1/9` | Up to five characters next to `icon_solved`, sage ink. |
+| field 5 | chapter label; well x=171..246, y=3..13 | `DRAFT FLOOR` | Up to 9 characters (`DRAFT FLOOR`, `GANTRY`, `LOOMHEART`), bone-dim ink. |
+
+Icon sockets (bar-local, 16x16): `icon_chamber` at `(4, 1)`;
+`icon_moves` at `(171, 15)`; `icon_solved` at `(231, 15)`. The bar base draws
+a brass-framed indigo panel with a woven gold separator at x=168 and riveted
+corners; palette and ink contrast follow `docs/ART.md` section 12.
+
+### 11.2 Prompt and message widgets (screen coordinates)
+
+| Widget | Anchor | Example copy |
+|---|---|---|
+| prompt | 2 px accent marker at x=4..5, y=8..15; text at x=10, y=8 | `E: USE MECHANISM   R: RESET CHAMBER` |
+| message | 2 px accent marker at x=4..5, y=20..27; text at x=10, y=20 | `RELAY POWERED - POWER 2/3` |
+
+Both use the 8x8 UI font with a 1 px ink drop shadow. The prompt shows the
+current action hint from the chamber's turn script; the message line shows
+solved/relay/dial feedback. There is no crosshair or weapon overlay on the
+play screen.
+
+### 11.3 Loombright screens
+
+| Screen | Source mockup | Rows / content |
+|---|---|---|
+| `title` | `title_320x200.png` | Logo lockup over the mill vista and Great Loom; START, CHAPTER SELECT, CONTROLS, VOLUME, CREDITS. |
+| `chapters` (gallery) | `chapter_select_320x200.png` | Draft Floor `a1_wake`..`a4_dials`, Gantry `b1_bridge`..`b4_lantern`, Loomheart finale, BACK; solved tick, locked padlock, selected bar, nine-pip progress strip. |
+| `controls` | `controls_320x200.png` | Keyboard bindings only: UP/W step forward, DOWN/S step back, LEFT/A turn left, RIGHT/D turn right, E/SPACE use mechanism, R reset chamber, ESC/P pause, arrows/Enter menu, Backspace back. No mouse sensitivity row because mouse look is off. |
+| `volume` | `volume_320x200.png` | MASTER / MUSIC / SFX ten-segment meters and host volume note. |
+| `credits` | `credits_320x200.png` | Emblem, original-work statement, MIT OR Apache-2.0 engine, CC0-1.0 assets, no third-party marks, BACK. |
+| `play` | `gameplay_320x200.png` | Turn-based first-person chamber view, HUD bar with fields 0-5, prompt and message lines; no crosshair or weapon overlay. |
+| `pause` | `pause_320x200.png` | Dim overlay + PAUSED panel: RESUME, RESET CHAMBER, CONTROLS, VOLUME, RETURN TO TITLE. |
+| `win` | `win_320x200.png` | `THE LOOM SINGS`: radiant Loom centrepiece, moves and chambers-solved stats, CONTINUE and TITLE. |
+
+Screen selection globals and widget ids follow `content/loombright/DESIGN.md`
+section 5 (`ui_sel_title`, `ui_sel_chapters`, `ui_sel_pause`, `ui_sel_win`);
+that document remains the source of truth for the `.kui` rows. All screens
+are reachable and navigable from the keyboard; copy is ASCII and original.
+
+### 11.4 Loombright HUD and screen sources, checks
+
+| Need | Files under `assets/source/art/loombright/` |
+|---|---|
+| HUD bar and overlay | `hud/hud_bar_320x32.png`, `hud/overlay_dim_320x200.png` |
+| HUD icons and emblem | `hud/icon_{toggle,relay,socket,shuttle,dial,moves,chamber,solved,lamp,loom}_16x16.png`, `hud/emblem_loom_64x64.png` |
+| Mockups | `mockups/{title,chapter_select,controls,volume,credits,gameplay,pause,win}_320x200.png` |
+| Layouts | `layouts/hud_field_layout.svg`, `layouts/screen_flow.svg` |
+| Palette and fonts | `palette/palette.kpal`, `fonts/font_ui_8x8.png`, `fonts/font_display_16x16.png`, `fonts/ui.kfont`, `fonts/display.kfont` |
+| Review sheet | `previews/overview.png` (not a runtime asset) |
+
+Regenerate and verify with the section 9 commands
+(`generate_art.py --write`, `generate_art.py --check`, `verify_art.py`).
+`docs/ART.md` section 12 lists the full asset counts (12 walls, 4 gates, 21
+sprite sets / 58 frames, 10-frame Loom, 10 UI icons, 8 mockups, 2 layouts).
+`loom_screens.py` and `loombright/layouts/hud_field_layout.svg` are the only
+places that hold these HUD coordinates; change generated files through
+`generate_art.py` so `--check` stays green.

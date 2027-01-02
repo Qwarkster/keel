@@ -1167,7 +1167,7 @@ async function runDeterministicReplay(browser, url, replayPath, options) {
     out.ticks = replay.ticks;
     out.replayPackSha = replay.fields.pack_sha256 || null;
     out.packShaMatch = replay.fields.pack_sha256 === options.distPackSha;
-    assert(out.packShaMatch, "replay pack_sha256 does not match built dist/game.kpak");
+    assert(out.packShaMatch, `replay pack_sha256 does not match built dist pack ${options.distPackPath}`);
     out.dispatchedEvents = {
       keyDown: replay.events.filter((ev) => ev.kind === "key" && ev.down).length,
       keyUp: replay.events.filter((ev) => ev.kind === "key" && !ev.down).length,
@@ -1285,7 +1285,13 @@ async function main() {
   let server = null;
   let browser = null;
   try {
-    for (const name of ["index.html", "style.css", "glue.js", "keel.wasm", "game.kpak"]) {
+    const cataloguePath = path.join(REPO_ROOT, "dist", "games.json");
+    assert(fs.existsSync(cataloguePath), "missing dist/games.json; run ./tools/build_web.sh");
+    const catalogue = JSON.parse(fs.readFileSync(cataloguePath, "utf8"));
+    assert(Array.isArray(catalogue) && catalogue.length > 0, "dist/games.json has no games");
+    const primary = catalogue.find((game) => game.slug === "redoubt") || catalogue[0];
+    const probeDistFiles = ["index.html", "style.css", "glue.js", "keel.wasm", "games.json", primary.pack];
+    for (const name of probeDistFiles) {
       const filePath = path.join(REPO_ROOT, "dist", name);
       assert(fs.existsSync(filePath), `missing dist/${name}; run ./tools/build_web.sh`);
       report.dist[name] = {
@@ -1301,7 +1307,7 @@ async function main() {
       args: HEADLESS_ARGS,
     });
     report.browserVersion = await browser.version();
-    const distPackSha = report.dist["game.kpak"].sha256;
+    const distPackSha = report.dist[primary.pack].sha256;
 
     // Phase 1: real-time DOM loop and audio graph.
     try {
@@ -1366,6 +1372,7 @@ async function main() {
       {
         name: "m3_loop",
         distPackSha,
+      distPackPath: primary.pack,
         path: path.join(REPO_ROOT, "tests/replays/m3_loop.kreplay"),
         requiredStates: ["title", "playing", "paused", "win", "controls", "credits"],
         requiredSelections: [
@@ -1381,6 +1388,7 @@ async function main() {
       {
         name: "m3_death",
         distPackSha,
+      distPackPath: primary.pack,
         path: path.join(REPO_ROOT, "tests/replays/m3_death.kreplay"),
         requiredStates: ["title", "playing", "death", "paused"],
         requiredSelections: [

@@ -1,0 +1,47 @@
+kiln-ui 1
+; Example v2 UI descriptor fixture (Wave 6A). The version 1 example manifest
+; does not reference this file yet; it documents and validates the .kui
+; grammar (docs/FORMATS.md §13) against the example font and sprites.
+
+[screen play]
+rect 0 0 4 4 5
+panel 4 4 96 24 1 5
+image medkit 284 4
+text 8 8 hud 4 left "EXAMPLE" shadow=3
+message 312 8 hud 5 right max=36
+prompt 8 188 hud 6 left max=36
+flash 0 0 320 168 7
+field 0 42 180 hud 4 right label="VIT" label_x=4 digits=3
+field 1 310 180 hud 4 right digits=6
+sprite 0 guard 4 120
+sprite 1 key_red 4 140
+
+[screen title]
+rect 0 0 320 200 1
+panel 4 4 312 28 2 5
+text 12 10 hud 5 left "EXAMPLE"
+row 8 48 200 10 hud 4 5 1 "START" action=start
+row 8 62 200 10 hud 4 5 1 "QUIT"
+
+[screen controls]
+text 8 8 hud 5 left "CONTROLS"
+bindings 8 24 10 hud 4
+host sensitivity
+
+[screen volume]
+text 8 8 hud 5 left "VOLUME"
+host volume
+
+[screen pause]
+rect 0 0 320 200 1
+text 8 8 hud 5 left "PAUSED"
+row 8 48 200 10 hud 4 5 1 "RESUME" action=resume
+
+[crosshair]
+normal = scout 152 76
+fire = key_red 150 76
+hit = guard 152 76
+use = scout 152 76
+
+[weapon_overlay]
+slot 0 = key_red 128 104

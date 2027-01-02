@@ -1,6 +1,6 @@
 //! Native command-line entry point for Keel (`kiln`).
 //!
-//! Commands: validate, pack, run, test, bench (docs/TESTING.md).
+//! Commands: validate, pack, catalogue, run, test, bench (docs/TESTING.md).
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -23,11 +23,12 @@ fn main() {
 
 fn run(args: &[String]) -> i32 {
     let Some(cmd) = args.first() else {
-        return usage("missing command; expected validate|pack|run|test|bench");
+        return usage("missing command; expected validate|pack|catalogue|run|test|bench");
     };
     match cmd.as_str() {
         "validate" => cmd_validate(&args[1..]),
         "pack" => cmd_pack(&args[1..]),
+        "catalogue" => cmd_catalogue(&args[1..]),
         "run" => cmd_run(&args[1..]),
         "test" => cmd_test(&args[1..]),
         "bench" => cmd_bench(&args[1..]),
@@ -148,6 +149,118 @@ fn cmd_pack(args: &[String]) -> i32 {
     println!(
         "pack OK: {entries} entries, {} bytes, sha256={sha}",
         bytes.len()
+    );
+    0
+}
+
+fn cmd_catalogue(args: &[String]) -> i32 {
+    let mut roots: Vec<String> = Vec::new();
+    let mut out_dir: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--root" => {
+                i += 1;
+                if i >= args.len() {
+                    return usage("--root requires a directory");
+                }
+                roots.push(args[i].clone());
+            }
+            "--out-dir" => {
+                i += 1;
+                if i >= args.len() {
+                    return usage("--out-dir requires a directory");
+                }
+                out_dir = Some(args[i].clone());
+            }
+            other => return usage(&format!("unknown argument `{other}`")),
+        }
+        i += 1;
+    }
+    let Some(out_dir) = out_dir else {
+        return usage("catalogue requires --out-dir <dist-dir> --root <content-dir>...");
+    };
+    if roots.is_empty() {
+        return usage("catalogue requires at least one --root <content-dir>");
+    }
+    let out_path = PathBuf::from(&out_dir);
+    let games_dir = out_path.join("games");
+    if let Err(e) = fs::create_dir_all(&games_dir) {
+        eprintln!("kiln:1:1: E_USAGE: cannot create games directory: {e}");
+        return 1;
+    }
+    let mut games = Vec::new();
+    let mut packed: Vec<(String, Vec<u8>, String)> = Vec::new();
+    for root in &roots {
+        let root_path = Path::new(root);
+        let pkg = match validate_root(root_path) {
+            Ok(pkg) => pkg,
+            Err(diags) => {
+                print_diags(&diags);
+                return 1;
+            }
+        };
+        let legacy_slug = root_path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string();
+        let game = match keel_content::catalogue_game(&pkg, &legacy_slug) {
+            Ok(g) => g,
+            Err(msg) => {
+                eprintln!("kiln:1:1: E_CATALOGUE: {msg}");
+                return 1;
+            }
+        };
+        if games
+            .iter()
+            .any(|g: &keel_content::CatalogueGame| g.slug == game.slug)
+        {
+            eprintln!(
+                "kiln:1:1: E_CATALOGUE: duplicate game slug `{}` across roots",
+                game.slug
+            );
+            return 1;
+        }
+        let bytes = keel_content::build_pack_versioned(&pkg.files, pkg.manifest.version.number());
+        let sha = keel_content::sha256_hex(&bytes);
+        let pack_name = format!("{}.kpak", game.slug);
+        packed.push((pack_name, bytes, sha));
+        games.push(game);
+    }
+    let json = keel_content::catalogue_json(&games);
+    for (pack_name, bytes, _) in &packed {
+        let target = games_dir.join(pack_name);
+        let tmp = games_dir.join(format!("{pack_name}.tmp-keel"));
+        if let Err(e) = fs::write(&tmp, bytes) {
+            eprintln!("kiln:1:1: E_USAGE: cannot write pack: {e}");
+            return 1;
+        }
+        if let Err(e) = fs::rename(&tmp, &target) {
+            let _ = fs::remove_file(&tmp);
+            eprintln!("kiln:1:1: E_USAGE: cannot rename pack into place: {e}");
+            return 1;
+        }
+    }
+    let json_path = out_path.join("games.json");
+    let tmp = out_path.join("games.json.tmp-keel");
+    if let Err(e) = fs::write(&tmp, json.as_bytes()) {
+        eprintln!("kiln:1:1: E_USAGE: cannot write games.json: {e}");
+        return 1;
+    }
+    if let Err(e) = fs::rename(&tmp, &json_path) {
+        let _ = fs::remove_file(&tmp);
+        eprintln!("kiln:1:1: E_USAGE: cannot rename games.json into place: {e}");
+        return 1;
+    }
+    for (pack_name, bytes, sha) in &packed {
+        println!("game {pack_name} {} bytes sha256={sha}", bytes.len());
+    }
+    println!(
+        "catalogue OK: {} games, {} bytes games.json, sha256={}",
+        games.len(),
+        json.len(),
+        keel_content::sha256_hex(json.as_bytes())
     );
     0
 }

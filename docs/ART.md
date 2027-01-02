@@ -589,3 +589,183 @@ without re-deciding it.
   `generate_art.py --check`, `verify_art.py` -> `VERIFY ART OK`, original CC0
   assets with `assets/CREDITS.md` rows, and the same no-third-party/no-npm/no-
   workflows rules as the Redoubt package.
+
+Section 12 below records the delivered Wave 6C package; nothing in section 11
+changed direction.
+
+## 12. Loombright original art package (Wave 6C, 2027-01-02)
+
+Wave 6C delivers the complete original Loombright source-art package under
+`assets/source/art/loombright/` (108 manifest assets: 100 indexed PNG, 2
+self-contained SVG, 6 palette/font/kfont data sources), generated
+deterministically by `assets/source/art/tools/loom_artlib.py`,
+`loom_textures.py`, `loom_sprites.py` and `loom_screens.py`. Loombright is
+turn-based, non-violent and keyboard-only: its art has **no weapons, enemies,
+crosshair, damage overlay or death screen**. All copy is ASCII and original.
+Every file is original work created for Keel and released under **CC0-1.0**
+(generator scripts MIT OR Apache-2.0); no third-party art, fonts or marks are
+used.
+
+### 12.1 Loombright palette (`loombright/palette/`)
+
+- `loombright/palette/palette.kpal` — the authoritative 256-colour source in
+  the engine's `kiln-palette 1` format (header line `kiln-palette 1`, then 256
+  `RRGGBB` lines in index order). It is a separate palette, not a copy of
+  Redoubt.
+- `palette.json` — metadata (`keel.palette.v1`, name `Loombright 256`),
+  entries, 16 system colours and 15 sixteen-step ramps.
+- `palette.png` (256x1 strip), `palette_sheet.png` (labeled swatches, review
+  only) and `palette.gpl` (GIMP/Aseprite swatch) for authoring tools.
+- Index `0` is the transparent key for sprites, fonts, icons and overlays.
+
+| Group | Indices | Stops (steps 0, 4, 8, 12, 15) | Use |
+|---|---|---|---|
+| system `void`..`ui_gold` | 0-15 | `#000000`..#ecbe5c (16 fixed colours) | transparent key, ink, white, parchment text, candle/gold accents, warn/ok lamps, steel and shadow |
+| `loom_bone` | 16-31 | `#1c1610` `#544838` `#9e8c70` `#dcceb2` `#faf2de` | ivory warp, bleached cloth |
+| `brass` | 32-47 | `#281c0a` `#6c4e18` `#b88a2e` `#e8c260` `#fff0b8` | machine brass, gears, spindles |
+| `indigo` | 48-63 | `#07091a` `#161e40` `#2c3a6c` `#5868a6` `#aabae2` | night-mill walls, blueprint field |
+| `patina` | 64-79 | `#081c17` `#1c4e43` `#3c8875` `#7ec0ac` `#d2f2e6` | aged copper, verdigris trim |
+| `candle` | 80-95 | `#2c1c06` `#7e4e12` `#d08e2c` `#f8ca64` `#fff3c8` | lamp and lantern glow |
+| `wool_red` | 96-111 | `#2a0a0c` `#701c20` `#b03c34` `#e07a64` `#ffd0c0` | madder-dyed wool, warnings |
+| `spindle` | 112-127 | `#0c1116` `#2c3a46` `#5e6e7c` `#9eb0c0` `#e4eef6` | spindle steel, pewter mechanics |
+| `sage` | 128-143 | `#101a10` `#2c4424` `#587a40` `#90b468` `#d6ecc0` | dye vat green, ok lamps |
+| `plum` | 144-159 | `#150d20` `#34244c` `#604480` `#9674b4` `#dcccec` | dye-violet shadow, dusk |
+| `linen` | 160-175 | `#2a241c` `#6e624c` `#b4a484` `#e4d8bc` `#fff8e8` | pale cloth, parchment, plaster |
+| `soot` | 176-191 | `#080808` `#222222` `#464544` `#7c7974` `#bebab0` | smoke, charcoal, oil |
+| `oak` | 192-207 | `#1c0f08` `#4c2a14` `#8c542a` `#c88e56` `#f2cca0` | loom beams, floorboards, handles |
+| `mist` | 208-223 | `#101a22` `#324a58` `#648290` `#a6c0ca` `#f0f8fa` | cool haze, window light |
+| `gold` | 224-239 | `#2c2008` `#7a5c14` `#c69a2e` `#f0cc62` `#fff4c4` | silk thread, achievement trim |
+| `rose` | 240-255 | `#241016` `#5e2c36` `#9a5662` `#d08e98` `#f8d6da` | dusty rose dye and lantern glass |
+
+The exact interpolated values live in `palette.kpal`/`palette.json`; the
+table records the five authored stops per ramp (system entries are fixed
+colours). No Redoubt palette value is reused: the two 256-colour tables are
+disjoint.
+
+### 12.2 Loombright bitmap fonts (`loombright/fonts/`)
+
+Own original glyph tables authored for Loombright; no third-party font
+outlines. Both fonts ship as indexed PNG sheets, metrics JSON and ready-to-pack
+`.kfont` engine sources (`kiln-font 1`):
+
+| File | Format | Details |
+|---|---|---|
+| `font_ui_8x8.png` | 128x48 indexed PNG, transparent | 8x8 UI cell, ASCII 32-126 in 16x6 cells; ink 5x7 at cell offset (1,0) with descender row 7; advance 8 px (40 columns at 320 px). |
+| `font_display_16x16.png` | 256x48 indexed PNG, transparent | 16x16 display cell, 46 glyphs (space, `A`-`Z`, `0`-`9`, `+-x/%:.!?`) in 16x3 cells; 10x14 ink at cell offset (2,0), advance 16 px; missing characters fall back to `?`. |
+| `font_metrics.json` | JSON | Cell sizes, columns/rows, advances, glyph order, transparent/ink indices for both fonts. |
+| `ui.kfont` | `kiln-font 1` | `[font] name = ui`, height 8, line_height 8, fallback 63; 95 glyphs ASCII 32-126 (5 px mask, advance 8). |
+| `display.kfont` | `kiln-font 1` | `[font] name = display`, height 16, line_height 16, fallback 63; space plus 45 display glyphs (12 px mask with 1 px bearing, advance 16). |
+
+`display` is intended for headings, chamber names and large fields; the 8x8
+`ui` font covers all other screen and HUD text. The display sheet is the exact
+source the title, win and header mockups use.
+
+### 12.3 Loombright wall textures (`loombright/textures/walls/`, 12 x 64x64 opaque)
+
+| Texture | Description |
+|---|---|
+| `wall_workshop_plaster.png` | Workshop lime-plaster wall: exposed brick patch, hairline cracks, damp patina stain, timber skirting and peg rail. |
+| `wall_timber.png` | Vertical oak boards with grain, knots, iron cross beam and riveted strap. |
+| `wall_brass_plate.png` | Riveted brass plates with stamped gear-and-warp medallion, brushed highlights and patina drips. |
+| `wall_loom_frame.png` | Oak loom frame with warp threads, brass heddle comb crossbar and hanging tension weights. |
+| `wall_axle.png` | Line-shaft axle with steel shaft, brass bearing collars, central drive gear and oil drips. |
+| `wall_blueprint_panel.png` | Indigo blueprint panel in an oak frame: cream warp-grid schematic, gear drawing and dimension marks. |
+| `wall_gantry_grate.png` | Iron catwalk grating over a dark pit: diagonal mesh, load bars, riveted plates and brass pins. |
+| `wall_glass.png` | Leaded mill window: indigo panes with mist reflections and a warm candle-lit centre pane. |
+| `wall_lamp_housing.png` | Brass wall lantern with amber panes, caged bars, flame core and warm halo on an indigo wall. |
+| `wall_curtain.png` | Heavy wool curtain with indigo and rose folds, woven gold trim bands and a braided tie-back. |
+| `wall_warp_thread.png` | Loom warp wall variant: dense bone, gold and rose threads between oak beams with a brass heddle bar. |
+| `wall_weft_rack.png` | Loom weft rack variant: oak shelves lined with dyed thread spools and brass end caps. |
+
+### 12.4 Loombright gate and door textures (`loombright/textures/doors/`, 4 x 64x64 opaque)
+
+| Texture | Description |
+|---|---|
+| `door_gate_brass.png` | Brass sliding gate: twin slatted leaves, gear crest, warp-chevron seam, escutcheon and riveted kick plate. |
+| `door_gate_iron.png` | Iron portcullis gate: dark passage behind five collared bars with a brass lock box. |
+| `door_shutter_loom.png` | Timber loft shutter: horizontal oak boards, diagonal brass braces, amber peek window, hinge plates and pull ring. |
+| `door_exit_loom.png` | Loomheart exit door: oak double leaves, glowing lantern window, golden warp sunburst, brass rings and chevron threshold. |
+
+### 12.5 Loombright sprites (21 sets, 58 frames; index 0 transparent)
+
+| Set | Size | Frames | Use |
+|---|---|---|---|
+| `mechanism_toggle` | 32x32 | 2 (`00` off, `01` on) | Lever toggle with state lamp. |
+| `mechanism_relay` | 32x32 | 3 (`00` off, `01` on, `02` powered) | Relay coil box; powered shows gold chevrons and halo. |
+| `mechanism_socket` | 32x32 | 2 (`00` empty, `01` pressed) | Floor socket plate; pressed shows seated pad and green ring. |
+| `mechanism_shuttle` | 32x32 | 3 (rest, contact, seated) | Solid cloth-wrapped shuttle block with brass caps. |
+| `mechanism_dial` | 32x32 | 4 (`00`..`03` positions) | Four-position brass dial with pointer and position dots. |
+| `mechanism_gate` | 48x48 | 2 (`00` closed, `01` open) | Brass gate in a timber-and-brass frame. |
+| `mechanism_lamp` | 32x32 | 2 (`00` off, `01` lit) | Hanging brass lantern. |
+| `mechanism_counterweight` | 32x32 | 2 (low, high) | Hanging brass counterweight in timber guides. |
+| `mechanism_valve` | 32x32 | 2 (`00` closed, `01` open) | Dye valve wheel with spout and patina drip. |
+| `token_spindle` | 32x32 | 2 (idle, hover/glint) | Collectible thread spindle token. |
+| `token_weft` | 32x32 | 2 (idle, hover/glint) | Collectible weft shuttle token. |
+| `token_bobbin` | 32x32 | 2 (idle, hover/glint) | Collectible wound bobbin token. |
+| `loom_centrepiece` | 64x64 | 10 (`00`..`09`) | The Great Loom centrepiece: dormant, spark, gears, warp tension, shuttle, weft, lanterns, golden weave, full song, sustained glow. |
+| `machine_winding_drum` | 48x48 | 2 (rest, turning) | Winding drum on an oak stand. |
+| `machine_dye_vat` | 48x48 | 2 (still, bubbling) | Copper dye vat with steam. |
+| `machine_bell` | 32x48 | 2 (rest, ringing) | Brass signal bell on a timber post. |
+| `fx_spark` | 16x16 | 3 | Mechanism spark burst. |
+| `fx_glow` | 16x16 | 3 | Warm glow pulse. |
+| `fx_thread_trail` | 16x16 | 2 | Golden thread trail. |
+| `fx_lantern_halo` | 16x16 | 2 | Lantern halo pulse. |
+| `fx_solved_sigil` | 32x32 | 4 | Chamber-solved warp sigil with lantern gem and green ticks. |
+
+`loom_centrepiece` is the hero set (10 animation frames, above the 8-frame
+requirement, matching `content/loombright/DESIGN.md` section 4.9). Every set
+is grouped in `manifest.json` with frame sizes, anchors, tick hints and loop
+notes.
+
+### 12.6 Loombright HUD, icons and emblem (`loombright/hud/`)
+
+| Asset | Size | Purpose |
+|---|---|---|
+| `hud_bar_320x32.png` | 320x32 opaque | Minimal HUD bar base placed at y=168: chamber, objective, chapter, moves, progress and solved wells plus icon sockets. No crosshair or weapon overlay. |
+| `overlay_dim_320x200.png` | 320x200 transparent | 50 percent checker dim overlay for the pause screen. |
+| `emblem_loom_64x64.png` | 64x64 transparent | Loombright emblem: brass-rimmed indigo seal with warp grid, lantern-shuttle motif and gear teeth. |
+| `icon_toggle_16x16.png`, `icon_relay_16x16.png`, `icon_socket_16x16.png`, `icon_shuttle_16x16.png`, `icon_dial_16x16.png` | 16x16 transparent | Mechanism and HUD field icons. |
+| `icon_moves_16x16.png`, `icon_chamber_16x16.png`, `icon_solved_16x16.png`, `icon_lamp_16x16.png`, `icon_loom_16x16.png` | 16x16 transparent | Move counter, chamber, solved, lantern and Loom icons. |
+
+Exact field wells, prompt/message anchors and icon slots are pinned in
+`docs/HUD.md` section 11 and `loombright/layouts/hud_field_layout.svg`.
+
+### 12.7 Loombright mockups, layouts and preview (`loombright/mockups/`, `loombright/layouts/`, `loombright/previews/`)
+
+| Asset | Purpose |
+|---|---|
+| `mockups/title_320x200.png` | Title screen mockup: indigo mill hall with lantern posts and the Great Loom, `LOOMBRIGHT` logo lockup, START / CHAPTER SELECT / CONTROLS / VOLUME / CREDITS menu. |
+| `mockups/chapter_select_320x200.png` | Chapter Select gallery: Draft Floor and Gantry chamber rows, Loomheart finale, locked/solved/selected states, nine-pip progress strip and BACK row. |
+| `mockups/controls_320x200.png` | Keyboard-only controls: step, turn, use, reset, pause and menu bindings; no mouse rows. |
+| `mockups/volume_320x200.png` | Master/Music/SFX ten-segment volume meters with host-volume note. |
+| `mockups/credits_320x200.png` | Credits: original-work and CC0-1.0 statement, no-third-party copy and emblem. |
+| `mockups/gameplay_320x200.png` | Raycast chamber view from Loombright textures with mechanism sprites, prompt and message lines and the populated HUD bar; no crosshair or weapon overlay. |
+| `mockups/pause_320x200.png` | Dim overlay, PAUSED panel and RESUME / RESET CHAMBER / CONTROLS / VOLUME / RETURN TO TITLE rows. |
+| `mockups/win_320x200.png` | Win screen (`THE LOOM SINGS`): radiant Loom centrepiece, moves and chambers-solved stats, CONTINUE / TITLE rows. |
+| `layouts/hud_field_layout.svg` | Annotated HUD field layout: embedded populated example at 2x, exact wells for fields 0-5, prompt/message widgets, icon slots and no-crosshair notes. |
+| `layouts/screen_flow.svg` | Screen and chamber flow: title, gallery, controls, volume, credits, play, pause, win and the nine-chamber map. |
+| `previews/overview.png` | Review contact sheet of the whole Loombright package (not a runtime asset). |
+
+The four required mockups (`title_320x200.png`, `chapter_select_320x200.png`,
+`win_320x200.png`, `credits_320x200.png`) are joined by controls, volume,
+gameplay and pause so the complete Loombright screen state set can be reviewed
+before Wave 7B authors `content/loombright/ui.kui`.
+
+### 12.8 Wave 6C regeneration and verification
+
+```bash
+python3 -B assets/source/art/tools/generate_art.py --write
+python3 -B assets/source/art/tools/generate_art.py --check
+python3 -B assets/source/art/tools/verify_art.py
+```
+
+`manifest.json` is version 3: it records the Redoubt source palette and the
+new `loombright` palette, font, count and group metadata alongside the existing
+Redoubt W1C and Wave 5B entries. `verify_art.py` validates the Loombright
+`.kpal` source, palette uniqueness and disjointness from Redoubt, both font
+sheets, both `.kfont` sources, 12 walls, 4 gates, 21 sprite sets / 58 frames
+(including the 10-frame Loom centrepiece), 10 UI icons, HUD bar, emblem,
+overlay, mockups, layouts, docs and every `assets/CREDITS.md` provenance row.
+No engine, glue, script or `.ktex` file is edited by this package; all new
+source assets are original and CC0-1.0, with no third-party or Wolfenstein 3D /
+id Software marks.

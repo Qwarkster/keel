@@ -480,6 +480,67 @@ impl Sim {
         vm.globals().get(idx).cloned()
     }
 
+    /// Read-only value of the selection global `ui_sel_<screen>` for a screen
+    /// declared in the pack's `.kui`; 0 when unknown or absent.
+    pub fn ui_selection(&self, screen: &str) -> i32 {
+        let Some(ui) = &self.pkg.ui else {
+            return 0;
+        };
+        if !(1..=24).contains(&screen.len()) || ui.screen(screen).is_none() {
+            return 0;
+        }
+        match self.script_global(&format!("ui_sel_{screen}")) {
+            Some(Value::Int(v)) => v,
+            _ => 0,
+        }
+    }
+
+    /// Current text of HUD field slot `index` (`""` when empty or > 15).
+    pub fn ui_field(&self, index: u32) -> &str {
+        if index <= 15 {
+            &self.hud.fields[index as usize]
+        } else {
+            ""
+        }
+    }
+
+    /// Current frame of HUD sprite slot `index` (`-1` when not declared by a
+    /// `sprite` widget or `index > 15`).
+    pub fn ui_sprite_frame(&self, index: u32) -> i32 {
+        if index > 15 {
+            return -1;
+        }
+        let declared = self
+            .pkg
+            .ui
+            .as_ref()
+            .map(|ui| ui.sprite_slot(index as u8).is_some())
+            .unwrap_or(false);
+        if declared {
+            self.hud.sprite_frames[index as usize] as i32
+        } else {
+            -1
+        }
+    }
+
+    pub(crate) fn active_ui_selection(&self) -> i32 {
+        let Some(ui) = &self.pkg.ui else {
+            return 0;
+        };
+        let Some(screen) = ui.screen(&self.hud.screen) else {
+            return 0;
+        };
+        let n = screen.row_count() as i32;
+        if n == 0 {
+            return 0;
+        }
+        let sel = match self.script_global(&format!("ui_sel_{}", screen.id)) {
+            Some(Value::Int(v)) => v,
+            _ => 0,
+        };
+        ((sel % n) + n) % n
+    }
+
     pub fn entity_position(&self, id: &str) -> Option<(f32, f32)> {
         for rec in &self.level.records {
             if let RuntimeRecord::Entity(e) = rec {
@@ -625,7 +686,8 @@ impl Sim {
         self.tick_audio_count = 0;
         self.message_updated = false;
         self.flash_updated = false;
-        if self.fire_fx_ticks > 0 {
+        let is_v2 = self.pkg.manifest.is_v2();
+        if !is_v2 && self.fire_fx_ticks > 0 {
             self.fire_fx_ticks -= 1;
         }
         if self.hit_fx_ticks > 0 {
@@ -645,6 +707,10 @@ impl Sim {
             {
                 self.pressed_actions.insert(action.clone());
             }
+        }
+
+        if is_v2 && self.pressed_actions.contains("fire") {
+            self.fire_fx_ticks = 6;
         }
 
         // 2. Player look and movement.
@@ -712,6 +778,10 @@ impl Sim {
         self.input.mouse_dy = 0;
         self.held_actions.clear();
         self.pressed_actions.clear();
+        if is_v2 && self.fire_fx_ticks > 0 {
+            self.fire_fx_ticks -= 1;
+        }
+        let ui_selection = self.active_ui_selection();
         render::render_frame(
             &self.pkg,
             &self.level,
@@ -722,6 +792,7 @@ impl Sim {
             self.fire_fx_ticks,
             self.hit_fx_ticks,
             self.aim_use,
+            ui_selection,
         );
         self.frame_hash = fnv1a64(self.fb.pixels());
         self.state_hash = self.compute_state_hash_with(vm);
@@ -748,8 +819,18 @@ impl Sim {
         if self.player.control_locked {
             return;
         }
-        let dx = self.input.mouse_dx as f32;
-        let dy = self.input.mouse_dy as f32;
+        let mouse_look = self
+            .pkg
+            .manifest
+            .meta
+            .as_ref()
+            .map(|m| m.mouse_look)
+            .unwrap_or(true);
+        let (dx, dy) = if mouse_look {
+            (self.input.mouse_dx as f32, self.input.mouse_dy as f32)
+        } else {
+            (0.0, 0.0)
+        };
         let ts = self.player.turn_speed;
         self.player.yaw = normalize_deg(self.player.yaw + dx * ts);
         self.player.pitch = (self.player.pitch - dy * ts).clamp(-60.0, 60.0);
@@ -889,6 +970,7 @@ impl Sim {
     }
 
     fn render_and_hash(&mut self) {
+        let ui_selection = self.active_ui_selection();
         render::render_frame(
             &self.pkg,
             &self.level,
@@ -899,6 +981,7 @@ impl Sim {
             self.fire_fx_ticks,
             self.hit_fx_ticks,
             self.aim_use,
+            ui_selection,
         );
         self.frame_hash = fnv1a64(self.fb.pixels());
         self.state_hash = self.compute_state_hash();

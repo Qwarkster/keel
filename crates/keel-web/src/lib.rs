@@ -1,5 +1,6 @@
-//! WebAssembly cdylib and host bridge for Keel (wasm ABI version 1,
-//! docs/TESTING.md §7.1). No host imports; all state lives in linear memory.
+//! WebAssembly cdylib and host bridge for Keel (wasm ABI version 2, additive
+//! to version 1; docs/TESTING.md §7.1). No host imports; all state lives in
+//! linear memory.
 
 use core::cell::UnsafeCell;
 
@@ -215,6 +216,67 @@ pub extern "C" fn keel_win_sel() -> i32 {
     with_state(|state| script_int_global(state, "win_sel"))
 }
 
+/// ABI version: 2 (additive to version 1; every v1 export is preserved).
+#[no_mangle]
+pub extern "C" fn keel_abi_version() -> i32 {
+    2
+}
+
+/// Read-only value of the script global `ui_sel_<screen>` for a screen id
+/// declared in the pack's `.kui`; 0 when unknown or absent.
+#[no_mangle]
+pub extern "C" fn keel_ui_selection(screen_ptr: u32, screen_len: u32) -> i32 {
+    if screen_ptr == 0 || screen_len == 0 || screen_len > 24 {
+        return 0;
+    }
+    let bytes =
+        unsafe { core::slice::from_raw_parts(screen_ptr as *const u8, screen_len as usize) };
+    let Ok(screen) = core::str::from_utf8(bytes) else {
+        return 0;
+    };
+    with_state(|state| state.sim.as_ref().map_or(0, |sim| sim.ui_selection(screen)))
+}
+
+/// Pointer to the current text of HUD field slot `index` (`0..=15`); 0 when
+/// the text is empty or `index > 15`. Valid until the next mutating export.
+#[no_mangle]
+pub extern "C" fn keel_ui_field_ptr(index: u32) -> u32 {
+    with_state(|state| {
+        let Some(sim) = state.sim.as_ref() else {
+            return 0;
+        };
+        let text = sim.ui_field(index);
+        if text.is_empty() {
+            0
+        } else {
+            text.as_ptr() as u32
+        }
+    })
+}
+
+/// Byte length of the text returned by `keel_ui_field_ptr`.
+#[no_mangle]
+pub extern "C" fn keel_ui_field_len(index: u32) -> u32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(0, |sim| sim.ui_field(index).len() as u32)
+    })
+}
+
+/// Current frame of HUD sprite slot `index` (`0..=15`), or `-1` when the
+/// index is not declared by a `sprite` widget or `index > 15`.
+#[no_mangle]
+pub extern "C" fn keel_ui_sprite_frame(index: u32) -> i32 {
+    with_state(|state| {
+        state
+            .sim
+            .as_ref()
+            .map_or(-1, |sim| sim.ui_sprite_frame(index))
+    })
+}
+
 #[no_mangle]
 pub extern "C" fn keel_error_ptr() -> u32 {
     with_state(|state| {
@@ -355,8 +417,12 @@ pub extern "C" fn keel_audio_drain(out_ptr: u32, cap_events: u32) -> u32 {
 mod tests {
     use super::*;
 
+    // The wasm bridge keeps one global STATE; serialize tests in this module.
+    static TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn init_step_and_hashes_from_pack_bytes() {
+        let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let root =
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/examples");
         let (bytes, sha, _) = keel_content::pack_root(&root).expect("example pack");
@@ -411,6 +477,7 @@ mod tests {
 
     #[test]
     fn menu_selection_exports_follow_redoubt_script_globals() {
+        let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let root =
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/redoubt");
         let (bytes, _, _) = keel_content::pack_root(&root).expect("redoubt pack");
@@ -438,5 +505,109 @@ mod tests {
         assert_eq!(keel_pause_sel(), 0);
         assert_eq!(keel_death_sel(), 0);
         assert_eq!(keel_win_sel(), 0);
+    }
+
+    fn field_text(index: u32) -> String {
+        with_state(|state| {
+            state
+                .sim
+                .as_ref()
+                .map(|sim| sim.ui_field(index).to_string())
+                .unwrap_or_default()
+        })
+    }
+
+    #[test]
+    fn abi_v2_ui_accessors_and_legacy_exports() {
+        let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/v2_pack");
+        let (bytes, _, _) = keel_content::pack_root(&root).expect("v2 fixture pack");
+        assert_eq!(with_state(|state| init_from_bytes(state, &bytes)), 0);
+        assert_eq!(keel_abi_version(), 2);
+        assert!(
+            keel_ui_field_len(0) > 0,
+            "pointer is u32 wasm ABI; check via len"
+        );
+        // Legacy selection exports stay present and read-only.
+        assert_eq!(keel_menu_sel(), 0);
+        assert_eq!(keel_pause_sel(), 0);
+        assert_eq!(keel_death_sel(), 0);
+        assert_eq!(keel_win_sel(), 0);
+
+        let state_before = keel_state_hash();
+        let frame_before = keel_frame_hash();
+
+        // Field slots 0..=15: index 0 is "87", index 3 is "42", index 15 is "62".
+        assert_eq!(field_text(0), "87");
+        assert_eq!(field_text(3), "42");
+        assert_eq!(field_text(15), "62");
+        assert_eq!(keel_ui_field_len(0), 2);
+        assert_eq!(keel_ui_field_len(3), 2);
+        assert_eq!(keel_ui_field_len(15), 2);
+        assert_eq!(keel_ui_field_ptr(0), {
+            with_state(|state| {
+                state
+                    .sim
+                    .as_ref()
+                    .map(|sim| sim.ui_field(0).as_ptr() as u32)
+                    .unwrap_or(0)
+            })
+        });
+        assert_eq!(keel_ui_field_ptr(14), 0);
+        assert_eq!(keel_ui_field_len(14), 0);
+        assert_eq!(keel_ui_field_ptr(16), 0);
+        assert_eq!(keel_ui_field_len(16), 0);
+        assert_eq!(keel_ui_field_len(9999), 0);
+
+        // Sprite slots: 0 = guard (frame 1 set by script), 1 = key_red (0),
+        // 2..=15 undeclared (-1), > 15 (-1).
+        assert_eq!(keel_ui_sprite_frame(0), 1);
+        assert_eq!(keel_ui_sprite_frame(1), 0);
+        for index in 2..=16 {
+            assert_eq!(keel_ui_sprite_frame(index), -1, "slot {index}");
+        }
+        assert_eq!(keel_ui_sprite_frame(9999), -1);
+
+        // Selection globals: raw `ui_sel_<screen>` value for declared screens.
+        // (Pointer parameters are valid 32-bit wasm pointers; in native tests
+        // the selection logic is checked through the sim.)
+        let selection = |screen: &str| {
+            with_state(|state| {
+                state
+                    .sim
+                    .as_ref()
+                    .map(|sim| sim.ui_selection(screen))
+                    .unwrap_or(0)
+            })
+        };
+        assert_eq!(selection("title"), 1);
+        assert_eq!(selection("pause"), -1);
+        assert_eq!(selection("unknown"), 0);
+        assert_eq!(selection(""), 0);
+        assert_eq!(keel_ui_selection(0, 3), 0);
+        assert_eq!(keel_ui_selection(1, 25), 0);
+        assert_eq!(keel_ui_selection(1, 0), 0);
+
+        // Read-only accessors never mutate state or frame hashes.
+        assert_eq!(keel_state_hash(), state_before);
+        assert_eq!(keel_frame_hash(), frame_before);
+
+        // Accessors reflect step updates: tick 2 sets field 0 to "-7".
+        assert_eq!(keel_step(), 0);
+        assert_eq!(keel_step(), 0);
+        assert_eq!(field_text(0), "-7");
+        assert_eq!(keel_ui_field_len(0), 2);
+
+        // Version 1 packs report no .kui declarations.
+        let v1_root =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/examples");
+        let (v1_bytes, _, _) = keel_content::pack_root(&v1_root).expect("example pack");
+        assert_eq!(with_state(|state| init_from_bytes(state, &v1_bytes)), 0);
+        assert_eq!(keel_abi_version(), 2);
+        assert_eq!(keel_ui_field_len(0), 0);
+        assert_eq!(keel_ui_field_ptr(0), 0);
+        assert_eq!(keel_ui_sprite_frame(0), -1);
+        assert_eq!(selection("title"), 0);
     }
 }

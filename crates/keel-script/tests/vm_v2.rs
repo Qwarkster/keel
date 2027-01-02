@@ -307,3 +307,35 @@ fn v2_vm_memory_limit_boundaries_are_independent_of_string_pool() {
     let e = compile_v2_err(&[("scripts/mem.ks", &program(true))]);
     assert_eq!(e.code, "E_SCRIPT_LIMIT");
 }
+
+#[test]
+fn v2_hud_field_and_sprite_are_version_2_only() {
+    let src =
+        "kiln-script 2\nfn on_start() {\n    hud.field(0, \"87\");\n    hud.sprite(0, 1);\n}\n";
+    let compiled = compile_v2_ok(&[("scripts/hud.ks", src)]);
+    struct Rec(Vec<HostFn>);
+    impl Host for Rec {
+        fn call(&mut self, f: HostFn, _args: &[Value]) -> Result<Value, HostFault> {
+            self.0.push(f);
+            Ok(Value::Bool(true))
+        }
+    }
+    let mut vm = Vm::new(compiled);
+    vm.set_fuel(1000);
+    let mut rec = Rec(Vec::new());
+    vm.call_hook(Hook::Start, &[], 0, &mut rec).expect("start");
+    assert_eq!(rec.0, vec![HostFn::HudField, HostFn::HudSprite]);
+
+    let v1src = "kiln-script 1\nfn on_start() {\n    hud.field(0, \"87\");\n}\n";
+    let errs = compile_package(
+        &[ScriptSource {
+            path: "hud.ks",
+            bytes: v1src.as_bytes(),
+        }],
+        ScriptVersion::V1,
+    )
+    .unwrap_err();
+    assert_eq!(errs[0].code, "E_SCRIPT_UNDEFINED");
+    assert_eq!(errs[0].line, 3);
+    assert!(errs[0].message.contains("hud.field"), "{}", errs[0].message);
+}

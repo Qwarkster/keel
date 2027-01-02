@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use keel_content::pack::{build_pack_versioned, parse_pack};
-use keel_content::{validate_pack_bytes, validate_root, Diag};
+use keel_content::{parse_ui, validate_pack_bytes, validate_root, Diag, UiContext};
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -112,7 +112,22 @@ fn v2_fixture_validates_and_packs_as_deterministic_kpak_v2() {
     let pkg = validate_root(&root).expect("v2 fixture validates");
     assert!(pkg.manifest.is_v2());
     assert_eq!(pkg.script_count, 2);
-    assert_eq!(pkg.ui_screens, vec!["play", "title", "pause"]);
+    assert_eq!(
+        pkg.ui_screens,
+        vec!["play", "title", "controls", "volume", "pause"]
+    );
+    let ui = pkg.ui.as_ref().expect("v2 fixture has a .kui");
+    assert!(ui.has_crosshair());
+    assert!(ui.has_weapon_overlay());
+    assert!(
+        ui.field_declared(0)
+            && ui.field_declared(3)
+            && ui.field_declared(14)
+            && ui.field_declared(15)
+    );
+    assert_eq!(ui.sprite_slot(0), Some("guard"));
+    assert_eq!(ui.sprite_slot(1), Some("key_red"));
+    assert_eq!(ui.overlay(1).map(|o| o.sprite.as_str()), Some("guard"));
     assert_eq!(pkg.fonts.len(), 1);
     assert_eq!(pkg.fonts[0].0, "hud");
 
@@ -240,4 +255,301 @@ fn v2_multi_script_duplicate_and_per_file_compile_errors() {
     );
     p.write_text("game.kiln", &text);
     expect_code(&p.root, "E_MANIFEST_SECTION", "game.kiln");
+}
+
+#[test]
+fn example_ui_fixture_parses_against_example_assets() {
+    let pkg = validate_root(&example_root()).expect("example pack validates");
+    let fonts = vec![("hud".to_string(), pkg.font.clone())];
+    let ctx = UiContext {
+        fonts: &fonts,
+        sprites: &pkg.sprites,
+        bindings: &pkg.manifest.bindings,
+    };
+    let bytes = fs::read(example_root().join("ui.kui")).expect("read ui.kui");
+    let mut diags = Vec::new();
+    let doc = parse_ui("ui.kui", &bytes, &ctx, &mut diags).expect("example ui.kui parses");
+    assert!(diags.is_empty(), "{diags:?}");
+    assert_eq!(
+        doc.screen_names(),
+        vec!["play", "title", "controls", "volume", "pause"]
+    );
+    assert!(doc.has_crosshair());
+    assert!(doc.has_weapon_overlay());
+    assert!(doc.field_declared(0) && doc.field_declared(1));
+    assert_eq!(doc.sprite_slot(0), Some("guard"));
+    assert_eq!(doc.sprite_slot(1), Some("key_red"));
+    assert!(doc.screen("controls").unwrap().uses_bindings());
+    let rows = doc.screen("title").unwrap().rows();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0], ("START", Some("start")));
+    assert_eq!(rows[1], ("QUIT", None));
+}
+
+fn ui_line_with(needle: &str) -> u32 {
+    let root = fixture_root();
+    let text = fs::read_to_string(root.join("ui.kui")).unwrap();
+    let idx = text
+        .find(needle)
+        .unwrap_or_else(|| panic!("pattern `{needle}` not found in ui.kui"));
+    text[..idx].matches('\n').count() as u32 + 1
+}
+
+fn ui_replace(needle: &str, replacement: &str) -> TempPkg {
+    let p = temp_copy(&fixture_root());
+    p.replace("ui.kui", needle, replacement);
+    p
+}
+
+#[test]
+fn ui_header_section_and_screen_negatives_are_line_numbered() {
+    // E_UI_HEADER: wrong version at line 1, and missing final newline.
+    let p = temp_copy(&fixture_root());
+    p.replace("ui.kui", "kiln-ui 1", "kiln-ui 2");
+    let d = expect_code(&p.root, "E_UI_HEADER", "ui.kui");
+    assert_eq!(d.line, 1);
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", text.trim_end_matches('\n'));
+    let d = expect_code(&p.root, "E_UI_HEADER", "ui.kui");
+    assert_eq!(d.line, 1);
+
+    // E_UI_SECTION: unknown section, duplicate sections, content before header.
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", &format!("{text}\n[bogus]\n"));
+    let line = p.text("ui.kui").matches('\n').count() as u32;
+    let d = expect_code(&p.root, "E_UI_SECTION", "ui.kui");
+    assert_eq!(d.line, line);
+    assert!(d.message.contains("bogus"), "{}", d.message);
+
+    for section in ["[crosshair]", "[weapon_overlay]"] {
+        let p = temp_copy(&fixture_root());
+        let text = p.text("ui.kui");
+        p.write_text("ui.kui", &format!("{text}\n{section}\n"));
+        let line = p.text("ui.kui").matches('\n').count() as u32;
+        let d = expect_code(&p.root, "E_UI_SECTION", "ui.kui");
+        assert_eq!(d.line, line);
+        assert!(d.message.contains("duplicate"), "{}", d.message);
+    }
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", &text.replace("[screen play]\n", ""));
+    let d = expect_code(&p.root, "E_UI_SECTION", "ui.kui");
+    assert_eq!((d.line, d.col), (1, 1));
+    assert!(d.message.contains("play"), "{}", d.message);
+
+    // Missing crosshair `normal` state points at the [crosshair] header.
+    let p = ui_replace("normal = scout 152 76\n", "");
+    let d = expect_code(&p.root, "E_UI_SECTION", "ui.kui");
+    assert_eq!(d.line, ui_line_with("[crosshair]"));
+    assert!(d.message.contains("normal"), "{}", d.message);
+
+    // Content before any section header is E_UI_SECTION on that line.
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text(
+        "ui.kui",
+        &text.replace("kiln-ui 1\n", "kiln-ui 1\nrect 0 0 4 4 5\n"),
+    );
+    let d = expect_code(&p.root, "E_UI_SECTION", "ui.kui");
+    assert_eq!(d.line, 2);
+
+    // E_UI_SCREEN: malformed header/id, and E_UI_DUP duplicate screen id.
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", &format!("{text}\n[screen BadId]\n"));
+    let line = p.text("ui.kui").matches('\n').count() as u32;
+    let d = expect_code(&p.root, "E_UI_SCREEN", "ui.kui");
+    assert_eq!(d.line, line);
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", &format!("{text}\n[screen]\n"));
+    expect_code(&p.root, "E_UI_SCREEN", "ui.kui");
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text("ui.kui", &format!("{text}\n[screen title]\n"));
+    let line = p.text("ui.kui").matches('\n').count() as u32;
+    let d = expect_code(&p.root, "E_UI_DUP", "ui.kui");
+    assert_eq!(d.line, line);
+}
+
+#[test]
+fn ui_widget_value_ref_dup_limit_negatives_are_line_numbered() {
+    // E_UI_WIDGET: unknown keyword, malformed tokens/string, bad attributes.
+    let cases: &[(&str, &str)] = &[
+        ("rect 0 0 4 4 5", "bogus 0 0 4 4 5"),
+        ("rect 0 0 4 4 5", "rect 0 0 4 5"),
+        ("rect 0 0 4 4 5", "rect a 0 4 4 5"),
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 8 8 hud 4 left \"PLAY\" glow=3",
+        ),
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 8 8 hud 4 left \"PLAY",
+        ),
+        (
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 digits=3",
+            "field 0 40 180 hud 4 right label=\"VIT\" digits=3",
+        ),
+        (
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 digits=3",
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 glow=1",
+        ),
+    ];
+    for (from, to) in cases {
+        let p = ui_replace(from, to);
+        let d = expect_code(&p.root, "E_UI_WIDGET", "ui.kui");
+        assert_eq!(d.line, ui_line_with(from), "case `{to}` -> {d}");
+    }
+
+    // E_UI_VALUE: coordinates, rectangles, colours, align, scale, max,
+    // digits, host, static fit, row geometry, bindings fit, crosshair and
+    // weapon overlay geometry.
+    let value_cases: &[(&str, &str)] = &[
+        ("rect 0 0 4 4 5", "rect 320 0 4 4 5"),
+        ("rect 0 0 4 4 5", "rect 318 0 4 4 5"),
+        ("rect 0 0 4 4 5", "rect 0 0 4 4 256"),
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 8 8 hud 4 middle \"PLAY\"",
+        ),
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 8 8 hud 4 left \"PLAY\" shadow=256",
+        ),
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 312 8 hud 4 left \"TOO WIDE FOR THE SCREEN\"",
+        ),
+        ("image key_red 280 4", "image key_red 280 4 scale=5"),
+        ("image key_red 280 4", "image key_red 280 4 scale=0"),
+        (
+            "message 312 8 hud 5 right max=36",
+            "message 312 8 hud 5 right max=65",
+        ),
+        (
+            "message 312 8 hud 5 right max=36",
+            "message 312 8 hud 5 right max=0",
+        ),
+        (
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 digits=3",
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 digits=9",
+        ),
+        (
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=4 digits=3",
+            "field 0 40 180 hud 4 right label=\"VIT\" label_x=318 digits=3",
+        ),
+        (
+            "row 8 48 200 10 hud 4 5 1 \"START\" action=start",
+            "row 8 48 12 10 hud 4 5 1 \"START\" action=start",
+        ),
+        (
+            "row 8 48 200 10 hud 4 5 1 \"START\" action=start",
+            "row 8 48 200 5 hud 4 5 1 \"START\" action=start",
+        ),
+        (
+            "row 8 48 200 10 hud 4 5 1 \"START\" action=start",
+            "row 8 48 24 10 hud 4 5 1 \"START\" action=start",
+        ),
+        ("bindings 8 24 10 hud 4", "bindings 8 190 10 hud 4"),
+        ("bindings 8 24 10 hud 4", "bindings 8 24 7 hud 4"),
+        ("host volume", "host bogus"),
+        ("normal = scout 152 76", "normal = scout 300 76"),
+        ("normal = scout 152 76", "normal = scout 152 190"),
+        ("fire = key_red 150 76", "fire = key_red 150 190"),
+        ("slot 0 = key_red 128 104", "slot 8 = key_red 128 104"),
+        ("slot 1 = guard 128 104", "slot 1 = guard 128 190"),
+    ];
+    for (from, to) in value_cases {
+        let p = ui_replace(from, to);
+        let d = expect_code(&p.root, "E_UI_VALUE", "ui.kui");
+        let line = ui_line_with(from);
+        assert_eq!(d.line, line, "case `{to}` -> {d}");
+    }
+
+    // E_UI_REF: unknown font or sprite ids in widgets, crosshair, overlay.
+    let ref_cases: &[(&str, &str)] = &[
+        (
+            "text 8 8 hud 4 left \"PLAY\" shadow=3",
+            "text 8 8 nope 4 left \"PLAY\"",
+        ),
+        ("image key_red 280 4", "image nope 280 4"),
+        ("sprite 1 key_red 4 140", "sprite 1 nope 4 140"),
+        ("normal = scout 152 76", "normal = nope 152 76"),
+        ("slot 0 = key_red 128 104", "slot 0 = nope 128 104"),
+    ];
+    for (from, to) in ref_cases {
+        let p = ui_replace(from, to);
+        let d = expect_code(&p.root, "E_UI_REF", "ui.kui");
+        assert_eq!(d.line, ui_line_with(from), "case `{to}` -> {d}");
+    }
+
+    // E_UI_DUP: crosshair state, weapon slot, conflicting sprite index, host.
+    let p = ui_replace(
+        "use = scout 152 76",
+        "use = scout 152 76\nnormal = scout 152 76",
+    );
+    let d = expect_code(&p.root, "E_UI_DUP", "ui.kui");
+    assert_eq!(d.line, ui_line_with("use = scout 152 76") + 1);
+
+    let p = ui_replace(
+        "slot 1 = guard 128 104",
+        "slot 1 = guard 128 104\nslot 1 = key_red 128 104",
+    );
+    let d = expect_code(&p.root, "E_UI_DUP", "ui.kui");
+    assert_eq!(d.line, ui_line_with("slot 1 = guard 128 104") + 1);
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text(
+        "ui.kui",
+        &format!("{text}\n[screen extra]\nsprite 0 key_red 4 120\n"),
+    );
+    let d = expect_code(&p.root, "E_UI_DUP", "ui.kui");
+    assert_eq!(d.line, p.text("ui.kui").matches('\n').count() as u32);
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    p.write_text(
+        "ui.kui",
+        &text.replace("host volume\n", "host volume\nhost volume\n"),
+    );
+    let d = expect_code(&p.root, "E_UI_DUP", "ui.kui");
+    assert_eq!(d.line, ui_line_with("host volume") + 1);
+
+    // E_UI_LIMIT: field/sprite index outside 0..=15, >32 screens, >128 widgets.
+    let p = ui_replace("field 0 40 180 hud 4 right", "field 16 40 180 hud 4 right");
+    let d = expect_code(&p.root, "E_UI_LIMIT", "ui.kui");
+    assert_eq!(d.line, ui_line_with("field 0 40 180 hud 4 right"));
+
+    let p = ui_replace("sprite 0 guard 4 120", "sprite 16 guard 4 120");
+    let d = expect_code(&p.root, "E_UI_LIMIT", "ui.kui");
+    assert_eq!(d.line, ui_line_with("sprite 0 guard 4 120"));
+
+    let p = temp_copy(&fixture_root());
+    let mut text = p.text("ui.kui");
+    for i in 0..33 {
+        text.push_str(&format!("\n[screen extra{i}]\n"));
+    }
+    p.write_text("ui.kui", &text);
+    expect_code(&p.root, "E_UI_LIMIT", "ui.kui");
+
+    let p = temp_copy(&fixture_root());
+    let text = p.text("ui.kui");
+    let mut widgets = String::new();
+    for _ in 0..129 {
+        widgets.push_str("rect 0 0 4 4 5\n");
+    }
+    p.write_text(
+        "ui.kui",
+        &text.replace("[screen pause]\n", &format!("[screen pause]\n{widgets}")),
+    );
+    let d = expect_code(&p.root, "E_UI_LIMIT", "ui.kui");
+    assert_eq!(d.line, ui_line_with("[screen pause]") + 129);
 }
