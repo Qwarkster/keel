@@ -310,6 +310,7 @@ fn on_exit(id: string) {
             if won == false {
                 won = true;
                 ui_sel_win = 0;
+                win_sel = 0;
                 hud.prompt("");
                 hud.message("BEACON RELIT", 180);
                 hud.screen("win");
@@ -334,6 +335,7 @@ fn on_exit(id: string) {
         if won == false {
             won = true;
             ui_sel_win = 0;
+            win_sel = 0;
             hud.prompt("");
             hud.message("CHAPTER 2 COMPLETE", 240);
             hud.screen("win");

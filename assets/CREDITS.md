@@ -789,3 +789,45 @@ merge.
 | `assets/source/art/loombright/textures/walls/wall_warp_thread.png` | Loom warp wall variant: dense bone, gold and rose threads between oak beams with a brass heddle bar. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
 | `assets/source/art/loombright/textures/walls/wall_weft_rack.png` | Loom weft rack variant: oak shelves lined with dyed thread spools and brass end caps. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
 | `assets/source/art/loombright/textures/walls/wall_workshop_plaster.png` | Workshop lime-plaster wall: exposed brick patch, hairline cracks, damp patina stain, timber skirting and peg rail. | frontend / generate_art.py (deterministic Python stdlib) | 2027-01-02 | CC0-1.0 |
+
+## Wave 6B Chapter 2 audio additions (Redoubt expansion, 2027-01-02)
+
+Original procedural synthesis added to `assets/source/audio/**` for the
+Redoubt Chapter 2 content (`content/redoubt/audio/**` regenerated
+byte-identically by `content/redoubt/tools/import_assets.py`); manifest and
+per-file SHA-256 live in `assets/source/audio/manifest.json` and README.
+
+| Path | Description | Author / tool | Created | Licence |
+|---|---|---|---|---|
+| `assets/source/audio/sfx/shot_arclance.wav` | Original procedural SFX WAV: Arc Lance precision coil shot (0.350 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/shot_flenser.wav` | Original procedural SFX WAV: Flenser five-prong close cone burst (0.300 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/shot_hailcaster.wav` | Original procedural SFX WAV: Hailcaster charge mortar thump (0.450 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/explosion.wav` | Original procedural SFX WAV: Hailcaster charge detonation (0.700 s, gain 95). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/emplacement_alert.wav` | Original procedural SFX WAV: Emplacement turret target lock chirp (0.450 s, gain 88). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/emplacement_attack.wav` | Original procedural SFX WAV: Emplacement turret twin burst (0.350 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/emplacement_death.wav` | Original procedural SFX WAV: Emplacement turret collapse (0.900 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/striker_alert.wav` | Original procedural SFX WAV: Striker flanker alert bark (0.400 s, gain 88). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/striker_attack.wav` | Original procedural SFX WAV: Striker carbine triple tick (0.300 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/striker_death.wav` | Original procedural SFX WAV: Striker collapse and clatter (0.700 s, gain 88). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/mortar_alert.wav` | Original procedural SFX WAV: Mortar launcher rising alert (0.600 s, gain 88). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/mortar_attack.wav` | Original procedural SFX WAV: Mortar launch and shell whistle (0.500 s, gain 90). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/mortar_death.wav` | Original procedural SFX WAV: Mortar tripod collapse (0.800 s, gain 88). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/switch_on.wav` | Original procedural SFX WAV: Lever switch clunk and rise (0.250 s, gain 78). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/plate_press.wav` | Original procedural SFX WAV: Pressure plate depress thud (0.200 s, gain 78). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/gate_move.wav` | Original procedural SFX WAV: Switch-gated portcullis servo (0.700 s, gain 78). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/alarm.wav` | Original procedural SFX WAV: Alarm pylon two-tone siren (0.800 s, gain 86). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/steam_vent.wav` | Original procedural SFX WAV: Steam vent burst hiss (0.800 s, gain 80). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/steam_warn.wav` | Original procedural SFX WAV: Steam vent telegraph whistle (0.300 s, gain 76). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/keg_explode.wav` | Original procedural SFX WAV: Powder keg blast (0.700 s, gain 95). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/warmup.wav` | Original procedural SFX WAV: Beacon core warm-up hum (1.200 s, gain 82). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/objective.wav` | Original procedural SFX WAV: Objective update two-note cue (0.360 s, gain 78). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/pickup_cell.wav` | Original procedural SFX WAV: Arc cell pickup crackle chime (0.350 s, gain 82). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/pickup_charge.wav` | Original procedural SFX WAV: Charge shell pickup clunk chime (0.360 s, gain 82). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/menu_chapter.wav` | Original procedural SFX WAV: Chapter select row move swish (0.200 s, gain 68). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/warden_alert.wav` | Original procedural SFX WAV: Warden boss horn alert (0.900 s, gain 92). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/warden_attack.wav` | Original procedural SFX WAV: Warden heavy cannon blast (0.500 s, gain 94). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/warden_phase.wav` | Original procedural SFX WAV: Warden phase transition swell (1.000 s, gain 92). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/warden_death.wav` | Original procedural SFX WAV: Warden boss collapse (1.400 s, gain 94). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/sfx/secret_reveal.wav` | Original procedural SFX WAV: Secret cache reveal arpeggio (0.600 s, gain 82). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/music/music_undercroft.wav` | Original procedural looping music WAV: Seamless 4 s looping E-minor Undercroft theme (120 bpm) (4.000 s, gain 45). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |
+| `assets/source/audio/music/music_spire.wav` | Original procedural looping music WAV: Seamless 4 s looping A-minor Spire and boss theme (128 bpm) (4.000 s, gain 48). | generalist / `assets/source/audio/tools/generate_audio.py` (procedural synthesis) | 2027-01-02 | CC0-1.0 |

@@ -9,6 +9,12 @@ global ui_sel_title: int = 0;
 global ui_sel_pause: int = 0;
 global ui_sel_death: int = 0;
 global ui_sel_win: int = 0;
+// Legacy ABI v1 read-only mirrors kept in sync with ui_sel_* (v2 packs use
+// ui_sel_<screen> for rendering; keel_menu_sel etc. stay populated).
+global menu_sel: int = 0;
+global pause_sel: int = 0;
+global death_sel: int = 0;
+global win_sel: int = 0;
 global return_screen: string = "title";
 
 global play_ticks: int = 0;
@@ -80,6 +86,11 @@ fn on_start() {
     ui_sel_pause = 0;
     ui_sel_death = 0;
     ui_sel_win = 0;
+                win_sel = 0;
+    menu_sel = 0;
+    pause_sel = 0;
+    death_sel = 0;
+    win_sel = 0;
     return_screen = "title";
     play_ticks = 0;
     fire_cd = 0;
@@ -105,7 +116,7 @@ fn on_start() {
     player.set_move_speed(0.08);
     player.set_turn_speed(0.25);
     player.set_health(100);
-    player.set_ammo(0);
+    player.set_ammo(24);
     player.set_weapon(0);
     player.set_score(0);
     player.set_control_locked(true);
@@ -208,6 +219,7 @@ fn on_tick(tick: int) {
         hud.screen("pause");
         player.set_control_locked(true);
         ui_sel_pause = 0;
+        pause_sel = 0;
         audio.play("menu_move");
         return;
     }
@@ -258,10 +270,12 @@ fn on_use(target_id: string) {
 fn handle_title() {
     if up_pressed() {
         ui_sel_title = (ui_sel_title + 3) % 4;
+        menu_sel = ui_sel_title;
         audio.play("menu_move");
     }
     if down_pressed() {
         ui_sel_title = (ui_sel_title + 1) % 4;
+        menu_sel = ui_sel_title;
         audio.play("menu_move");
     }
     if confirm_pressed() {
@@ -307,10 +321,12 @@ fn handle_pause() {
     }
     if up_pressed() {
         ui_sel_pause = (ui_sel_pause + 3) % 4;
+        pause_sel = ui_sel_pause;
         audio.play("menu_move");
     }
     if down_pressed() {
         ui_sel_pause = (ui_sel_pause + 1) % 4;
+        pause_sel = ui_sel_pause;
         audio.play("menu_move");
     }
     if confirm_pressed() {
@@ -333,6 +349,7 @@ fn handle_pause() {
 fn handle_death() {
     if up_pressed() || down_pressed() {
         ui_sel_death = 1 - ui_sel_death;
+        death_sel = ui_sel_death;
         audio.play("menu_move");
     }
     if confirm_pressed() {
@@ -348,6 +365,7 @@ fn handle_death() {
 fn handle_win() {
     if up_pressed() || down_pressed() {
         ui_sel_win = 1 - ui_sel_win;
+        win_sel = ui_sel_win;
         audio.play("menu_move");
     }
     if confirm_pressed() {
@@ -380,6 +398,7 @@ fn enter_death() {
     hud.screen("death");
     player.set_control_locked(true);
     ui_sel_death = 0;
+    death_sel = 0;
     audio.music("");
     audio.play("player_death");
 }
@@ -390,6 +409,7 @@ fn return_to_title() {
     hud.screen("title");
     player.set_control_locked(true);
     ui_sel_title = 0;
+    menu_sel = 0;
     won = false;
     core_secured = false;
     audio.music("music_loop");
@@ -415,7 +435,7 @@ fn start_new_run() {
     fire_cd = 0;
     gun_tick = -100;
     player.set_health(100);
-    player.set_ammo(0);
+    player.set_ammo(24);
     player.set_weapon(0);
     player.set_score(0);
     player.take_key("amber");
@@ -437,7 +457,7 @@ fn start_new_run() {
 fn restart_level() {
     resetting = true;
     player.set_health(100);
-    player.set_ammo(0);
+    player.set_ammo(24);
     player.set_weapon(0);
     if ammo_rivet < 24 {
         ammo_rivet = 24;

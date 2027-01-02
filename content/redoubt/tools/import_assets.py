@@ -336,6 +336,8 @@ def manifest_group_sources(manifest: dict, groups: tuple[str, ...]) -> dict[str,
     for asset in manifest["assets"]:
         rel = asset["path"]
         group = asset.get("group")
+        if rel.startswith("loombright/"):
+            continue
         if group in groups and rel.endswith(".png"):
             by_group.setdefault(group, []).append(rel)
     out: dict[str, list[str]] = {}
